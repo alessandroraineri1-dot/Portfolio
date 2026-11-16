@@ -1,0 +1,246 @@
+---
+import { getCopy, type Lang } from '@/content';
+import { href, navigation, section, type PageId } from '@/content/routes';
+import ThemeToggle from './ThemeToggle.astro';
+import LangToggle from './LangToggle.astro';
+import CvLink from './CvLink.astro';
+
+interface Props {
+  lang: Lang;
+  page: PageId | null;
+}
+const { lang, page } = Astro.props;
+const c = getCopy(lang);
+const current = page ? section(page) : null;
+
+const links = navigation.map((item, index) => ({
+  id: item.id,
+  number: String(index + 1).padStart(2, '0'),
+  label: c.nav[item.id],
+  url: 'page' in item ? href(lang, item.page) : '#contact',
+  current: 'page' in item && item.page === current,
+}));
+---
+
+<header class="site-header" data-header>
+  <div class="sheet bar">
+    <a class="wordmark" href={href(lang, 'home')} data-wordmark>
+      <span>{c.identity.firstName}</span>{' '}<em>{c.identity.lastName}</em><span class="vh">, {c.a11y.home}</span>
+    </a>
+
+    <nav class="nav" aria-label={c.a11y.mainNav}>
+      <ul>
+        {
+          links.map((link) => (
+            <li>
+              <a class="caption" href={link.url} aria-current={link.current ? 'page' : undefined}>
+                {link.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+
+    <div class="tools">
+      <CvLink lang={lang} label={c.header.cv} longLabel={c.header.cvDownload} />
+      <div class="desktop-only"><LangToggle lang={lang} page={page} /></div>
+      <div class="desktop-only"><ThemeToggle lang={lang} /></div>
+      <button type="button" class="button menu-button" aria-haspopup="dialog" aria-controls="site-menu" data-menu-open>
+        {c.a11y.menuOpen}
+      </button>
+    </div>
+  </div>
+</header>
+
+<dialog class="menu" id="site-menu" aria-label={c.a11y.menuNav} data-menu>
+  <div class="menu-inner sheet">
+    <div class="menu-top">
+      <span class="caption muted">{c.a11y.menuNav}</span>
+      <button type="button" class="button" data-menu-close>{c.a11y.menuClose}</button>
+    </div>
+
+    <nav aria-label={c.a11y.menuNav}>
+      <ol class="menu-links">
+        {
+          links.map((link) => (
+            <li>
+              <a href={link.url} aria-current={link.current ? 'page' : undefined} data-menu-link>
+                <span class="caption num">{link.number}</span>
+                <span class="display label">{link.label}</span>
+              </a>
+            </li>
+          ))
+        }
+      </ol>
+    </nav>
+
+    <div class="menu-tools">
+      <CvLink lang={lang} label={c.header.cv} longLabel={c.header.cvDownload} />
+      <LangToggle lang={lang} page={page} />
+      <ThemeToggle lang={lang} />
+    </div>
+  </div>
+</dialog>
+
+<style>
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: var(--paper);
+    border-bottom: var(--line) solid var(--hairline);
+    transition: transform var(--dur-transition) var(--ease);
+  }
+  .site-header[data-hidden]:not(:focus-within) {
+    transform: translateY(-101%);
+  }
+  .bar {
+    display: flex;
+    align-items: center;
+    gap: var(--space-5);
+    min-height: var(--header-height);
+  }
+
+  .wordmark {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.3em;
+    min-height: var(--target);
+    padding-block: var(--space-2);
+    font-size: 1.0625rem;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .wordmark em {
+    font-family: var(--font-display);
+    font-style: italic;
+    font-weight: 400;
+    font-size: 1.3em;
+    line-height: 1;
+    letter-spacing: 0;
+  }
+
+  .nav {
+    display: none;
+    margin-left: auto;
+  }
+  .nav ul {
+    display: flex;
+    gap: var(--space-2);
+  }
+  .nav a {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--target);
+    padding-inline: var(--space-3);
+    text-decoration: none;
+    transition: color var(--dur-micro) var(--ease);
+  }
+  .nav a:hover {
+    color: var(--signal);
+  }
+  /* The current page is marked by a short signal-blue line, like a pointer on a drawing. */
+  .nav a[aria-current]::after {
+    content: '';
+    position: absolute;
+    left: var(--space-3);
+    right: var(--space-3);
+    bottom: 0.55rem;
+    height: 2px;
+    background: var(--signal);
+  }
+
+  .tools {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    margin-left: auto;
+  }
+  .desktop-only {
+    display: none;
+  }
+
+  @media (min-width: 62rem) {
+    .nav {
+      display: block;
+    }
+    .tools {
+      margin-left: var(--space-5);
+      gap: var(--space-5);
+    }
+    .desktop-only {
+      display: block;
+    }
+    .menu-button {
+      display: none;
+    }
+  }
+
+  /* ---- Full-screen menu (mobile) ---- */
+  .menu {
+    width: 100vw;
+    height: 100vh;
+    height: 100dvh;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: var(--paper);
+    color: var(--ink);
+  }
+  .menu::backdrop {
+    background: var(--paper);
+  }
+  .menu-inner {
+    display: flex;
+    flex-direction: column;
+    min-height: 100%;
+    padding-bottom: var(--space-6);
+  }
+  .menu-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: var(--header-height);
+    border-bottom: var(--line) solid var(--hairline);
+  }
+  .menu-links {
+    padding-block: var(--space-5);
+  }
+  .menu-links a {
+    display: grid;
+    grid-template-columns: 2.5rem 1fr;
+    align-items: baseline;
+    padding-block: var(--space-3);
+    border-bottom: var(--line) solid var(--hairline);
+    text-decoration: none;
+  }
+  .menu-links .num {
+    color: var(--ink-2);
+  }
+  .menu-links .label {
+    font-size: clamp(2.75rem, 14vw, 4.5rem);
+    line-height: 1.05;
+  }
+  .menu-links a[aria-current] .num,
+  .menu-links a[aria-current] .label {
+    color: var(--signal);
+  }
+  .menu-links a[aria-current] .label {
+    font-style: italic;
+  }
+  .menu-tools {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+    margin-top: auto;
+    padding-top: var(--space-5);
+  }
+</style>

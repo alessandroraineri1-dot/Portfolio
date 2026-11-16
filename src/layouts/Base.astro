@@ -1,0 +1,116 @@
+---
+import '@/styles/tokens.css';
+import '@/styles/base.css';
+import { getCopy, plain, type Lang } from '@/content';
+import { href, type PageId } from '@/content/routes';
+import Header from '@/components/Header.astro';
+import Footer from '@/components/Footer.astro';
+
+interface Props {
+  lang: Lang;
+  /** null on the 404 page */
+  page: PageId | null;
+  title: string;
+  description?: string;
+  /** Section number of the contact block on pages that index their sections. */
+  contactNumber?: string;
+  noindex?: boolean;
+}
+const { lang, page, title, description, contactNumber, noindex = false } = Astro.props;
+const c = getCopy(lang);
+const other: Lang = lang === 'en' ? 'it' : 'en';
+
+const fullTitle =
+  page === 'home' ? `${c.meta.titleSuffix} | ${plain(title)}` : `${plain(title)} | ${c.meta.titleSuffix}`;
+const absolute = (path: string) => new URL(path, Astro.site).href;
+const alternatePath = page ? href(other, page) : null;
+---
+
+<!doctype html>
+<html lang={lang} data-alternate={alternatePath}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description ?? c.meta.description} />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#f3efe8" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#11100f" media="(prefers-color-scheme: dark)" />
+    {noindex && <meta name="robots" content="noindex" />}
+    {
+      page && (
+        <>
+          <link rel="canonical" href={absolute(href(lang, page))} />
+          <link rel="alternate" hreflang="en" href={absolute(href('en', page))} />
+          <link rel="alternate" hreflang="it" href={absolute(href('it', page))} />
+          <link rel="alternate" hreflang="x-default" href={absolute(href('en', page))} />
+        </>
+      )
+    }
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preload" href="/fonts/geist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/instrument-serif-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
+
+    <!-- Runs before the first paint: sets the theme (no flash) and applies a remembered language. -->
+    <script is:inline>
+      (function () {
+        var root = document.documentElement;
+        var read = function (store, key) {
+          try {
+            return store.getItem(key);
+          } catch (error) {
+            return null;
+          }
+        };
+        var theme = read(localStorage, 'ar:theme');
+        if (theme !== 'light' && theme !== 'dark') {
+          theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        }
+        root.setAttribute('data-theme', theme);
+
+        // A remembered language applies only when the visitor arrives from outside the site,
+        // once per session. Links followed inside the site always win.
+        try {
+          var remembered = read(localStorage, 'ar:lang');
+          var alternate = root.getAttribute('data-alternate');
+          var entered = read(sessionStorage, 'ar:entered');
+          var internal = document.referrer && document.referrer.indexOf(location.origin) === 0;
+          sessionStorage.setItem('ar:entered', '1');
+          if (!entered && !internal && alternate && (remembered === 'en' || remembered === 'it') && remembered !== root.lang) {
+            location.replace(alternate + location.search + location.hash);
+          }
+        } catch (error) {}
+      })();
+    </script>
+  </head>
+  <body id="top">
+    <a class="skip-link" href="#main">{c.a11y.skip}</a>
+    <Header lang={lang} page={page} />
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+    <Footer lang={lang} page={page} number={contactNumber} />
+
+    <!-- Switching language keeps the scroll position. -->
+    <script is:inline>
+      (function () {
+        try {
+          var y = sessionStorage.getItem('ar:scroll');
+          if (y !== null) {
+            sessionStorage.removeItem('ar:scroll');
+            window.scrollTo(0, parseInt(y, 10) || 0);
+          }
+        } catch (error) {}
+      })();
+    </script>
+    <script>
+      import '@/scripts/site';
+    </script>
+  </body>
+</html>
+
+<style is:global>
+  main:focus {
+    outline: none;
+  }
+</style>

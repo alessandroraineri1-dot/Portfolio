@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <style>
+    rect { fill: #f3efe8 } path { stroke: #151412 } circle { fill: #2f4bff }
+    @media (prefers-color-scheme: dark) { rect { fill: #11100f } path { stroke: #f1ede6 } circle { fill: #7c91ff } }
+  </style>
+  <rect width="32" height="32" rx="4"/>
+  <path d="M8 23 L14.5 9 L21 23 M10.6 18 H18.4" fill="none" stroke-width="2"/>
+  <circle cx="24.5" cy="22" r="2"/>
+</svg>

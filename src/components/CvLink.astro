@@ -1,0 +1,42 @@
+---
+/** CV download. While no file is set in site.ts it stays visible, marked as placeholder. */
+import { getCopy, type Lang } from '@/content';
+import { site } from '@/content/site';
+interface Props {
+  lang: Lang;
+  /** Which CV file to offer. Defaults to the page language. */
+  file?: Lang;
+  label: string;
+  longLabel?: string;
+  class?: string;
+}
+const { lang, file = lang, label, longLabel, class: className } = Astro.props;
+const c = getCopy(lang);
+const url = site.cv[file];
+---
+
+{
+  url ? (
+    <a class:list={['button', className]} href={url} download aria-label={longLabel}>
+      {label}
+      <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.25" aria-hidden="true">
+        <path d="M6 1v8M2.5 5.5 6 9l3.5-3.5M1 11h10" />
+      </svg>
+    </a>
+  ) : (
+    <a
+      class:list={['button', 'is-placeholder', className]}
+      role="link"
+      aria-disabled="true"
+      tabindex="0"
+      data-placeholder
+      aria-label={`${longLabel ?? label} (${c.a11y.placeholder})`}
+      title={c.a11y.placeholder}
+    >
+      {label}
+      <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.25" aria-hidden="true">
+        <path d="M6 1v8M2.5 5.5 6 9l3.5-3.5M1 11h10" />
+      </svg>
+    </a>
+  )
+}

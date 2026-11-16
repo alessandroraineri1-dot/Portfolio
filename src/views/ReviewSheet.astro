@@ -1,0 +1,205 @@
+---
+/**
+ * TEMPORARY, stage 1 only. A review sheet for the tokens: palette, type, grid, surfaces and controls.
+ * It is removed when the real home page is built in stage 2, so its labels are not in the content files.
+ */
+const swatches = [
+  { token: 'paper', light: '#F3EFE8', dark: '#11100F', use: 'Page background' },
+  { token: 'paper-2', light: '#E9E4DA', dark: '#1C1A18', use: 'Image slots' },
+  { token: 'ink', light: '#151412', dark: '#F1EDE6', use: 'Text and lines' },
+  { token: 'ink-2', light: '#57534D', dark: '#AAA59D', use: 'Secondary text' },
+  { token: 'signal', light: '#2F4BFF', dark: '#7C91FF', use: 'All interaction' },
+  { token: 'clay', light: '#C8553D', dark: '#E58A6F', use: 'Dimension lines' },
+  { token: 'clay-text', light: '#AB432D', dark: '#E58A6F', use: 'Annotations' },
+];
+const columns = Array.from({ length: 12 }, (_, i) => String(i + 1).padStart(2, '0'));
+---
+
+<section class="review" lang="en" aria-labelledby="review-title">
+  <div class="sheet">
+    <div class="sheet-strip caption">
+      <span class="annotation">Stage 1</span>
+      <span id="review-title">( Review sheet, removed in stage 2 )</span>
+    </div>
+
+    <div class="block">
+      <p class="section-label caption"><span class="num">( A )</span><span>Palette</span></p>
+      <ul class="swatches">
+        {
+          swatches.map((s) => (
+            <li>
+              <span class="chip" style={`background: var(--${s.token})`} />
+              <span class="caption">{s.token}</span>
+              <span class="caption muted">{s.light} / {s.dark}</span>
+              <span class="use muted">{s.use}</span>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+
+    <div class="block">
+      <p class="section-label caption"><span class="num">( B )</span><span>Type</span></p>
+      <div class="grid type">
+        <div class="specimen">
+          <p class="display t-h1">Strategic <em>and</em> curious</p>
+          <p class="caption muted">Display: Instrument Serif, roman and italic</p>
+        </div>
+        <div class="specimen">
+          <p class="serif-em t-h3">An italic serif word inside a <em>sans</em> line.</p>
+          <p class="prose">
+            Text is set in Geist at 17 to 18 px with a 1.5 line height. Italian accents render in every face: perché,
+            città, più, così, è, qualità.
+          </p>
+          <p class="display accents"><em>perché, città, più, così, è</em></p>
+          <p class="caption muted">Text: Geist. Captions: Geist Mono, uppercase, tracked 0.08em</p>
+          <p class="caption annotation">A-01 / Section 02 / Scale 1:1 / perché città</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="block">
+      <p class="section-label caption"><span class="num">( C )</span><span>Grid, 12 columns</span></p>
+      <div class="dimension caption annotation" aria-hidden="true"><span>12 col</span></div>
+      <div class="grid columns" aria-hidden="true">
+        {columns.map((n) => <span class="col caption muted">{n}</span>)}
+      </div>
+    </div>
+
+    <div class="block">
+      <p class="section-label caption"><span class="num">( D )</span><span>Controls</span></p>
+      <div class="controls">
+        <a class="button" href="#review-title">Button</a>
+        <a class="button button--solid" href="#review-title">Solid button</a>
+        <a class="link" href="#review-title">Text link in signal blue</a>
+        <span class="placeholder-mark">Placeholder</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="surfaces">
+    <div class="surface" data-surface="dark">
+      <p class="caption"><span class="annotation">Surface</span> dark, pinned</p>
+      <p class="display t-h2">For the <em>app</em> screens</p>
+      <a class="link" href="#review-title">A link on this surface</a>
+    </div>
+    <div class="surface" data-surface="invert">
+      <p class="caption"><span class="annotation">Surface</span> invert</p>
+      <p class="display t-h2">The opposite of the <em>page</em></p>
+      <a class="link" href="#review-title">A link on this surface</a>
+    </div>
+    <div class="surface" data-surface="signal">
+      <p class="caption">Surface signal</p>
+      <p class="display t-h2">One full-bleed <em>blue</em> moment</p>
+      <a class="link" href="#review-title">A link on this surface</a>
+    </div>
+  </div>
+</section>
+
+<style>
+  .review {
+    border-top: var(--line) solid var(--hairline);
+    padding-top: var(--space-5);
+  }
+  .block {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-5);
+    padding-block: var(--space-7);
+    border-bottom: var(--line) solid var(--hairline);
+  }
+  .swatches {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
+    gap: var(--gutter);
+  }
+  .swatches li {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+  }
+  .chip {
+    height: 5rem;
+    border: var(--line) solid var(--hairline);
+    border-radius: var(--radius-1);
+    margin-bottom: var(--space-2);
+  }
+  .use {
+    font-size: var(--text-small);
+  }
+  .type {
+    row-gap: var(--space-6);
+  }
+  .specimen {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+  }
+  .accents {
+    font-size: var(--text-h3);
+    line-height: 1.1;
+  }
+  @media (min-width: 62rem) {
+    .specimen:first-child {
+      grid-column: 1 / span 6;
+    }
+    .specimen:last-child {
+      grid-column: 8 / -1;
+    }
+  }
+  /* A dimension line in clay: the "physical" layer of the system. */
+  .dimension {
+    position: relative;
+    display: flex;
+    justify-content: center;
+    border-inline: var(--line) solid var(--clay);
+    height: 1.25rem;
+    align-items: center;
+  }
+  .dimension::before {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    top: 50%;
+    border-top: var(--line) solid var(--clay);
+  }
+  .dimension span {
+    position: relative;
+    padding-inline: var(--space-2);
+    background: var(--paper);
+  }
+  .columns .col {
+    grid-column: span 1;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    height: 6rem;
+    padding-bottom: var(--space-2);
+    background: var(--paper-2);
+    border-radius: var(--radius-1);
+    font-size: 0.625rem;
+  }
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-5);
+  }
+  .surfaces {
+    display: grid;
+  }
+  .surface {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    padding: var(--space-8) var(--margin);
+  }
+  @media (min-width: 62rem) {
+    .surfaces {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .surface {
+      padding: var(--space-8) var(--space-6) var(--space-8) var(--margin);
+    }
+  }
+</style>

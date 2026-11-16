@@ -1,0 +1,30 @@
+---
+/**
+ * Renders one string from the content files.
+ * A string that starts with "TODO:" is shown as a marked placeholder.
+ */
+import type { HTMLTag } from 'astro/types';
+import { getCopy, isPlaceholder, stripPlaceholder, rich, type Lang } from '@/content';
+import { site } from '@/content/site';
+
+interface Props {
+  value: string;
+  lang: Lang;
+  as?: HTMLTag;
+  class?: string;
+}
+const { value, lang, as: Tag = 'span', class: className } = Astro.props;
+const placeholder = isPlaceholder(value);
+const c = getCopy(lang);
+---
+
+{
+  placeholder ? (
+    <Tag class:list={[className, 'placeholder-text']} data-placeholder>
+      {site.showPlaceholderMarks && <span class="placeholder-mark">{c.a11y.placeholder}</span>}{' '}
+      {stripPlaceholder(value)}
+    </Tag>
+  ) : (
+    <Tag class={className} set:html={rich(value)} />
+  )
+}

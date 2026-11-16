@@ -1,0 +1,32 @@
+---
+/**
+ * One file builds every page in both languages:
+ * English at the root (/work/), Italian under /it (/it/work/).
+ */
+import { languages, getCopy, type Lang } from '@/content';
+import { pages, pageIds, type PageId } from '@/content/routes';
+import Base from '@/layouts/Base.astro';
+import Home from '@/views/Home.astro';
+import Stub from '@/views/Stub.astro';
+
+export function getStaticPaths() {
+  return languages.flatMap((lang) =>
+    pageIds.map((page) => {
+      const path = [lang === 'it' ? 'it' : '', pages[page].path].filter(Boolean).join('/');
+      return { params: { path: path || undefined }, props: { lang, page } };
+    }),
+  );
+}
+
+interface Props {
+  lang: Lang;
+  page: PageId;
+}
+const { lang, page } = Astro.props;
+const c = getCopy(lang);
+const title = c.pages[page].title;
+---
+
+<Base lang={lang} page={page} title={title} contactNumber={page === 'home' ? '04' : undefined}>
+  {page === 'home' ? <Home lang={lang} /> : <Stub lang={lang} page={page} />}
+</Base>

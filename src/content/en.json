@@ -1,0 +1,387 @@
+{
+  "identity": {
+    "name": "Alessandro Raineri",
+    "firstName": "Alessandro",
+    "lastName": "Raineri",
+    "role": "UX and Digital Experience Designer",
+    "discipline": "Strategic Design and Innovation",
+    "location": "Milan, Italy"
+  },
+  "meta": {
+    "titleSuffix": "Alessandro Raineri",
+    "description": "Alessandro Raineri is a UX and Digital Experience Designer in Milan. Strategic design for digital experience, from an Interior Design degree to digital products."
+  },
+  "a11y": {
+    "skip": "Skip to content",
+    "home": "home",
+    "mainNav": "Main",
+    "menuNav": "Menu",
+    "menuOpen": "Menu",
+    "menuClose": "Close",
+    "language": "Language",
+    "languageEn": "English",
+    "languageIt": "Italiano",
+    "themeToDark": "Light theme. Switch to dark",
+    "themeToLight": "Dark theme. Switch to light",
+    "placeholder": "Placeholder",
+    "newTab": "opens in a new tab",
+    "currentPage": "current page",
+    "sheet": "Sheet"
+  },
+  "nav": {
+    "work": "Work",
+    "experiments": "Experiments",
+    "about": "About",
+    "contact": "Contact"
+  },
+  "header": {
+    "cv": "CV",
+    "cvDownload": "Download the CV in English, PDF",
+    "themeLight": "Light",
+    "themeDark": "Dark"
+  },
+  "footer": {
+    "label": "Contact",
+    "heading": "Let's *talk*.",
+    "body": "The details, and the numbers, are best shared in conversation.",
+    "emailLabel": "Email",
+    "emailCopy": "Copy",
+    "emailCopyLong": "Copy the email address",
+    "emailCopied": "Copied",
+    "emailCopyFailed": "Copy failed. Select the address instead.",
+    "linkedinLabel": "LinkedIn",
+    "linkedinText": "alessandro-raineri",
+    "phoneLabel": "Phone",
+    "cvLabel": "CV",
+    "cvEn": "English, PDF",
+    "cvIt": "Italian, PDF",
+    "availability": "TODO: Write the availability line, then set availability.enabled to true in site.ts.",
+    "titleBlock": {
+      "project": "Project",
+      "projectValue": "Portfolio",
+      "drawnBy": "Drawn by",
+      "location": "Location",
+      "sheet": "Sheet",
+      "scale": "Scale",
+      "scaleValue": "1:1",
+      "date": "Date"
+    },
+    "backToTop": "Back to top"
+  },
+  "common": {
+    "viewCase": "View case",
+    "nextCase": "Next case",
+    "allWork": "All work",
+    "year": "Year",
+    "protected": "Results protected. Numbers are shared in conversation.",
+    "placeholderImage": "Image to be supplied",
+    "stageNote": "This page is built in stage 2. Its copy already lives in the content files."
+  },
+  "pages": {
+    "home": {
+      "title": "Strategic design for digital experience",
+      "label": "Home",
+      "hero": {
+        "statement": "Strategic design for *digital* experience.",
+        "intro": "I'm Alessandro Raineri, a UX and Digital Experience Designer in Milan. I design digital products with a strategic angle, and I came to them from interior design.",
+        "turnItOver": "( Turn it over )"
+      },
+      "facts": [
+        { "label": "Based in", "value": "Milan, Italy" },
+        { "label": "Experience", "value": "4+ years" },
+        { "label": "Currently", "value": "EssilorLuxottica" },
+        { "label": "Languages", "value": "EN / IT / ES" }
+      ],
+      "method": {
+        "label": "Method",
+        "heading": "Design thinking is my method *and* my perimeter.",
+        "body": "It is the base I start from and the perimeter I work in: empathize, define, ideate, prototype, test and deliver. Every case on this site follows those five stages.",
+        "hybridHeading": "From physical space to digital product",
+        "hybridBody": "I studied Interior Design, then Strategic Design, then moved to digital products. Moving from physical spaces to digital products changed the medium but kept the same interest: how people navigate systems, and how design makes those systems work better."
+      },
+      "work": {
+        "label": "Work",
+        "heading": "Three *selected* projects"
+      },
+      "experiments": {
+        "label": "Experiments",
+        "heading": "20+ A/B tests a year, shown as a *process*",
+        "body": "I follow A/B tests for Oakley and Oakley SI as part of Conversion Rate Optimization. The page shows how a test is born and run. The results stay protected.",
+        "link": "See the process"
+      },
+      "contact": {
+        "label": "Contact"
+      }
+    },
+    "work": {
+      "title": "Work",
+      "label": "Work",
+      "heading": "Work",
+      "intro": "Three projects, explained lightly. The deeper version happens in conversation."
+    },
+    "bookingApp": {
+      "title": "Booking app",
+      "label": "Case study",
+      "name": "Booking app",
+      "summary": "An internal enterprise app for booking company spaces, designed from discovery to delivery and released globally.",
+      "tags": ["Enterprise app", "iOS and Android", "Discovery to delivery"],
+      "year": "TODO: Year of the project.",
+      "meta": [
+        { "label": "Role", "value": "Digital Experience Designer. I designed every feature of the app." },
+        { "label": "Context", "value": "EssilorLuxottica. An internal app for booking company spaces." },
+        { "label": "Team", "value": "TODO: Who was on the team (roles, not necessarily names)." },
+        { "label": "Platform", "value": "iOS and Android, on the Apple App Store and Google Play." },
+        { "label": "Scope", "value": "Seat selection, favorite workstations with automatic booking of the first free day, guest invitations and a wallet pass." }
+      ],
+      "stages": [
+        {
+          "name": "Empathize",
+          "body": "TODO: Who uses the app and what you learned about them. How did people book spaces before, and what got in their way? 60 to 90 words.",
+          "visualPrompt": "TODO: Add one or two visuals, for example research notes, an interview synthesis or a journey map."
+        },
+        {
+          "name": "Define",
+          "body": "TODO: The problem statement in one or two sentences, then the constraints you worked within (platforms, buildings, policies, timing). 60 to 90 words.",
+          "visualPrompt": "TODO: Add one or two visuals, for example the problem statement as a card or a map of the constraints."
+        },
+        {
+          "name": "Ideate",
+          "body": "TODO: The options you explored and why one was chosen. 60 to 90 words.",
+          "visualPrompt": "TODO: Add one or two visuals, for example early flows, sketches or discarded directions."
+        },
+        {
+          "name": "Prototype",
+          "body": "I designed every feature of the app: seat selection, favorite workstations that can book the first free day automatically, guest invitations and a wallet pass. From handoff onwards I worked with the developers and reviewed the implementation against the design.",
+          "visualPrompt": ""
+        },
+        {
+          "name": "Test and deliver",
+          "body": "Each release went through design QA, enhancement tickets and UAT sessions. For the feedback that arrived after the beta, I built a ticketing platform with AI-assisted vibe coding and a Supabase back-end. It collects feedback from multiple users in one place and tracks enhancements, and it was used in practice.",
+          "visualPrompt": "TODO: Add a screen of the ticketing platform, if it can be shown."
+        }
+      ],
+      "screens": {
+        "home": {
+          "alt": "Booking app home screen: a welcome message, toggles to book for yourself or a guest, a Book now button and the next booking below.",
+          "caption": "Home. Book for yourself or a guest in one tap."
+        },
+        "recap": {
+          "alt": "Booking recap screen: slot, date, location, guest and additional services, with buttons to add a guest, cancel the booking, modify it or view it in the wallet.",
+          "caption": "Booking recap, with guest invitation and wallet pass."
+        },
+        "seats": {
+          "alt": "Seat selection screen: service, user and slot summary above a seat map of the floor, with a Confirm button.",
+          "caption": "Seat selection on the floor map."
+        },
+        "favorites": {
+          "alt": "Favorite workstation screen: a saved seat and a First Free Day toggle that books the first available saved workstation automatically.",
+          "caption": "Favorite workstations and automatic booking of the first free day."
+        },
+        "posterBooking": {
+          "alt": "Poster with the booking recap screen and the line: Everyday booking, made simple.",
+          "caption": "Launch visual."
+        },
+        "posterInterface": {
+          "alt": "Poster with the home screen and the line: A new interface built around you.",
+          "caption": "Launch visual."
+        }
+      },
+      "outcome": {
+        "label": "Outcome",
+        "body": "Released globally on the Apple App Store and Google Play, across 30+ sites and buildings in 12 countries.",
+        "metrics": ["Adoption", "Bookings", "Feedback"]
+      }
+    },
+    "landingPages": {
+      "title": "Landing pages for Salmoiraghi & Viganò",
+      "label": "Gallery",
+      "name": "Salmoiraghi & Viganò",
+      "summary": "Homepage redesign and landing pages for Salmoiraghi & Viganò.",
+      "tags": ["Homepage redesign", "Landing pages"],
+      "year": "TODO: Year or period of the work.",
+      "intro": "Homepage redesign and landing pages for Salmoiraghi & Viganò, shown in full on desktop and mobile.",
+      "items": [
+        {
+          "name": "Homepage redesign",
+          "intent": "TODO: One line on what this page was meant to do.",
+          "altDesktop": "TODO: Describe the desktop screen once it is supplied.",
+          "altMobile": "TODO: Describe the mobile screen once it is supplied."
+        },
+        {
+          "name": "TODO: Name of the first landing page.",
+          "intent": "TODO: One line on what this page was meant to do.",
+          "altDesktop": "TODO: Describe the desktop screen once it is supplied.",
+          "altMobile": "TODO: Describe the mobile screen once it is supplied."
+        },
+        {
+          "name": "TODO: Name of the second landing page.",
+          "intent": "TODO: One line on what this page was meant to do.",
+          "altDesktop": "TODO: Describe the desktop screen once it is supplied.",
+          "altMobile": "TODO: Describe the mobile screen once it is supplied."
+        }
+      ],
+      "desktop": "Desktop",
+      "mobile": "Mobile",
+      "outcome": {
+        "label": "Outcome",
+        "body": "TODO: One or two sentences on what went live.",
+        "metrics": ["Traffic", "Engagement", "Conversion"]
+      }
+    },
+    "personalProject": {
+      "title": "Personal project",
+      "label": "Case study",
+      "name": "Personal project",
+      "summary": "TODO: Lorem ipsum dolor sit amet, consectetur adipiscing elit.",
+      "tags": ["TODO: Lorem", "TODO: Ipsum"],
+      "year": "TODO: Year.",
+      "meta": [
+        { "label": "Role", "value": "TODO: Lorem ipsum." },
+        { "label": "Context", "value": "TODO: Lorem ipsum dolor sit amet." },
+        { "label": "Team", "value": "TODO: Lorem ipsum." },
+        { "label": "Platform", "value": "TODO: Lorem ipsum." },
+        { "label": "Scope", "value": "TODO: Lorem ipsum dolor sit amet." }
+      ],
+      "stages": [
+        {
+          "name": "Empathize",
+          "body": "TODO: Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.",
+          "visualPrompt": "TODO: Add one or two visuals."
+        },
+        {
+          "name": "Define",
+          "body": "TODO: Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.",
+          "visualPrompt": "TODO: Add one or two visuals."
+        },
+        {
+          "name": "Ideate",
+          "body": "TODO: Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.",
+          "visualPrompt": "TODO: Add one or two visuals."
+        },
+        {
+          "name": "Prototype",
+          "body": "TODO: Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.",
+          "visualPrompt": "TODO: Add one or two visuals."
+        },
+        {
+          "name": "Test and deliver",
+          "body": "TODO: Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.",
+          "visualPrompt": "TODO: Add one or two visuals."
+        }
+      ],
+      "outcome": {
+        "label": "Outcome",
+        "body": "TODO: Lorem ipsum dolor sit amet, consectetur adipiscing elit.",
+        "metrics": ["TODO: Lorem", "TODO: Ipsum", "TODO: Dolor"]
+      }
+    },
+    "experiments": {
+      "title": "Experiments",
+      "label": "Experiments",
+      "heading": "A/B testing, as a *process*",
+      "intro": "I follow 20+ A/B tests per year for Oakley and Oakley SI as part of Conversion Rate Optimization. This page shows the process. Results are not available yet, so every figure is protected.",
+      "sections": [
+        {
+          "name": "Hypotheses",
+          "body": "A test starts as a conversation. I discuss test hypotheses with the business before anything is designed."
+        },
+        {
+          "name": "Pipeline",
+          "body": "Each semester I draft a list of candidate tests. That list sets the pipeline for the months ahead."
+        },
+        {
+          "name": "Volume",
+          "body": "20+ A/B tests per year, for Oakley and Oakley SI."
+        },
+        {
+          "name": "Anatomy of one test",
+          "body": "TODO: Walk through one test in four or five short steps, from the hypothesis to the decision, without numbers."
+        }
+      ],
+      "pipeline": {
+        "semester": "Semester",
+        "candidate": "Candidate test",
+        "status": "Status",
+        "statuses": ["Candidate", "Planned", "Running", "Closed"],
+        "note": "TODO: Confirm the pipeline stages you actually use. The four status names here are a generic example."
+      },
+      "anatomy": {
+        "steps": ["Hypothesis", "Variants", "Run", "Reading", "Decision"],
+        "note": "TODO: Confirm the steps of one test and add one line for each."
+      },
+      "metrics": ["Uplift", "Confidence", "Conversion rate"],
+      "brands": "Oakley and Oakley SI"
+    },
+    "about": {
+      "title": "About",
+      "label": "About",
+      "heading": "From interior design to *digital* experience",
+      "bio": [
+        "I'm a Digital Experience Designer at EssilorLuxottica in Milan, where I have worked since October 2022 on Ray-Ban, Oakley, Costa Del Mar and Salmoiraghi & Viganò.",
+        "My path runs from an Interior Design degree to Strategic Design to digital products. Moving from physical spaces to digital products changed the medium but kept the same interest: how people navigate systems, and how design makes those systems work better.",
+        "Design thinking is my base and the perimeter I work in."
+      ],
+      "portrait": {
+        "alt": "Portrait placeholder: a neutral silhouette. A professional photo of Alessandro Raineri will replace it.",
+        "caption": "TODO: Portrait to be supplied. Swap the file in src/assets/portrait and set portrait.placeholder to false in site.ts."
+      },
+      "milestones": {
+        "label": "Milestones",
+        "items": [
+          { "period": "2016 to 2019", "title": "Bachelor's Degree in Interior Design", "place": "Politecnico di Milano" },
+          { "period": "2021 to 2022", "title": "Master in Strategic Design", "place": "POLI.design, Politecnico di Milano" },
+          { "period": "Since October 2022", "title": "Digital Experience Designer", "place": "EssilorLuxottica, Milan" },
+          { "period": "TODO: Release date", "title": "Booking app released globally", "place": "30+ sites and buildings in 12 countries" }
+        ]
+      },
+      "collaboration": {
+        "label": "Works with",
+        "body": "Product Managers, UI Designers, Digital Analytics, Developers, Creative and Art Directors, and HR."
+      },
+      "brands": {
+        "label": "Brands",
+        "items": ["Ray-Ban", "Oakley", "Costa Del Mar", "Salmoiraghi & Viganò"]
+      },
+      "certificates": {
+        "label": "Certificates",
+        "items": [
+          { "year": "2026", "title": "Generative AI: The Future of UX UI Design", "place": "SkillUp" },
+          { "year": "2023", "title": "Contentsquare Certified Expert", "place": "Contentsquare" },
+          { "year": "2022", "title": "Project Management Foundations", "place": "Google (Coursera)" },
+          { "year": "2022", "title": "Business Design Seminar", "place": "Antwerp Management School and POLI.design" }
+        ]
+      },
+      "languages": {
+        "label": "Languages",
+        "items": [
+          { "name": "Italian", "level": "Native" },
+          { "name": "English", "level": "Professional" },
+          { "name": "Spanish", "level": "Basic" }
+        ]
+      },
+      "toolkit": {
+        "label": "Toolkit",
+        "groups": [
+          { "name": "Design and workshops", "items": ["Figma", "FigJam", "UX Pilot", "Miro"] },
+          { "name": "Delivery", "items": ["Jira", "ClickUp"] },
+          { "name": "AI and prototyping", "items": ["Lovable", "Figma Make", "Supabase"] },
+          { "name": "Visual", "items": ["Adobe Photoshop", "Illustrator", "InDesign"] },
+          { "name": "Analytics", "items": ["Contentsquare, for reading and interpreting reports"] }
+        ]
+      },
+      "cv": {
+        "label": "CV",
+        "heading": "The full CV",
+        "en": "Download in English, PDF",
+        "it": "Download in Italian, PDF"
+      }
+    },
+    "notFound": {
+      "title": "Sheet not found",
+      "label": "404",
+      "heading": "This sheet is *not* in the set.",
+      "body": "The page you asked for was moved, renamed or never drawn. The index starts again from sheet A-01.",
+      "link": "Back to home"
+    }
+  }
+}

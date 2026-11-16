@@ -1,0 +1,174 @@
+/*
+ * Design tokens. This is the one file to edit for color, type, space and motion.
+ * Layout idea: a 12-column sheet with wide margins; serif display, grotesk text, mono annotations.
+ *
+ * After changing a color run `npm run check:contrast`.
+ */
+
+:root {
+  /* ---- Palette: light values ------------------------------------------------ */
+  --l-paper: #f3efe8; /* page background */
+  --l-paper-2: #e9e4da; /* image slots, quiet fills */
+  --l-ink: #151412; /* text and lines */
+  --l-ink-2: #57534d; /* secondary text */
+  --l-signal: #2f4bff; /* all interaction: links, focus, drawn lines, active states */
+  --l-on-signal: #f3efe8; /* text on a signal-blue surface */
+  --l-clay: #c8553d; /* "physical" layer, lines only: dimension marks */
+  --l-clay-text: #ab432d; /* "physical" layer, text: annotations (clay, darkened to reach AA) */
+  --l-hairline: rgb(21 20 18 / 0.15); /* rules between sections: ink at 15% */
+
+  /* ---- Palette: dark values ------------------------------------------------- */
+  --d-paper: #11100f;
+  --d-paper-2: #1c1a18;
+  --d-ink: #f1ede6;
+  --d-ink-2: #aaa59d;
+  --d-signal: #7c91ff;
+  --d-on-signal: #11100f;
+  --d-clay: #e58a6f;
+  --d-clay-text: #e58a6f;
+  --d-hairline: rgb(241 237 230 / 0.18); /* ink at 18% */
+
+  /* ---- Type ------------------------------------------------------------------ */
+  --font-display: 'Instrument Serif', 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
+  --font-text: 'Geist', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  --font-mono: 'Geist Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+
+  --text-caption: 0.75rem; /* 12 px, mono, uppercase, tracked */
+  --text-small: 0.875rem; /* 14 px */
+  --text-body: clamp(1.0625rem, 1.02rem + 0.2vw, 1.125rem); /* 17 to 18 px */
+  --text-lead: clamp(1.25rem, 1.1rem + 0.7vw, 1.625rem);
+  --text-h3: clamp(1.5rem, 1.25rem + 1.2vw, 2.25rem);
+  --text-h2: clamp(2.25rem, 1.5rem + 3.6vw, 4.75rem);
+  --text-h1: clamp(3rem, 1.6rem + 6.6vw, 8rem);
+  --text-hero: clamp(3.5rem, 12vw, 13.5rem); /* up to roughly 12vw */
+
+  --leading-body: 1.5;
+  --leading-tight: 1.15;
+  --leading-display: 0.94;
+  --tracking-caption: 0.08em;
+  --tracking-display: -0.015em;
+  --measure: 65ch;
+
+  /* ---- Space and grid -------------------------------------------------------- */
+  --columns: 12;
+  --gutter: clamp(0.75rem, 0.4rem + 1.6vw, 1.75rem);
+  --margin: clamp(1.25rem, 0.2rem + 5vw, 6.5rem); /* wide page margins */
+  --sheet-max: 110rem;
+
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 4.5rem;
+  --space-9: 7rem;
+  --space-section: clamp(4.5rem, 3rem + 7vw, 10rem);
+
+  --radius-1: 2px;
+  --radius-2: 4px;
+  --radius-3: 6px;
+  --line: 1px;
+  --target: 2.75rem; /* 44 px minimum touch target */
+  --header-height: 4rem;
+
+  /* ---- Motion ---------------------------------------------------------------- */
+  --ease: cubic-bezier(0.22, 1, 0.36, 1); /* the one easing curve */
+  --dur-micro: 180ms; /* micro-feedback: 150 to 200 ms */
+  --dur-transition: 500ms; /* transitions: 400 to 600 ms */
+  --dur-large: 900ms; /* large moves: up to 1 s */
+  /* The one spring, for physical elements. Read by scripts through getComputedStyle. */
+  --spring-stiffness: 170;
+  --spring-damping: 18;
+  --spring-mass: 1;
+
+  --shadow-soft: 0 1px 1px rgb(21 20 18 / 0.04), 0 10px 30px -12px rgb(21 20 18 / 0.18);
+}
+
+/* ---- Theme mapping ------------------------------------------------------------
+ * Components only ever use the names below (--paper, --ink, ...).
+ * data-theme on <html> is set before first paint; the media query covers browsers without scripts.
+ * data-surface on a section pins it: "dark" (always dark), "light", "invert" (opposite of the page)
+ * or "signal" (the full-bleed blue moment).
+ */
+:root,
+[data-surface='light'],
+:root[data-theme='dark'] [data-surface='invert'] {
+  --paper: var(--l-paper);
+  --paper-2: var(--l-paper-2);
+  --ink: var(--l-ink);
+  --ink-2: var(--l-ink-2);
+  --signal: var(--l-signal);
+  --on-signal: var(--l-on-signal);
+  --clay: var(--l-clay);
+  --clay-text: var(--l-clay-text);
+  --hairline: var(--l-hairline);
+  color-scheme: light;
+}
+
+:root[data-theme='dark'],
+[data-surface='dark'],
+[data-surface='invert'],
+:root[data-theme='dark'] [data-surface='dark'] {
+  --paper: var(--d-paper);
+  --paper-2: var(--d-paper-2);
+  --ink: var(--d-ink);
+  --ink-2: var(--d-ink-2);
+  --signal: var(--d-signal);
+  --on-signal: var(--d-on-signal);
+  --clay: var(--d-clay);
+  --clay-text: var(--d-clay-text);
+  --hairline: var(--d-hairline);
+  color-scheme: dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --paper: var(--d-paper);
+    --paper-2: var(--d-paper-2);
+    --ink: var(--d-ink);
+    --ink-2: var(--d-ink-2);
+    --signal: var(--d-signal);
+    --on-signal: var(--d-on-signal);
+    --clay: var(--d-clay);
+    --clay-text: var(--d-clay-text);
+    --hairline: var(--d-hairline);
+    color-scheme: dark;
+  }
+  :root:not([data-theme='light']) [data-surface='invert'],
+  :root:not([data-theme='light']) [data-surface='light'] {
+    --paper: var(--l-paper);
+    --paper-2: var(--l-paper-2);
+    --ink: var(--l-ink);
+    --ink-2: var(--l-ink-2);
+    --signal: var(--l-signal);
+    --on-signal: var(--l-on-signal);
+    --clay: var(--l-clay);
+    --clay-text: var(--l-clay-text);
+    --hairline: var(--l-hairline);
+    color-scheme: light;
+  }
+}
+
+/* The signal-blue moment: paper and ink swap to blue and its readable partner. */
+[data-surface='signal'] {
+  --paper: var(--signal);
+  --paper-2: var(--signal);
+  --ink: var(--on-signal);
+  --ink-2: var(--on-signal);
+  --clay: var(--on-signal);
+  --clay-text: var(--on-signal);
+  --hairline: color-mix(in srgb, var(--on-signal) 30%, transparent);
+}
+[data-surface='signal'] > * {
+  --signal: var(--on-signal);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-micro: 1ms;
+    --dur-transition: 1ms;
+    --dur-large: 1ms;
+  }
+}

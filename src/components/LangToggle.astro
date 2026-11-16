@@ -1,0 +1,65 @@
+---
+import { getCopy, type Lang } from '@/content';
+import { href, type PageId } from '@/content/routes';
+interface Props {
+  lang: Lang;
+  page: PageId | null;
+}
+const { lang, page } = Astro.props;
+const c = getCopy(lang);
+const target = page ?? 'home';
+const options = [
+  { code: 'en' as Lang, short: 'EN', name: c.a11y.languageEn },
+  { code: 'it' as Lang, short: 'IT', name: c.a11y.languageIt },
+];
+---
+
+<div class="lang caption" role="group" aria-label={c.a11y.language}>
+  {
+    options.map((option, index) => (
+      <>
+        {index > 0 && <span class="slash" aria-hidden="true">/</span>}
+        <a
+          href={href(option.code, target)}
+          hreflang={option.code}
+          lang={option.code}
+          data-lang-link={option.code}
+          aria-current={option.code === lang ? 'true' : undefined}
+        >
+          <span aria-hidden="true">{option.short}</span>
+          <span class="vh">{option.name}</span>
+        </a>
+      </>
+    ))
+  }
+</div>
+
+<style>
+  .lang {
+    display: inline-flex;
+    align-items: center;
+  }
+  a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: var(--target);
+    min-height: var(--target);
+    text-decoration: none;
+    color: var(--ink-2);
+    transition: color var(--dur-micro) var(--ease);
+  }
+  a:hover {
+    color: var(--signal);
+  }
+  a[aria-current] {
+    color: var(--ink);
+    text-decoration: underline;
+    text-decoration-color: var(--signal);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.45em;
+  }
+  .slash {
+    color: var(--ink-2);
+  }
+</style>

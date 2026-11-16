@@ -1,0 +1,67 @@
+---
+import { getCopy, type Lang } from '@/content';
+interface Props {
+  lang: Lang;
+}
+const c = getCopy(Astro.props.lang);
+---
+
+<button
+  type="button"
+  class="theme-toggle caption"
+  data-theme-toggle
+  data-label-to-dark={c.a11y.themeToDark}
+  data-label-to-light={c.a11y.themeToLight}
+  aria-label={c.a11y.themeToDark}
+>
+  <span class="track" aria-hidden="true"><span class="knob"></span></span>
+  <span class="state state--light" aria-hidden="true">{c.header.themeLight}</span>
+  <span class="state state--dark" aria-hidden="true">{c.header.themeDark}</span>
+</button>
+
+<style>
+  /* Both words are stacked in one cell so the button never changes width. */
+  .theme-toggle {
+    display: inline-grid;
+    grid-template-columns: auto auto;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: var(--target);
+    min-width: var(--target);
+  }
+  .track {
+    position: relative;
+    width: 2.125rem;
+    height: 1.125rem;
+    border: var(--line) solid var(--ink);
+    border-radius: var(--radius-1);
+  }
+  .knob {
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: calc(1.125rem - 6px);
+    height: calc(1.125rem - 6px);
+    background: var(--ink);
+    border-radius: 1px;
+    transition: transform var(--dur-micro) var(--ease), background-color var(--dur-micro) var(--ease);
+  }
+  .theme-toggle:hover .knob {
+    background: var(--signal);
+  }
+  .state {
+    grid-area: 1 / 2;
+  }
+  .state--dark {
+    visibility: hidden;
+  }
+  :global(:root[data-theme='dark']) .knob {
+    transform: translateX(1rem);
+  }
+  :global(:root[data-theme='dark']) .state--dark {
+    visibility: visible;
+  }
+  :global(:root[data-theme='dark']) .state--light {
+    visibility: hidden;
+  }
+</style>

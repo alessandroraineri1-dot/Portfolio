@@ -1,0 +1,250 @@
+---
+import { getCopy, isPlaceholder, type Lang } from '@/content';
+import { site } from '@/content/site';
+import { pages, type PageId } from '@/content/routes';
+import Copy from './Copy.astro';
+import CvLink from './CvLink.astro';
+import SectionLabel from './SectionLabel.astro';
+
+interface Props {
+  lang: Lang;
+  page: PageId | null;
+  /** Section number on pages that index their sections, for example "04" on the home page. */
+  number?: string;
+}
+const { lang, page, number } = Astro.props;
+const c = getCopy(lang);
+const f = c.footer;
+const sheet = page ? pages[page].sheet : 'A-00';
+const showAvailability = site.availability.enabled && !isPlaceholder(f.availability);
+const showPhone = site.phone.enabled && site.phone.number;
+---
+
+<footer class="site-footer" id="contact" data-surface="invert" tabindex="-1">
+  <div class="sheet">
+    <div class="top">
+      <SectionLabel label={f.label} number={number} />
+      {
+        showAvailability && (
+          <p class="availability caption">
+            <span class="dot" aria-hidden="true" />
+            {f.availability}
+          </p>
+        )
+      }
+    </div>
+
+    <div class="grid body">
+      <div class="statement">
+        <Copy value={f.heading} lang={lang} as="h2" class="display t-h1" />
+        <Copy value={f.body} lang={lang} as="p" class="lead muted" />
+      </div>
+
+      <dl class="channels">
+        <div class="row">
+          <dt class="caption muted">{f.emailLabel}</dt>
+          <dd>
+            <a class="value" href={`mailto:${site.email}`}>{site.email}</a>
+            <button
+              type="button"
+              class="button"
+              data-copy={site.email}
+              data-copied={f.emailCopied}
+              data-failed={f.emailCopyFailed}
+              aria-label={f.emailCopyLong}
+            >
+              <span data-copy-label>{f.emailCopy}</span>
+            </button>
+            <span class="vh" role="status" aria-live="polite" data-copy-status></span>
+          </dd>
+        </div>
+        <div class="row">
+          <dt class="caption muted">{f.linkedinLabel}</dt>
+          <dd>
+            <a class="value" href={site.linkedin.url} rel="noopener me" target="_blank">
+              {f.linkedinText}
+              <span aria-hidden="true">↗</span>
+              <span class="vh">({c.a11y.newTab})</span>
+            </a>
+          </dd>
+        </div>
+        {
+          showPhone && (
+            <div class="row">
+              <dt class="caption muted">{f.phoneLabel}</dt>
+              <dd>
+                <a class="value" href={`tel:${site.phone.number.replace(/\s+/g, '')}`}>
+                  {site.phone.number}
+                </a>
+              </dd>
+            </div>
+          )
+        }
+        <div class="row">
+          <dt class="caption muted">{f.cvLabel}</dt>
+          <dd class="cv">
+            <CvLink lang={lang} file="en" label={f.cvEn} longLabel={`${f.cvLabel}: ${f.cvEn}`} />
+            <CvLink lang={lang} file="it" label={f.cvIt} longLabel={`${f.cvLabel}: ${f.cvIt}`} />
+          </dd>
+        </div>
+      </dl>
+    </div>
+
+    <!-- Title block, like the corner of an architectural drawing. -->
+    <dl class="title-block caption">
+      <div><dt class="muted">{f.titleBlock.project}</dt><dd>{f.titleBlock.projectValue}</dd></div>
+      <div><dt class="muted">{f.titleBlock.drawnBy}</dt><dd>{c.identity.name}</dd></div>
+      <div><dt class="muted">{f.titleBlock.location}</dt><dd>{c.identity.location}</dd></div>
+      <div><dt class="muted">{f.titleBlock.scale}</dt><dd>{f.titleBlock.scaleValue}</dd></div>
+      <div><dt class="muted">{f.titleBlock.date}</dt><dd>{site.year}</dd></div>
+      <div class="sheet-cell"><dt class="muted">{f.titleBlock.sheet}</dt><dd class="annotation">{sheet}</dd></div>
+    </dl>
+
+    <div class="end caption">
+      <span class="muted">© {site.year} {c.identity.name}</span>
+      <a href="#top" class="top-link">{f.backToTop} <span aria-hidden="true">↑</span></a>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    padding-block: var(--space-section) var(--space-5);
+  }
+  .site-footer:focus {
+    outline: none;
+  }
+  .top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--space-4);
+    padding-bottom: var(--space-4);
+    border-bottom: var(--line) solid var(--hairline);
+  }
+  .availability {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+  .dot {
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 50%;
+    background: var(--signal);
+  }
+
+  .body {
+    row-gap: var(--space-7);
+    padding-block: var(--space-7) var(--space-8);
+  }
+  .statement {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-5);
+  }
+  .channels .row {
+    display: grid;
+    grid-template-columns: 1fr;
+    align-items: center;
+    gap: var(--space-1) var(--space-3);
+    min-height: 4rem;
+    padding-block: var(--space-3);
+    border-top: var(--line) solid var(--hairline);
+  }
+  .channels .row:last-child {
+    border-bottom: var(--line) solid var(--hairline);
+  }
+  .channels dd {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+  }
+  .channels .cv {
+    justify-content: flex-start;
+  }
+  .value {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35em;
+    min-height: var(--target);
+    font-size: clamp(1rem, 0.9rem + 0.5vw, 1.25rem);
+    text-decoration: underline;
+    text-decoration-color: var(--hairline);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.3em;
+    overflow-wrap: anywhere;
+    transition: color var(--dur-micro) var(--ease), text-decoration-color var(--dur-micro) var(--ease);
+  }
+  .value:hover {
+    color: var(--signal);
+    text-decoration-color: var(--signal);
+  }
+
+  .title-block {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    border: var(--line) solid var(--ink);
+    border-radius: var(--radius-1);
+  }
+  .title-block > div {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    padding: var(--space-3);
+    border-bottom: var(--line) solid var(--hairline);
+    border-right: var(--line) solid var(--hairline);
+    min-width: 0;
+  }
+  .title-block > div:nth-child(2n) {
+    border-right: 0;
+  }
+  .title-block > div:nth-last-child(-n + 2) {
+    border-bottom: 0;
+  }
+
+  .end {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--space-4);
+    padding-top: var(--space-4);
+  }
+  .top-link {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: var(--target);
+    text-decoration: none;
+  }
+  .top-link:hover {
+    color: var(--signal);
+  }
+
+  @media (min-width: 62rem) {
+    .statement {
+      grid-column: 1 / span 6;
+    }
+    .channels {
+      grid-column: 7 / -1;
+      align-self: end;
+    }
+    .channels .row {
+      grid-template-columns: 6.5rem 1fr;
+    }
+    .title-block {
+      grid-template-columns: 1.2fr 1.6fr 1.4fr 0.8fr 0.8fr 0.8fr;
+    }
+    .title-block > div {
+      border-bottom: 0;
+    }
+    .title-block > div:nth-child(2n) {
+      border-right: var(--line) solid var(--hairline);
+    }
+    .title-block > div:last-child {
+      border-right: 0;
+    }
+  }
+</style>

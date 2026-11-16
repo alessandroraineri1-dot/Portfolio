@@ -1,0 +1,89 @@
+---
+/** Home, stage 1: the hero block and the review sheet. The full page arrives in stage 2. */
+import { getCopy, type Lang } from '@/content';
+import { pages } from '@/content/routes';
+import Copy from '@/components/Copy.astro';
+import ReviewSheet from './ReviewSheet.astro';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const c = getCopy(lang);
+const home = c.pages.home;
+---
+
+<section class="hero sheet">
+  <div class="sheet-strip caption">
+    <span class="annotation">{pages.home.sheet}</span>
+    <span>{c.identity.role}</span>
+    <span class="muted place">{c.identity.location}</span>
+  </div>
+
+  <Copy value={home.hero.statement} lang={lang} as="h1" class="display t-hero statement" />
+
+  <div class="grid below">
+    <Copy value={home.hero.intro} lang={lang} as="p" class="lead intro" />
+    <dl class="facts">
+      {
+        home.facts.map((fact) => (
+          <div>
+            <dt class="caption muted">{fact.label}</dt>
+            <dd>{fact.value}</dd>
+          </div>
+        ))
+      }
+    </dl>
+  </div>
+</section>
+
+<ReviewSheet />
+
+<style>
+  .hero {
+    padding-bottom: var(--space-section);
+  }
+  .place {
+    display: none;
+  }
+  .hero :global(.statement) {
+    padding-block: clamp(2.5rem, 7vw, 7rem) clamp(2rem, 5vw, 5rem);
+    max-width: 11ch;
+  }
+  .below {
+    row-gap: var(--space-6);
+    align-items: end;
+  }
+  .hero :global(.intro) {
+    max-width: 30ch;
+  }
+  .facts {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--gutter);
+  }
+  .facts > div {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    padding-block: var(--space-3);
+    border-top: var(--line) solid var(--hairline);
+  }
+  @media (min-width: 48rem) {
+    .place {
+      display: inline;
+    }
+    .hero :global(.statement) {
+      max-width: 14ch;
+    }
+  }
+  @media (min-width: 62rem) {
+    .hero :global(.intro) {
+      grid-column: 1 / span 5;
+    }
+    .facts {
+      grid-column: 7 / -1;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+</style>

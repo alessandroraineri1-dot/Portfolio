@@ -1,0 +1,21 @@
+---
+/** Editorial section label: "( 01 ) Work". Without a number it reads "( Work )". */
+import type { HTMLTag } from 'astro/types';
+interface Props {
+  label: string;
+  number?: string;
+  as?: HTMLTag;
+}
+const { label, number, as: Tag = 'p' } = Astro.props;
+---
+
+<Tag class="section-label caption">
+  {number ? (
+    <>
+      <span class="num">( {number} )</span>
+      <span>{label}</span>
+    </>
+  ) : (
+    <span>( {label} )</span>
+  )}
+</Tag>
