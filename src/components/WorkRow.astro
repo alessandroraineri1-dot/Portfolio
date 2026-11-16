@@ -1,0 +1,182 @@
+---
+/** One project as a row: cover, name, discipline tags, year and "View case". */
+import { getCopy, isPlaceholder, type Lang } from '@/content';
+import { href, pages } from '@/content/routes';
+import { screenImage, type Project } from '@/content/projects';
+import Copy from './Copy.astro';
+import Shot from './Shot.astro';
+import Slot from './Slot.astro';
+
+interface Props {
+  lang: Lang;
+  project: Project;
+  number: string;
+  heading?: 'h2' | 'h3';
+}
+const { lang, project, number, heading = 'h3' } = Astro.props;
+const c = getCopy(lang);
+const p = c.pages[project.id];
+const cover = screenImage(project, project.cover);
+const screens = 'screens' in p ? (p.screens as Record<string, { alt: string }>) : {};
+const Heading = heading;
+---
+
+<article class="row" data-project={project.id}>
+  <div class="thumb" data-surface={cover ? 'dark' : undefined}>
+    {
+      cover && project.cover ? (
+        <Shot image={cover} alt={screens[project.cover]?.alt ?? ''} sizes="(min-width: 62rem) 14rem, 9rem" />
+      ) : (
+        <Slot lang={lang} ratio="5 / 7" />
+      )
+    }
+  </div>
+
+  <div class="main">
+    <p class="caption muted">
+      <span class="num">{number}</span>
+      <span class="annotation">{pages[project.id].sheet}</span>
+      {project.placeholder && <span class="placeholder-mark">{c.common.placeholderProject}</span>}
+    </p>
+    <Heading class="display t-h2 name">
+      <a href={href(lang, project.id)} data-cursor="view">{p.name}</a>
+    </Heading>
+    <Copy value={p.summary} lang={lang} as="p" class="summary" />
+  </div>
+
+  <div class="side">
+    <ul class="tags caption">
+      {
+        p.tags.map((tag) => (
+          <li class:list={{ 'is-placeholder': isPlaceholder(tag) }}>{tag.replace(/^TODO:\s*/, '')}</li>
+        ))
+      }
+    </ul>
+    <p class="caption year">
+      <span class="muted">{c.common.year}</span>
+      {isPlaceholder(p.year) ? <span class="placeholder-mark">{c.a11y.placeholder}</span> : <span>{p.year}</span>}
+    </p>
+    <p class="caption view" aria-hidden="true">{c.common.viewCase} <span>→</span></p>
+  </div>
+</article>
+
+<style>
+  .row {
+    position: relative;
+    display: grid;
+    grid-template-columns: 6.5rem minmax(0, 1fr);
+    gap: var(--space-4) var(--gutter);
+    padding-block: var(--space-5);
+    border-top: var(--line) solid var(--ink);
+  }
+  .thumb {
+    grid-row: span 2;
+    align-self: start;
+    padding: var(--space-2);
+    border-radius: var(--radius-2);
+  }
+  .thumb:not([data-surface]) {
+    padding: 0;
+  }
+  .thumb :global(figcaption) {
+    display: none;
+  }
+  .main {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    min-width: 0;
+  }
+  .main > .caption {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3);
+  }
+  .name a {
+    text-decoration: none;
+  }
+  /* The whole row is the link target. */
+  .name a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+  .name a:focus-visible {
+    outline: none;
+  }
+  .row:has(.name a:focus-visible) {
+    outline: 2px solid var(--signal);
+    outline-offset: 3px;
+  }
+  .row :global(.summary) {
+    max-width: 46ch;
+    color: var(--ink-2);
+  }
+  .side {
+    grid-column: 2;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+  }
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+  .tags li {
+    padding: 0.2rem 0.5rem;
+    border: var(--line) solid var(--hairline);
+    border-radius: var(--radius-1);
+  }
+  .tags li.is-placeholder {
+    border: var(--line) dashed var(--clay);
+    color: var(--clay-text);
+  }
+  .year {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+  }
+  .view {
+    display: inline-flex;
+    gap: var(--space-2);
+    color: var(--signal);
+  }
+  .view span {
+    transition: transform var(--dur-micro) var(--ease);
+  }
+  @media (hover: hover) {
+    .row:hover .view span {
+      transform: translateX(4px);
+    }
+    .row:hover .name a {
+      color: var(--signal);
+    }
+  }
+  .name a {
+    transition: color var(--dur-micro) var(--ease);
+  }
+
+  @media (min-width: 48rem) {
+    .row {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      padding-block: var(--space-6);
+      align-items: start;
+    }
+    .thumb {
+      grid-column: 1 / span 2;
+      grid-row: auto;
+    }
+    .main {
+      grid-column: 4 / span 5;
+    }
+    .side {
+      grid-column: 10 / -1;
+      height: 100%;
+    }
+    .view {
+      margin-top: auto;
+    }
+  }
+</style>

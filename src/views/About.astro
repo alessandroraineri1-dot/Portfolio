@@ -1,0 +1,248 @@
+---
+import { getCopy, type Lang } from '@/content';
+import PageHead from '@/components/PageHead.astro';
+import Copy from '@/components/Copy.astro';
+import Portrait from '@/components/Portrait.astro';
+import CvLink from '@/components/CvLink.astro';
+import SectionLabel from '@/components/SectionLabel.astro';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const c = getCopy(lang);
+const p = c.pages.about;
+---
+
+<PageHead lang={lang} page="about" label={p.label} heading={p.heading} />
+
+<div class="sheet grid story">
+  <figure class="portrait">
+    <Portrait lang={lang} />
+    <Copy value={p.portrait.caption} lang={lang} as="figcaption" class="caption-note" />
+  </figure>
+  <div class="bio">
+    {p.bio.map((paragraph, i) => <Copy value={paragraph} lang={lang} as="p" class={i === 0 ? 'lead first' : 'prose'} />)}
+  </div>
+</div>
+
+<section class="sheet block" aria-labelledby="milestones">
+  <h2 id="milestones"><SectionLabel label={p.milestones.label} as="span" /></h2>
+  <ol class="milestones">
+    {
+      p.milestones.items.map((item) => (
+        <li>
+          <Copy value={item.period} lang={lang} as="span" class="caption period" />
+          <span class="display t-h3 what">{item.title}</span>
+          <span class="muted">{item.place}</span>
+        </li>
+      ))
+    }
+  </ol>
+</section>
+
+<section class="details" data-surface="invert">
+  <div class="sheet grid details-grid">
+    <div class="toolkit">
+      <h2><SectionLabel label={p.toolkit.label} as="span" /></h2>
+      <dl>
+        {
+          p.toolkit.groups.map((group) => (
+            <div>
+              <dt class="caption muted">{group.name}</dt>
+              <dd>{group.items.join(', ')}</dd>
+            </div>
+          ))
+        }
+      </dl>
+    </div>
+
+    <div class="column">
+      <h2><SectionLabel label={p.collaboration.label} as="span" /></h2>
+      <p>{p.collaboration.body}</p>
+      <h2><SectionLabel label={p.brands.label} as="span" /></h2>
+      <ul class="brands display">
+        {p.brands.items.map((brand) => <li>{brand}</li>)}
+      </ul>
+    </div>
+
+    <div class="column">
+      <h2><SectionLabel label={p.certificates.label} as="span" /></h2>
+      <ul class="list">
+        {
+          p.certificates.items.map((item) => (
+            <li>
+              <span class="caption muted">{item.year}</span>
+              <span>
+                {item.title}
+                <br />
+                <span class="muted small">{item.place}</span>
+              </span>
+            </li>
+          ))
+        }
+      </ul>
+      <h2><SectionLabel label={p.languages.label} as="span" /></h2>
+      <ul class="list">
+        {
+          p.languages.items.map((item) => (
+            <li>
+              <span class="caption muted">{item.level}</span>
+              <span>{item.name}</span>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="sheet cv" aria-labelledby="cv-title">
+  <SectionLabel label={p.cv.label} />
+  <div class="cv-row">
+    <h2 class="display t-h1" id="cv-title">{p.cv.heading}</h2>
+    <div class="cv-links">
+      <CvLink lang={lang} file="en" label={p.cv.en} />
+      <CvLink lang={lang} file="it" label={p.cv.it} />
+    </div>
+  </div>
+</section>
+
+<style>
+  .story {
+    row-gap: var(--space-6);
+    padding-bottom: var(--space-section);
+  }
+  .portrait {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    width: min(100%, 22rem);
+  }
+  .portrait :global(.caption-note) {
+    font-size: var(--text-small);
+  }
+  .bio {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-5);
+  }
+  .bio :global(.first) {
+    max-width: 36ch;
+  }
+
+  .block {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-5);
+    padding-bottom: var(--space-section);
+  }
+  h2:not(.display) {
+    font: inherit;
+  }
+  /* Milestones sit on a dimension line, in clay. */
+  .milestones {
+    display: grid;
+    gap: var(--space-6) var(--gutter);
+  }
+  .milestones li {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    padding-top: var(--space-4);
+    border-top: var(--line) solid var(--clay);
+  }
+  .milestones li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: -5px;
+    width: 1px;
+    height: 9px;
+    background: var(--clay);
+  }
+  .milestones :global(.period) {
+    color: var(--clay-text);
+  }
+
+  .details {
+    padding-block: var(--space-section);
+  }
+  .details-grid {
+    row-gap: var(--space-7);
+  }
+  .toolkit,
+  .column {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+  }
+  .column h2:not(:first-child) {
+    margin-top: var(--space-6);
+  }
+  .toolkit dl > div,
+  .list li {
+    display: grid;
+    grid-template-columns: 7.5rem 1fr;
+    gap: var(--space-3);
+    padding-block: var(--space-3);
+    border-top: var(--line) solid var(--hairline);
+    align-items: baseline;
+  }
+  .small {
+    font-size: var(--text-small);
+  }
+  .brands {
+    font-size: var(--text-h3);
+    line-height: 1.15;
+  }
+
+  .cv {
+    padding-block: var(--space-section) var(--space-7);
+  }
+  .cv-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--space-5);
+    padding-top: var(--space-5);
+  }
+  .cv-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+  }
+
+  @media (min-width: 48rem) {
+    .milestones {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (min-width: 62rem) {
+    .portrait {
+      grid-column: 1 / span 4;
+      width: 100%;
+    }
+    .bio {
+      grid-column: 6 / -1;
+    }
+    .milestones {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      column-gap: 0;
+    }
+    .milestones li {
+      padding-right: var(--gutter);
+    }
+    .toolkit {
+      grid-column: 1 / span 5;
+    }
+    .column {
+      grid-column: span 3;
+    }
+    .toolkit + .column {
+      grid-column: 7 / span 3;
+    }
+  }
+</style>

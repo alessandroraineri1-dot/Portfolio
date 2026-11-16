@@ -1,0 +1,57 @@
+---
+/** The portrait slot. Black and white, with a neutral silhouette until a photo is supplied in site.ts. */
+import { getCopy, type Lang } from '@/content';
+import { site } from '@/content/site';
+interface Props {
+  lang: Lang;
+  /** Small version without the placeholder mark, for the hero card. */
+  compact?: boolean;
+}
+const { lang, compact = false } = Astro.props;
+const c = getCopy(lang);
+const portrait = c.pages.about.portrait;
+---
+
+<div class:list={['portrait', { compact }]} data-placeholder={site.portrait.placeholder ? '' : undefined}>
+  {
+    site.portrait.file && !site.portrait.placeholder ? (
+      <img src={site.portrait.file} alt={portrait.alt} loading="lazy" decoding="async" />
+    ) : (
+      <svg viewBox="0 0 80 100" role="img" aria-label={portrait.alt} preserveAspectRatio="xMidYMax slice">
+        <circle cx="40" cy="38" r="15" />
+        <path d="M8 100c0-21 14-33 32-33s32 12 32 33z" />
+      </svg>
+    )
+  }
+  {site.portrait.placeholder && !compact && <span class="placeholder-mark">{c.a11y.placeholder}</span>}
+</div>
+
+<style>
+  .portrait {
+    position: relative;
+    aspect-ratio: 4 / 5;
+    background: var(--paper-2);
+    border-radius: var(--radius-1);
+    overflow: hidden;
+    filter: grayscale(1);
+  }
+  .portrait[data-placeholder]:not(.compact) {
+    border: var(--line) dashed var(--clay);
+  }
+  img,
+  svg {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  svg {
+    fill: var(--ink-2);
+    opacity: 0.35;
+  }
+  .placeholder-mark {
+    position: absolute;
+    left: var(--space-3);
+    top: var(--space-3);
+    background: var(--paper-2);
+  }
+</style>

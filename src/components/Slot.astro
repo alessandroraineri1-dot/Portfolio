@@ -1,0 +1,61 @@
+---
+/** A grey image slot for a visual that has not been supplied yet, drawn like a wireframe box. */
+import { getCopy, stripPlaceholder, type Lang } from '@/content';
+interface Props {
+  lang: Lang;
+  /** Prompt from the content files telling Alessandro what to add. */
+  prompt?: string;
+  ratio?: string;
+  class?: string;
+}
+const { lang, prompt, ratio = '4 / 3', class: className } = Astro.props;
+const c = getCopy(lang);
+const text = prompt ? stripPlaceholder(prompt) : c.common.visualSlot;
+---
+
+<figure class:list={['slot', className]} data-placeholder>
+  <div class="box" style={`aspect-ratio: ${ratio}`} role="img" aria-label={`${c.a11y.placeholder}: ${c.common.visualSlot}`}>
+    <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M0 0 100 100M100 0 0 100" vector-effect="non-scaling-stroke"></path>
+    </svg>
+    <span class="placeholder-mark">{c.a11y.placeholder}</span>
+  </div>
+  <figcaption class="caption muted">{text}</figcaption>
+</figure>
+
+<style>
+  .slot {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    min-width: 0;
+  }
+  .box {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 100%;
+    background: var(--paper-2);
+    border: var(--line) dashed var(--clay);
+    border-radius: var(--radius-1);
+    overflow: hidden;
+  }
+  svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    fill: none;
+    stroke: var(--hairline);
+    stroke-width: 1;
+  }
+  .placeholder-mark {
+    position: relative;
+    background: var(--paper-2);
+  }
+  figcaption {
+    text-transform: none;
+    letter-spacing: 0.02em;
+    max-width: 52ch;
+  }
+</style>

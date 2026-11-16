@@ -64,7 +64,8 @@
       "sheet": "Sheet",
       "scale": "Scale",
       "scaleValue": "1:1",
-      "date": "Date"
+      "date": "Date",
+      "discipline": "Discipline"
     },
     "backToTop": "Back to top"
   },
@@ -74,8 +75,12 @@
     "allWork": "All work",
     "year": "Year",
     "protected": "Results protected. Numbers are shared in conversation.",
-    "placeholderImage": "Image to be supplied",
-    "stageNote": "This page is built in stage 2. Its copy already lives in the content files."
+    "index": "On this page",
+    "stages": "Stages",
+    "visualSlot": "Visual to be supplied",
+    "protectedShort": "Protected",
+    "contact": "Get in touch",
+    "placeholderProject": "Placeholder project"
   },
   "pages": {
     "home": {
@@ -87,17 +92,30 @@
         "turnItOver": "( Turn it over )"
       },
       "facts": [
-        { "label": "Based in", "value": "Milan, Italy" },
-        { "label": "Experience", "value": "4+ years" },
-        { "label": "Currently", "value": "EssilorLuxottica" },
-        { "label": "Languages", "value": "EN / IT / ES" }
+        {
+          "label": "Based in",
+          "value": "Milan, Italy"
+        },
+        {
+          "label": "Experience",
+          "value": "4+ years"
+        },
+        {
+          "label": "Currently",
+          "value": "EssilorLuxottica"
+        },
+        {
+          "label": "Languages",
+          "value": "EN / IT / ES"
+        }
       ],
       "method": {
         "label": "Method",
         "heading": "Design thinking is my method *and* my perimeter.",
         "body": "It is the base I start from and the perimeter I work in: empathize, define, ideate, prototype, test and deliver. Every case on this site follows those five stages.",
         "hybridHeading": "From physical space to digital product",
-        "hybridBody": "I studied Interior Design, then Strategic Design, then moved to digital products. Moving from physical spaces to digital products changed the medium but kept the same interest: how people navigate systems, and how design makes those systems work better."
+        "hybridBody": "I studied Interior Design, then Strategic Design, then moved to digital products. Moving from physical spaces to digital products changed the medium but kept the same interest: how people navigate systems, and how design makes those systems work better.",
+        "stagesLabel": "The five stages"
       },
       "work": {
         "label": "Work",
@@ -124,14 +142,33 @@
       "label": "Case study",
       "name": "Booking app",
       "summary": "An internal enterprise app for booking company spaces, designed from discovery to delivery and released globally.",
-      "tags": ["Enterprise app", "iOS and Android", "Discovery to delivery"],
+      "tags": [
+        "Enterprise app",
+        "iOS and Android",
+        "Discovery to delivery"
+      ],
       "year": "TODO: Year of the project.",
       "meta": [
-        { "label": "Role", "value": "Digital Experience Designer. I designed every feature of the app." },
-        { "label": "Context", "value": "EssilorLuxottica. An internal app for booking company spaces." },
-        { "label": "Team", "value": "TODO: Who was on the team (roles, not necessarily names)." },
-        { "label": "Platform", "value": "iOS and Android, on the Apple App Store and Google Play." },
-        { "label": "Scope", "value": "Seat selection, favorite workstations with automatic booking of the first free day, guest invitations and a wallet pass." }
+        {
+          "label": "Role",
+          "value": "Digital Experience Designer. I designed every feature of the app."
+        },
+        {
+          "label": "Context",
+          "value": "EssilorLuxottica. An internal app for booking company spaces."
+        },
+        {
+          "label": "Team",
+          "value": "TODO: Who was on the team (roles, not necessarily names)."
+        },
+        {
+          "label": "Platform",
+          "value": "iOS and Android, on the Apple App Store and Google Play."
+        },
+        {
+          "label": "Scope",
+          "value": "Seat selection, favorite workstations with automatic booking of the first free day, guest invitations and a wallet pass."
+        }
       ],
       "stages": [
         {
@@ -161,10 +198,6 @@
         }
       ],
       "screens": {
-        "home": {
-          "alt": "Booking app home screen: a welcome message, toggles to book for yourself or a guest, a Book now button and the next booking below.",
-          "caption": "Home. Book for yourself or a guest in one tap."
-        },
         "recap": {
           "alt": "Booking recap screen: slot, date, location, guest and additional services, with buttons to add a guest, cancel the booking, modify it or view it in the wallet.",
           "caption": "Booking recap, with guest invitation and wallet pass."
@@ -189,7 +222,11 @@
       "outcome": {
         "label": "Outcome",
         "body": "Released globally on the Apple App Store and Google Play, across 30+ sites and buildings in 12 countries.",
-        "metrics": ["Adoption", "Bookings", "Feedback"]
+        "metrics": [
+          "Adoption",
+          "Bookings",
+          "Feedback"
+        ]
       }
     },
     "landingPages": {
@@ -197,7 +234,10 @@
       "label": "Gallery",
       "name": "Salmoiraghi & Viganò",
       "summary": "Homepage redesign and landing pages for Salmoiraghi & Viganò.",
-      "tags": ["Homepage redesign", "Landing pages"],
+      "tags": [
+        "Homepage redesign",
+        "Landing pages"
+      ],
       "year": "TODO: Year or period of the work.",
       "intro": "Homepage redesign and landing pages for Salmoiraghi & Viganò, shown in full on desktop and mobile.",
       "items": [
@@ -225,7 +265,11 @@
       "outcome": {
         "label": "Outcome",
         "body": "TODO: One or two sentences on what went live.",
-        "metrics": ["Traffic", "Engagement", "Conversion"]
+        "metrics": [
+          "Traffic",
+          "Engagement",
+          "Conversion"
+        ]
       }
     },
     "personalProject": {
@@ -233,14 +277,32 @@
       "label": "Case study",
       "name": "Personal project",
       "summary": "TODO: Lorem ipsum dolor sit amet, consectetur adipiscing elit.",
-      "tags": ["TODO: Lorem", "TODO: Ipsum"],
+      "tags": [
+        "TODO: Lorem",
+        "TODO: Ipsum"
+      ],
       "year": "TODO: Year.",
       "meta": [
-        { "label": "Role", "value": "TODO: Lorem ipsum." },
-        { "label": "Context", "value": "TODO: Lorem ipsum dolor sit amet." },
-        { "label": "Team", "value": "TODO: Lorem ipsum." },
-        { "label": "Platform", "value": "TODO: Lorem ipsum." },
-        { "label": "Scope", "value": "TODO: Lorem ipsum dolor sit amet." }
+        {
+          "label": "Role",
+          "value": "TODO: Lorem ipsum."
+        },
+        {
+          "label": "Context",
+          "value": "TODO: Lorem ipsum dolor sit amet."
+        },
+        {
+          "label": "Team",
+          "value": "TODO: Lorem ipsum."
+        },
+        {
+          "label": "Platform",
+          "value": "TODO: Lorem ipsum."
+        },
+        {
+          "label": "Scope",
+          "value": "TODO: Lorem ipsum dolor sit amet."
+        }
       ],
       "stages": [
         {
@@ -272,7 +334,11 @@
       "outcome": {
         "label": "Outcome",
         "body": "TODO: Lorem ipsum dolor sit amet, consectetur adipiscing elit.",
-        "metrics": ["TODO: Lorem", "TODO: Ipsum", "TODO: Dolor"]
+        "metrics": [
+          "TODO: Lorem",
+          "TODO: Ipsum",
+          "TODO: Dolor"
+        ]
       }
     },
     "experiments": {
@@ -302,15 +368,33 @@
         "semester": "Semester",
         "candidate": "Candidate test",
         "status": "Status",
-        "statuses": ["Candidate", "Planned", "Running", "Closed"],
+        "statuses": [
+          "Candidate",
+          "Planned",
+          "Running",
+          "Closed"
+        ],
         "note": "TODO: Confirm the pipeline stages you actually use. The four status names here are a generic example."
       },
       "anatomy": {
-        "steps": ["Hypothesis", "Variants", "Run", "Reading", "Decision"],
+        "steps": [
+          "Hypothesis",
+          "Variants",
+          "Run",
+          "Reading",
+          "Decision"
+        ],
         "note": "TODO: Confirm the steps of one test and add one line for each."
       },
-      "metrics": ["Uplift", "Confidence", "Conversion rate"],
-      "brands": "Oakley and Oakley SI"
+      "metrics": [
+        "Uplift",
+        "Confidence",
+        "Conversion rate"
+      ],
+      "brands": "Oakley and Oakley SI",
+      "volumeValue": "20+",
+      "volumeUnit": "A/B tests per year",
+      "redacted": "Redacted"
     },
     "about": {
       "title": "About",
@@ -323,15 +407,32 @@
       ],
       "portrait": {
         "alt": "Portrait placeholder: a neutral silhouette. A professional photo of Alessandro Raineri will replace it.",
-        "caption": "TODO: Portrait to be supplied. Swap the file in src/assets/portrait and set portrait.placeholder to false in site.ts."
+        "caption": "TODO: Portrait to be supplied. Swap the file in src/assets/portrait and set portrait.placeholder to false in site.ts.",
+        "label": "Portrait"
       },
       "milestones": {
         "label": "Milestones",
         "items": [
-          { "period": "2016 to 2019", "title": "Bachelor's Degree in Interior Design", "place": "Politecnico di Milano" },
-          { "period": "2021 to 2022", "title": "Master in Strategic Design", "place": "POLI.design, Politecnico di Milano" },
-          { "period": "Since October 2022", "title": "Digital Experience Designer", "place": "EssilorLuxottica, Milan" },
-          { "period": "TODO: Release date", "title": "Booking app released globally", "place": "30+ sites and buildings in 12 countries" }
+          {
+            "period": "2016 to 2019",
+            "title": "Bachelor's Degree in Interior Design",
+            "place": "Politecnico di Milano"
+          },
+          {
+            "period": "2021 to 2022",
+            "title": "Master in Strategic Design",
+            "place": "POLI.design, Politecnico di Milano"
+          },
+          {
+            "period": "Since October 2022",
+            "title": "Digital Experience Designer",
+            "place": "EssilorLuxottica, Milan"
+          },
+          {
+            "period": "TODO: Release date",
+            "title": "Booking app released globally",
+            "place": "30+ sites and buildings in 12 countries"
+          }
         ]
       },
       "collaboration": {
@@ -340,33 +441,96 @@
       },
       "brands": {
         "label": "Brands",
-        "items": ["Ray-Ban", "Oakley", "Costa Del Mar", "Salmoiraghi & Viganò"]
+        "items": [
+          "Ray-Ban",
+          "Oakley",
+          "Costa Del Mar",
+          "Salmoiraghi & Viganò"
+        ]
       },
       "certificates": {
         "label": "Certificates",
         "items": [
-          { "year": "2026", "title": "Generative AI: The Future of UX UI Design", "place": "SkillUp" },
-          { "year": "2023", "title": "Contentsquare Certified Expert", "place": "Contentsquare" },
-          { "year": "2022", "title": "Project Management Foundations", "place": "Google (Coursera)" },
-          { "year": "2022", "title": "Business Design Seminar", "place": "Antwerp Management School and POLI.design" }
+          {
+            "year": "2026",
+            "title": "Generative AI: The Future of UX UI Design",
+            "place": "SkillUp"
+          },
+          {
+            "year": "2023",
+            "title": "Contentsquare Certified Expert",
+            "place": "Contentsquare"
+          },
+          {
+            "year": "2022",
+            "title": "Project Management Foundations",
+            "place": "Google (Coursera)"
+          },
+          {
+            "year": "2022",
+            "title": "Business Design Seminar",
+            "place": "Antwerp Management School and POLI.design"
+          }
         ]
       },
       "languages": {
         "label": "Languages",
         "items": [
-          { "name": "Italian", "level": "Native" },
-          { "name": "English", "level": "Professional" },
-          { "name": "Spanish", "level": "Basic" }
+          {
+            "name": "Italian",
+            "level": "Native"
+          },
+          {
+            "name": "English",
+            "level": "Professional"
+          },
+          {
+            "name": "Spanish",
+            "level": "Basic"
+          }
         ]
       },
       "toolkit": {
         "label": "Toolkit",
         "groups": [
-          { "name": "Design and workshops", "items": ["Figma", "FigJam", "UX Pilot", "Miro"] },
-          { "name": "Delivery", "items": ["Jira", "ClickUp"] },
-          { "name": "AI and prototyping", "items": ["Lovable", "Figma Make", "Supabase"] },
-          { "name": "Visual", "items": ["Adobe Photoshop", "Illustrator", "InDesign"] },
-          { "name": "Analytics", "items": ["Contentsquare, for reading and interpreting reports"] }
+          {
+            "name": "Design and workshops",
+            "items": [
+              "Figma",
+              "FigJam",
+              "UX Pilot",
+              "Miro"
+            ]
+          },
+          {
+            "name": "Delivery",
+            "items": [
+              "Jira",
+              "ClickUp"
+            ]
+          },
+          {
+            "name": "AI and prototyping",
+            "items": [
+              "Lovable",
+              "Figma Make",
+              "Supabase"
+            ]
+          },
+          {
+            "name": "Visual",
+            "items": [
+              "Adobe Photoshop",
+              "Illustrator",
+              "InDesign"
+            ]
+          },
+          {
+            "name": "Analytics",
+            "items": [
+              "Contentsquare, for reading and interpreting reports"
+            ]
+          }
         ]
       },
       "cv": {

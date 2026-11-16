@@ -1,0 +1,11 @@
+---
+/** Italian 404, reached from the English one when the missing URL is under /it/. */
+import { getCopy } from '@/content';
+import Base from '@/layouts/Base.astro';
+import NotFound from '@/views/NotFound.astro';
+const c = getCopy('it');
+---
+
+<Base lang="it" page={null} title={c.pages.notFound.title} noindex>
+  <NotFound lang="it" />
+</Base>

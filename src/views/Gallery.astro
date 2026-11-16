@@ -1,0 +1,138 @@
+---
+/** Gallery template: each page shown in full with a desktop and a mobile frame and one line of intent. */
+import { getCopy, isPlaceholder, stripPlaceholder, type Lang } from '@/content';
+import PageHead from '@/components/PageHead.astro';
+import Copy from '@/components/Copy.astro';
+import Slot from '@/components/Slot.astro';
+import Protected from '@/components/Protected.astro';
+import NextCase from '@/components/NextCase.astro';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const c = getCopy(lang);
+const p = c.pages.landingPages;
+---
+
+<article>
+  <PageHead lang={lang} page="landingPages" label={p.label} heading={p.name} intro={p.intro} />
+
+  <div class="sheet items">
+    {
+      p.items.map((item, i) => (
+        <section class="item grid" aria-label={stripPlaceholder(item.name)}>
+          <div class="item-text">
+            <p class="caption num">( {String(i + 1).padStart(2, '0')} )</p>
+            <Copy value={item.name} lang={lang} as="h2" class="display t-h2" />
+            <Copy value={item.intent} lang={lang} as="p" class="prose" />
+          </div>
+          <div class="frames">
+            <div class="frame desktop">
+              <div class="chrome" aria-hidden="true"><i /><i /><i /><span class="caption">{p.desktop}</span></div>
+              <Slot lang={lang} ratio="16 / 10" prompt={isPlaceholder(item.altDesktop) ? `${p.desktop}. ${c.common.visualSlot}` : undefined} />
+            </div>
+            <div class="frame mobile">
+              <div class="chrome" aria-hidden="true"><i /><span class="caption">{p.mobile}</span></div>
+              <Slot lang={lang} ratio="9 / 17" prompt={isPlaceholder(item.altMobile) ? `${p.mobile}. ${c.common.visualSlot}` : undefined} />
+            </div>
+          </div>
+        </section>
+      ))
+    }
+  </div>
+
+  <section class="outcome" data-surface="invert" aria-labelledby="outcome-title">
+    <div class="sheet grid outcome-grid">
+      <div class="outcome-text">
+        <h2 class="section-label caption" id="outcome-title"><span>( {p.outcome.label} )</span></h2>
+        <Copy value={p.outcome.body} lang={lang} as="p" class="lead" />
+      </div>
+      <div class="outcome-results">
+        <Protected lang={lang} metrics={p.outcome.metrics} />
+      </div>
+    </div>
+  </section>
+
+  <NextCase lang={lang} current="landingPages" />
+</article>
+
+<style>
+  .items {
+    display: flex;
+    flex-direction: column;
+    padding-bottom: var(--space-section);
+  }
+  .item {
+    row-gap: var(--space-5);
+    padding-block: var(--space-6) var(--space-8);
+    border-top: var(--line) solid var(--ink);
+  }
+  .item-text {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+  }
+  .num {
+    color: var(--signal);
+  }
+  .frames {
+    display: grid;
+    grid-template-columns: minmax(0, 3.4fr) minmax(0, 1fr);
+    gap: var(--gutter);
+    align-items: end;
+  }
+  /* Minimal device frames: a hairline box with a strip on top. */
+  .frame {
+    border: var(--line) solid var(--ink);
+    border-radius: var(--radius-3);
+    padding: var(--space-2);
+    min-width: 0;
+  }
+  .chrome {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding-bottom: var(--space-2);
+    font-size: 0.625rem;
+  }
+  .chrome i {
+    width: 5px;
+    height: 5px;
+    border: var(--line) solid var(--ink);
+    border-radius: 50%;
+  }
+  .chrome .caption {
+    margin-left: auto;
+    font-size: 0.625rem;
+    color: var(--ink-2);
+  }
+  .frame :global(figcaption) {
+    display: none;
+  }
+  .outcome {
+    padding-block: var(--space-section);
+  }
+  .outcome-grid {
+    row-gap: var(--space-6);
+  }
+  .outcome-text {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-5);
+  }
+  @media (min-width: 62rem) {
+    .item-text {
+      grid-column: 1 / span 4;
+    }
+    .frames {
+      grid-column: 6 / -1;
+    }
+    .outcome-text {
+      grid-column: 1 / span 5;
+    }
+    .outcome-results {
+      grid-column: 7 / -1;
+    }
+  }
+</style>

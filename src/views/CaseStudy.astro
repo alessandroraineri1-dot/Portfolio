@@ -1,0 +1,311 @@
+---
+/**
+ * The case study template: header block, five design-thinking stages with a sticky numbered index,
+ * outcome with protected results, and a link to the next case.
+ */
+import { getCopy, isPlaceholder, type Lang } from '@/content';
+import { pages } from '@/content/routes';
+import { getProject, screenImage } from '@/content/projects';
+import Copy from '@/components/Copy.astro';
+import Shot from '@/components/Shot.astro';
+import Slot from '@/components/Slot.astro';
+import Protected from '@/components/Protected.astro';
+import NextCase from '@/components/NextCase.astro';
+
+interface Props {
+  lang: Lang;
+  page: 'bookingApp' | 'personalProject';
+}
+const { lang, page } = Astro.props;
+const c = getCopy(lang);
+const p = c.pages[page];
+const project = getProject(page);
+const screens = ('screens' in p ? p.screens : {}) as Record<string, { alt: string; caption: string }>;
+const cover = screenImage(project, project.cover);
+const outcomeImage = screenImage(project, project.outcomeVisual);
+
+const stages = p.stages.map((stage, i) => ({
+  ...stage,
+  number: String(i + 1).padStart(2, '0'),
+  id: `stage-${i + 1}`,
+  visuals: (project.stageVisuals[i] ?? [])
+    .map((key) => ({ key, image: screenImage(project, key) }))
+    .filter((visual) => visual.image),
+}));
+---
+
+<article>
+  <header class="case-head sheet">
+    <div class="sheet-strip caption">
+      <span class="annotation">{pages[page].sheet}</span>
+      <span>
+        {project.placeholder && <span class="placeholder-mark">{c.common.placeholderProject}</span>}
+        ( {p.label} )
+      </span>
+    </div>
+
+    <div class="grid head-grid">
+      <div class="head-text">
+        <Copy value={p.name} lang={lang} as="h1" class="display t-hero" />
+        <Copy value={p.summary} lang={lang} as="p" class="lead" />
+      </div>
+      <div class="cover" data-surface={cover ? 'dark' : undefined}>
+        {
+          cover && project.cover ? (
+            <Shot image={cover} alt={screens[project.cover].alt} loading="eager" sizes="(min-width: 62rem) 22rem, 70vw" />
+          ) : (
+            <Slot lang={lang} ratio="4 / 5" />
+          )
+        }
+      </div>
+    </div>
+
+    <dl class="meta">
+      {
+        p.meta.map((item) => (
+          <div>
+            <dt class="caption muted">{item.label}</dt>
+            <Copy value={item.value} lang={lang} as="dd" />
+          </div>
+        ))
+      }
+    </dl>
+  </header>
+
+  <div class="sheet grid body">
+    <nav class="rail" aria-label={c.common.stages} data-stage-index>
+      <ol>
+        {
+          stages.map((stage) => (
+            <li>
+              <a class="caption" href={`#${stage.id}`}>
+                <span class="num">{stage.number}</span>
+                {stage.name}
+              </a>
+            </li>
+          ))
+        }
+      </ol>
+    </nav>
+
+    <div class="stages">
+      {
+        stages.map((stage) => (
+          <section class="stage" id={stage.id} aria-labelledby={`${stage.id}-title`} tabindex="-1">
+            <h2 class="stage-title" id={`${stage.id}-title`}>
+              <span class="caption num">( {stage.number} )</span>
+              <span class="display t-h2">{stage.name}</span>
+            </h2>
+            <Copy value={stage.body} lang={lang} as="p" class="prose stage-body" />
+            {stage.visuals.length > 0 ? (
+              <div class="visuals" data-surface="dark">
+                {stage.visuals.map((visual) => (
+                  <Shot image={visual.image!} alt={screens[visual.key].alt} caption={screens[visual.key].caption} />
+                ))}
+              </div>
+            ) : (
+              isPlaceholder(stage.visualPrompt) && <Slot lang={lang} prompt={stage.visualPrompt} ratio="16 / 7" class="stage-slot" />
+            )}
+          </section>
+        ))
+      }
+    </div>
+  </div>
+
+  <section class="outcome" data-surface="invert" aria-labelledby="outcome-title">
+    <div class="sheet grid outcome-grid">
+      <div class="outcome-text">
+        <h2 class="section-label caption" id="outcome-title"><span>( {p.outcome.label} )</span></h2>
+        <Copy value={p.outcome.body} lang={lang} as="p" class="serif-em outcome-body" />
+      </div>
+      <div class="outcome-results">
+        <Protected lang={lang} metrics={p.outcome.metrics} />
+      </div>
+      {
+        outcomeImage && project.outcomeVisual && (
+          <div class="outcome-visual" data-surface="dark">
+            <Shot image={outcomeImage} alt={screens[project.outcomeVisual].alt} sizes="(min-width: 62rem) 16rem, 50vw" />
+          </div>
+        )
+      }
+    </div>
+  </section>
+
+  <NextCase lang={lang} current={page} />
+</article>
+
+<style>
+  .case-head {
+    padding-bottom: var(--space-7);
+  }
+  .head-grid {
+    row-gap: var(--space-6);
+    padding-block: clamp(2rem, 5vw, 5rem) var(--space-7);
+    align-items: end;
+  }
+  .head-text {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-5);
+  }
+  .head-text :global(.lead) {
+    max-width: 32ch;
+  }
+  .cover {
+    width: min(100%, 22rem);
+    border-radius: var(--radius-3);
+  }
+  .cover[data-surface] {
+    padding: var(--space-3);
+  }
+  .meta {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+    column-gap: var(--gutter);
+    border-top: var(--line) solid var(--ink);
+  }
+  .meta > div {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    padding-block: var(--space-4);
+    border-bottom: var(--line) solid var(--hairline);
+    font-size: var(--text-small);
+    line-height: 1.45;
+  }
+
+  .body {
+    row-gap: var(--space-5);
+    padding-block: var(--space-6) var(--space-section);
+  }
+  .rail {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    margin-inline: calc(var(--margin) * -1);
+    padding-inline: var(--margin);
+    background: var(--paper);
+    border-bottom: var(--line) solid var(--hairline);
+    overflow-x: auto;
+  }
+  .rail ol {
+    display: flex;
+    gap: var(--space-4);
+  }
+  .rail a {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: var(--target);
+    text-decoration: none;
+    white-space: nowrap;
+    color: var(--ink-2);
+    transition: color var(--dur-micro) var(--ease);
+  }
+  .rail a:hover,
+  .rail a[aria-current] {
+    color: var(--ink);
+  }
+  .rail .num,
+  .stage-title .num {
+    color: var(--signal);
+  }
+
+  .stages {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-8);
+    min-width: 0;
+  }
+  .stage {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-5);
+    padding-top: var(--space-5);
+    border-top: var(--line) solid var(--ink);
+    scroll-margin-top: calc(var(--target) + var(--space-5));
+  }
+  .stage:focus {
+    outline: none;
+  }
+  .stage-title {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    font-weight: inherit;
+  }
+  .visuals {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+    gap: var(--space-5);
+    padding: var(--space-5);
+    border-radius: var(--radius-3);
+  }
+
+  .outcome {
+    padding-block: var(--space-section);
+  }
+  .outcome-grid {
+    row-gap: var(--space-6);
+    align-items: start;
+  }
+  .outcome-text {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-5);
+  }
+  .outcome :global(.outcome-body) {
+    font-size: var(--text-h3);
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+    max-width: 22ch;
+    text-wrap: balance;
+  }
+  .outcome-visual {
+    width: min(100%, 14rem);
+    padding: var(--space-2);
+    border-radius: var(--radius-3);
+  }
+
+  @media (min-width: 62rem) {
+    .head-text {
+      grid-column: 1 / span 7;
+    }
+    .cover {
+      grid-column: 9 / -1;
+      justify-self: end;
+    }
+    .rail {
+      grid-column: 1 / span 3;
+      align-self: start;
+      top: calc(var(--space-6));
+      margin: 0;
+      padding: 0;
+      border: 0;
+      overflow: visible;
+    }
+    .rail ol {
+      flex-direction: column;
+      gap: 0;
+    }
+    .stages {
+      grid-column: 4 / -1;
+    }
+    .stage {
+      scroll-margin-top: var(--space-6);
+    }
+    .outcome-text {
+      grid-column: 1 / span 5;
+    }
+    .outcome-results {
+      grid-column: 7 / span 4;
+    }
+    .outcome-visual {
+      grid-column: 11 / -1;
+      width: 100%;
+    }
+    .outcome-grid:not(:has(.outcome-visual)) .outcome-results {
+      grid-column: 7 / -1;
+    }
+  }
+</style>

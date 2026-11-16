@@ -3,6 +3,7 @@ import '@/styles/tokens.css';
 import '@/styles/base.css';
 import { getCopy, plain, type Lang } from '@/content';
 import { href, type PageId } from '@/content/routes';
+import { site } from '@/content/site';
 import Header from '@/components/Header.astro';
 import Footer from '@/components/Footer.astro';
 
@@ -24,6 +25,23 @@ const fullTitle =
   page === 'home' ? `${c.meta.titleSuffix} | ${plain(title)}` : `${plain(title)} | ${c.meta.titleSuffix}`;
 const absolute = (path: string) => new URL(path, Astro.site).href;
 const alternatePath = page ? href(other, page) : null;
+const pageDescription = description ?? c.meta.description;
+const shareImage = absolute(`/og/${lang}/${page ?? 'home'}.png`);
+
+// Person structured data, from confirmed facts only.
+const person = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: c.identity.name,
+  jobTitle: c.identity.role,
+  url: absolute(href(lang, 'home')),
+  email: `mailto:${site.email}`,
+  sameAs: [site.linkedin.url],
+  address: { '@type': 'PostalAddress', addressLocality: 'Milan', addressCountry: 'IT' },
+  worksFor: { '@type': 'Organization', name: 'EssilorLuxottica' },
+  alumniOf: { '@type': 'CollegeOrUniversity', name: 'Politecnico di Milano' },
+  knowsLanguage: ['it', 'en', 'es'],
+};
 ---
 
 <!doctype html>
@@ -32,7 +50,19 @@ const alternatePath = page ? href(other, page) : null;
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{fullTitle}</title>
-    <meta name="description" content={description ?? c.meta.description} />
+    <meta name="description" content={pageDescription} />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={c.meta.titleSuffix} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={pageDescription} />
+    <meta property="og:locale" content={lang === 'it' ? 'it_IT' : 'en_GB'} />
+    <meta property="og:locale:alternate" content={lang === 'it' ? 'en_GB' : 'it_IT'} />
+    {page && <meta property="og:url" content={absolute(href(lang, page))} />}
+    <meta property="og:image" content={shareImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    {(page === 'home' || page === 'about') && <script type="application/ld+json" set:html={JSON.stringify(person)} />}
     <meta name="color-scheme" content="light dark" />
     <meta name="theme-color" content="#f3efe8" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#11100f" media="(prefers-color-scheme: dark)" />
@@ -47,9 +77,10 @@ const alternatePath = page ? href(other, page) : null;
         </>
       )
     }
+    <slot name="head" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="preload" href="/fonts/geist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="/fonts/instrument-serif-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/fraunces-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin />
 
     <!-- Runs before the first paint: sets the theme (no flash) and applies a remembered language. -->
     <script is:inline>

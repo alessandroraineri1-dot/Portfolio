@@ -1,9 +1,11 @@
 ---
-/** Home, stage 1: the hero block and the review sheet. The full page arrives in stage 2. */
 import { getCopy, type Lang } from '@/content';
-import { pages } from '@/content/routes';
+import { href, pages } from '@/content/routes';
+import { projects } from '@/content/projects';
 import Copy from '@/components/Copy.astro';
-import ReviewSheet from './ReviewSheet.astro';
+import SectionLabel from '@/components/SectionLabel.astro';
+import WorkRow from '@/components/WorkRow.astro';
+import Portrait from '@/components/Portrait.astro';
 
 interface Props {
   lang: Lang;
@@ -11,6 +13,16 @@ interface Props {
 const { lang } = Astro.props;
 const c = getCopy(lang);
 const home = c.pages.home;
+const block = c.footer.titleBlock;
+
+// The home page indexes its sections with editorial numbers.
+const index = [
+  { number: '01', id: 'method', label: home.method.label },
+  { number: '02', id: 'work', label: home.work.label },
+  { number: '03', id: 'experiments', label: home.experiments.label },
+  { number: '04', id: 'contact', label: home.contact.label },
+];
+const stages = c.pages.bookingApp.stages.map((stage) => stage.name);
 ---
 
 <section class="hero sheet">
@@ -20,43 +32,164 @@ const home = c.pages.home;
     <span class="muted place">{c.identity.location}</span>
   </div>
 
-  <Copy value={home.hero.statement} lang={lang} as="h1" class="display t-hero statement" />
+  <div class="grid top">
+    <Copy value={home.hero.statement} lang={lang} as="h1" class="display t-hero statement" />
 
-  <div class="grid below">
+    <!-- The pass. Stage 2 shows its front face at rest; stage 3 hangs it from a strap and lets it spin. -->
+    <div class="pass" data-pass>
+      <div class="pass-face">
+        <div class="pass-row caption">
+          <span class="muted">{block.sheet}</span>
+          <span class="annotation">{pages.home.sheet}</span>
+        </div>
+        <Portrait lang={lang} compact />
+        <p class="pass-name display">{c.identity.name}</p>
+        <p class="pass-role">{c.identity.role}</p>
+        <dl class="pass-block caption">
+          <div><dt class="muted">{block.discipline}</dt><dd>{c.identity.discipline}</dd></div>
+          <div><dt class="muted">{block.scale}</dt><dd>{block.scaleValue}</dd></div>
+        </dl>
+      </div>
+    </div>
+
     <Copy value={home.hero.intro} lang={lang} as="p" class="lead intro" />
-    <dl class="facts">
+  </div>
+
+  <dl class="facts">
+    {
+      home.facts.map((fact) => (
+        <div>
+          <dt class="caption muted">{fact.label}</dt>
+          <dd>{fact.value}</dd>
+        </div>
+      ))
+    }
+  </dl>
+
+  <nav class="index" aria-label={c.common.index} data-index>
+    <ol>
       {
-        home.facts.map((fact) => (
-          <div>
-            <dt class="caption muted">{fact.label}</dt>
-            <dd>{fact.value}</dd>
-          </div>
+        index.map((item) => (
+          <li>
+            <a class="caption" href={`#${item.id}`}>
+              <span class="num">{item.number}</span>
+              {item.label}
+            </a>
+          </li>
         ))
       }
-    </dl>
+    </ol>
+  </nav>
+</section>
+
+<section class="section sheet" id="method" aria-label={home.method.label} tabindex="-1">
+  <SectionLabel number="01" label={home.method.label} />
+  <div class="grid method">
+    <Copy value={home.method.heading} lang={lang} as="h2" class="serif-em method-heading" />
+    <div class="method-body">
+      <Copy value={home.method.body} lang={lang} as="p" class="prose" />
+      <ol class="stages caption" aria-label={home.method.stagesLabel}>
+        {
+          stages.map((stage, i) => (
+            <li>
+              <span class="num">{String(i + 1).padStart(2, '0')}</span>
+              {stage}
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+    <div class="hybrid">
+      <h3 class="caption annotation">{home.method.hybridHeading}</h3>
+      <Copy value={home.method.hybridBody} lang={lang} as="p" class="prose" />
+    </div>
   </div>
 </section>
 
-<ReviewSheet />
+<section class="section sheet" id="work" aria-label={home.work.label} tabindex="-1">
+  <SectionLabel number="02" label={home.work.label} />
+  <div class="work-head">
+    <Copy value={home.work.heading} lang={lang} as="h2" class="display t-h1" />
+    <a class="link caption" href={href(lang, 'work')}>{c.common.allWork} →</a>
+  </div>
+  <div class="rows">
+    {projects.map((project, i) => <WorkRow lang={lang} project={project} number={String(i + 1).padStart(2, '0')} />)}
+  </div>
+</section>
+
+<!-- The one full-bleed signal-blue moment. -->
+<section class="blue" id="experiments" data-surface="signal" aria-label={home.experiments.label} tabindex="-1">
+  <div class="sheet">
+    <SectionLabel number="03" label={home.experiments.label} />
+    <div class="grid blue-grid">
+      <Copy value={home.experiments.heading} lang={lang} as="h2" class="display t-h1 blue-heading" />
+      <div class="blue-body">
+        <Copy value={home.experiments.body} lang={lang} as="p" class="lead" />
+        <a class="button" href={href(lang, 'experiments')}>{home.experiments.link} →</a>
+      </div>
+    </div>
+  </div>
+</section>
 
 <style>
+  /* ---- Hero ---- */
   .hero {
-    padding-bottom: var(--space-section);
+    padding-bottom: var(--space-7);
   }
   .place {
     display: none;
   }
-  .hero :global(.statement) {
-    padding-block: clamp(2.5rem, 7vw, 7rem) clamp(2rem, 5vw, 5rem);
-    max-width: 11ch;
-  }
-  .below {
+  .top {
     row-gap: var(--space-6);
-    align-items: end;
+    padding-block: clamp(2rem, 5vw, 5rem) var(--space-7);
   }
   .hero :global(.intro) {
     max-width: 30ch;
   }
+
+  .pass {
+    width: min(15rem, 68%);
+  }
+  .pass-face {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    padding: var(--space-3);
+    background: var(--paper);
+    border: var(--line) solid var(--ink);
+    border-radius: var(--radius-3);
+    box-shadow: var(--shadow-soft);
+  }
+  .pass-row {
+    display: flex;
+    justify-content: space-between;
+  }
+  .pass-name {
+    font-size: 1.75rem;
+    line-height: 1;
+    padding-top: var(--space-1);
+  }
+  .pass-role {
+    font-size: var(--text-small);
+    line-height: 1.3;
+  }
+  .pass-block {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    border-top: var(--line) solid var(--ink);
+    font-size: 0.625rem;
+  }
+  .pass-block > div {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding-top: var(--space-2);
+  }
+  .pass-block > div + div {
+    padding-left: var(--space-3);
+    border-left: var(--line) solid var(--hairline);
+  }
+
   .facts {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -69,21 +202,166 @@ const home = c.pages.home;
     padding-block: var(--space-3);
     border-top: var(--line) solid var(--hairline);
   }
+
+  .index {
+    margin-top: var(--space-6);
+    border-block: var(--line) solid var(--ink);
+  }
+  .index ol {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--gutter);
+  }
+  .index a {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    min-height: var(--target);
+    text-decoration: none;
+    transition: color var(--dur-micro) var(--ease);
+  }
+  .index a:hover {
+    color: var(--signal);
+  }
+  .index .num,
+  .stages .num {
+    color: var(--signal);
+  }
+
+  /* ---- Sections ---- */
+  .section {
+    padding-block: var(--space-section);
+  }
+  .section:focus,
+  .blue:focus {
+    outline: none;
+  }
+  .method {
+    row-gap: var(--space-6);
+    padding-top: var(--space-6);
+  }
+  .section :global(.method-heading) {
+    font-size: var(--text-h2);
+    font-weight: 400;
+    line-height: 1.08;
+    letter-spacing: -0.03em;
+    text-wrap: balance;
+  }
+  .method-body,
+  .hybrid {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+  }
+  .stages {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    padding-top: var(--space-2);
+  }
+  .stages li {
+    display: inline-flex;
+    gap: var(--space-2);
+    padding: 0.3rem 0.6rem;
+    border: var(--line) solid var(--hairline);
+    border-radius: var(--radius-1);
+  }
+  /* A plan line: the hybrid note hangs from a clay dimension tick. */
+  .hybrid {
+    padding-top: var(--space-4);
+    border-top: var(--line) solid var(--clay);
+    position: relative;
+  }
+  .hybrid::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: -5px;
+    width: 1px;
+    height: 9px;
+    background: var(--clay);
+  }
+
+  .work-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-4);
+    padding-block: var(--space-6);
+  }
+  .work-head .link {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--target);
+  }
+  .rows {
+    border-bottom: var(--line) solid var(--ink);
+  }
+
+  .blue {
+    padding-block: var(--space-section);
+  }
+  .blue-grid {
+    row-gap: var(--space-6);
+    padding-top: var(--space-6);
+  }
+  .blue-body {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-5);
+  }
+  .blue .button:hover {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: var(--paper);
+  }
+
   @media (min-width: 48rem) {
     .place {
       display: inline;
     }
-    .hero :global(.statement) {
-      max-width: 14ch;
+    .facts,
+    .index ol {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
     }
   }
   @media (min-width: 62rem) {
+    .top {
+      grid-template-rows: auto auto;
+      align-items: start;
+    }
+    .hero :global(.statement) {
+      grid-column: 1 / span 9;
+      grid-row: 1;
+    }
+    .pass {
+      grid-column: 10 / -1;
+      grid-row: 1 / span 2;
+      width: 100%;
+      max-width: 17rem;
+      justify-self: end;
+    }
     .hero :global(.intro) {
       grid-column: 1 / span 5;
+      grid-row: 2;
     }
-    .facts {
-      grid-column: 7 / -1;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
+    .section :global(.method-heading) {
+      grid-column: 1 / span 6;
+    }
+    .method-body {
+      grid-column: 8 / -1;
+    }
+    .hybrid {
+      grid-column: 8 / -1;
+    }
+    .blue :global(.blue-heading) {
+      grid-column: 1 / span 7;
+    }
+    .blue-body {
+      grid-column: 9 / -1;
+      align-self: end;
     }
   }
 </style>

@@ -1,0 +1,15 @@
+---
+/** English 404. Static hosts serve this file for every missing URL. */
+import { getCopy } from '@/content';
+import Base from '@/layouts/Base.astro';
+import NotFound from '@/views/NotFound.astro';
+const c = getCopy('en');
+---
+
+<Base lang="en" page={null} title={c.pages.notFound.title} noindex>
+  <!-- A missing page under /it/ is shown in Italian. -->
+  <script is:inline slot="head">
+    if (location.pathname.indexOf('/it/') === 0 && location.pathname !== '/it/404/') location.replace('/it/404/');
+  </script>
+  <NotFound lang="en" />
+</Base>

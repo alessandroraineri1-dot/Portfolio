@@ -1,0 +1,58 @@
+---
+/** Every case ends with a link to the next one. */
+import { getCopy, plain, type Lang } from '@/content';
+import { href, pages } from '@/content/routes';
+import { nextProject, type ProjectId } from '@/content/projects';
+interface Props {
+  lang: Lang;
+  current: ProjectId;
+}
+const { lang, current } = Astro.props;
+const c = getCopy(lang);
+const next = nextProject(current);
+---
+
+<nav class="next sheet" aria-label={c.common.nextCase}>
+  <a href={href(lang, next.id)} data-cursor="view">
+    <span class="caption">
+      <span class="muted">{c.common.nextCase}</span>
+      <span class="annotation">{pages[next.id].sheet}</span>
+    </span>
+    <span class="display t-h1 name">{plain(c.pages[next.id].name)} <span class="arrow" aria-hidden="true">→</span></span>
+  </a>
+</nav>
+
+<style>
+  .next {
+    padding-block: var(--space-7) var(--space-section);
+  }
+  a {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    padding-top: var(--space-4);
+    border-top: var(--line) solid var(--ink);
+    text-decoration: none;
+  }
+  .caption {
+    display: flex;
+    gap: var(--space-3);
+  }
+  .name {
+    transition: color var(--dur-micro) var(--ease);
+  }
+  .arrow {
+    display: inline-block;
+    font-family: var(--font-text);
+    font-weight: 300;
+    transition: transform var(--dur-transition) var(--ease);
+  }
+  @media (hover: hover) {
+    a:hover .name {
+      color: var(--signal);
+    }
+    a:hover .arrow {
+      transform: translateX(0.15em);
+    }
+  }
+</style>

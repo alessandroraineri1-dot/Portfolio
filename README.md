@@ -2,7 +2,7 @@
 
 Bilingual portfolio site (English at `/`, Italian at `/it/`), built as a static site with [Astro](https://astro.build).
 
-**Status: stage 1 of 3.** Tokens, layout, header, footer, language and theme toggles and the content files are done. Pages are stand-ins until stage 2. Interactions arrive in stage 3.
+**Status: stage 2 of 3.** All pages are built with real and placeholder content. Interactions (the spinning pass, page transitions, cursor, and the rest) arrive in stage 3.
 
 ## Run it
 
@@ -59,7 +59,7 @@ npm run check:contrast
 
 It measures every text and background pair in both themes against WCAG AA.
 
-Fonts are self-hosted in `public/fonts/` (Instrument Serif, Geist, Geist Mono, Latin subset, SIL Open Font License).
+Fonts are self-hosted in `public/fonts/` (Fraunces, Geist, Geist Mono, Latin subset, SIL Open Font License).
 
 ## Language and theme
 
@@ -76,6 +76,13 @@ Fonts are self-hosted in `public/fonts/` (Instrument Serif, Geist, Geist Mono, L
 
 When the custom domain is connected, add an environment variable in Vercel named `SITE_URL` with the full address (for example `https://alessandroraineri.com`) and redeploy. It is used for canonical and hreflang links. Until then the Vercel production address is used.
 
+## Search and sharing
+
+- `sitemap.xml` and `robots.txt` are generated at build time.
+- Each page has its own sharing image at `/og/<language>/<page>.png`, drawn at build time from the page title in the content files (`src/pages/og/`).
+- The home and about pages carry a Person structured-data block (`src/layouts/Base.astro`).
+- A missing page shows the 404 in English. A missing page under `/it/` moves to `/it/404/`.
+
 ## Structure
 
 ```
@@ -84,7 +91,7 @@ src/
   styles/       tokens.css (design tokens), base.css
   layouts/      Base.astro (head, header, footer)
   components/   Header, Footer, toggles, CV link, Copy
-  views/        one file per page layout
+  views/        one file per page layout (Home, Work, CaseStudy, Gallery, Experiments, About, NotFound)
   pages/        [...path].astro builds every page in both languages
   scripts/      site.ts (theme, language, header, menu, copy)
 scripts/        content check, contrast check, placeholder list

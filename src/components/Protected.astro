@@ -1,0 +1,98 @@
+---
+/**
+ * Protected results. Figures are replaced by redaction bars and one sentence.
+ * It never shows a number, real or invented. Every bar has the same length, so nothing can be read from them.
+ */
+import { getCopy, isPlaceholder, stripPlaceholder, type Lang } from '@/content';
+interface Props {
+  lang: Lang;
+  /** Names of the metrics that are protected, from the content files. */
+  metrics: string[];
+}
+const { lang, metrics } = Astro.props;
+const c = getCopy(lang);
+const id = `protected-${Math.random().toString(36).slice(2, 8)}`;
+---
+
+<div class="protected" role="group" aria-labelledby={id} tabindex="0" data-protected>
+  <dl>
+    {
+      metrics.map((metric) => (
+        <div class="row">
+          <dt class="caption">
+            {isPlaceholder(metric) ? (
+              <span class="placeholder-text" data-placeholder>{stripPlaceholder(metric)}</span>
+            ) : (
+              metric
+            )}
+          </dt>
+          <dd>
+            <span class="bar" aria-hidden="true"><span class="shutter" /></span>
+            <span class="vh">{c.common.protectedShort}</span>
+          </dd>
+        </div>
+      ))
+    }
+  </dl>
+  <p class="label caption" id={id}>
+    <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 5.5h7v5h-7zM4 5.5V3.75a2 2 0 0 1 4 0V5.5" /></svg>
+    {c.common.protected}
+  </p>
+</div>
+
+<style>
+  .protected {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    padding: var(--space-5);
+    border: var(--line) solid var(--ink);
+    border-radius: var(--radius-1);
+  }
+  dl {
+    display: flex;
+    flex-direction: column;
+  }
+  .row {
+    display: grid;
+    grid-template-columns: minmax(6.5rem, 0.4fr) 1fr;
+    align-items: center;
+    gap: var(--space-4);
+    min-height: var(--target);
+    border-bottom: var(--line) solid var(--hairline);
+  }
+  .bar {
+    position: relative;
+    display: block;
+    height: 1.125rem;
+    background: var(--ink);
+    border-radius: 1px;
+    overflow: hidden;
+  }
+  /* The shutter: a thin blade that twitches on hover and focus, and never opens. */
+  .shutter {
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(90deg, transparent 0 10px, var(--paper) 10px 11px);
+    opacity: 0;
+    transform: translateX(-6px);
+    transition: opacity var(--dur-micro) var(--ease), transform var(--dur-transition) var(--ease);
+  }
+  .row:hover .shutter,
+  .protected:focus-visible .shutter {
+    opacity: 0.35;
+    transform: none;
+  }
+  .label {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+  .label svg {
+    flex: none;
+    width: 0.75rem;
+    height: 0.75rem;
+    fill: none;
+    stroke: currentColor;
+  }
+</style>

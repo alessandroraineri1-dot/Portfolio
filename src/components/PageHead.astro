@@ -1,0 +1,52 @@
+---
+/** Top of a page: the sheet strip, the title and an opening line. */
+import { type Lang } from '@/content';
+import { pages, type PageId } from '@/content/routes';
+import Copy from './Copy.astro';
+interface Props {
+  lang: Lang;
+  page: PageId;
+  label: string;
+  heading: string;
+  intro?: string;
+}
+const { lang, page, label, heading, intro } = Astro.props;
+---
+
+<header class="page-head sheet">
+  <div class="sheet-strip caption">
+    <span class="annotation">{pages[page].sheet}</span>
+    <span>( {label} )</span>
+  </div>
+  <div class="grid">
+    <Copy value={heading} lang={lang} as="h1" class="display t-h1 title" />
+    {intro && <Copy value={intro} lang={lang} as="p" class="lead intro" />}
+    <slot />
+  </div>
+</header>
+
+<style>
+  .page-head {
+    padding-bottom: var(--space-8);
+  }
+  .grid {
+    row-gap: var(--space-5);
+    padding-top: clamp(2.5rem, 6vw, 6rem);
+    align-items: end;
+  }
+  .page-head :global(.title) {
+    max-width: 14ch;
+  }
+  .page-head :global(.intro) {
+    max-width: 36ch;
+  }
+  @media (min-width: 62rem) {
+    .page-head :global(.title) {
+      grid-column: 1 / span 7;
+    }
+    .page-head :global(.intro) {
+      grid-column: 9 / -1;
+      padding-bottom: 0.5em;
+    }
+  }
+</style>
