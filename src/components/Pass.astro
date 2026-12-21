@@ -34,6 +34,7 @@ const f = c.footer;
   <div
     class="pass"
     data-pass
+    data-cursor="flip"
     tabindex="0"
     role="group"
     aria-label={hero.passLabel}
@@ -70,6 +71,7 @@ const f = c.footer;
               type="button"
               class="pass-email-button"
               data-copy={site.email}
+              data-cursor="copy"
               data-copied={f.emailCopied}
               data-failed={f.emailCopyFailed}
               aria-label={f.emailCopyLong}
@@ -116,21 +118,21 @@ const f = c.footer;
 
 <style>
   .pass-wrap {
-    width: min(15rem, 74vw);
-    justify-self: start;
+    width: var(--pass-width-mobile);
+    justify-self: center;
   }
 
   /* ---- Lanyard: two measuring tapes converging on a clip ---- */
   .pass-strap {
     position: relative;
-    height: 4.25rem;
+    height: 2.75rem;
     margin-bottom: -0.35rem;
   }
   .strap {
     position: absolute;
     bottom: 0;
-    width: 0.85rem;
-    height: 5rem;
+    width: 0.7rem;
+    height: 3.25rem;
     background:
       repeating-linear-gradient(
         to top,
@@ -251,7 +253,7 @@ const f = c.footer;
     gap: var(--space-2);
   }
   .pass-front :global(.portrait) {
-    width: 54%;
+    width: 46%;
     align-self: center;
     flex: none;
   }
@@ -259,7 +261,7 @@ const f = c.footer;
     font-size: 1.4rem;
   }
   .pass-name {
-    font-size: 1.65rem;
+    font-size: clamp(1.15rem, 6vw, 1.65rem);
     line-height: 1;
     padding-top: var(--space-1);
   }
@@ -360,17 +362,54 @@ const f = c.footer;
     color: var(--signal);
   }
 
+  /* The static invite only exists where there is no hover to replace it:
+     on fine-hover devices the contextual cursor says "Flip" instead.
+     It stays in the accessibility tree as the pass description either way. */
   .pass-caption {
-    padding-top: var(--space-5);
+    padding-top: var(--space-4);
     text-align: center;
     color: var(--ink-2);
   }
+  @media (hover: hover) and (pointer: fine) {
+    .pass-caption {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      margin: -1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+      padding: 0;
+    }
+  }
 
+  @media (max-width: 61.99rem) {
+    .pass-face {
+      gap: var(--space-2);
+      padding: var(--space-3);
+    }
+    .pass-block {
+      font-size: 0.55rem;
+      letter-spacing: 0.04em;
+    }
+    .pass-role {
+      font-size: 0.8rem;
+    }
+  }
   @media (min-width: 62rem) {
+    .pass-front :global(.portrait) {
+      width: 54%;
+    }
     .pass-wrap {
       width: 100%;
-      max-width: 16rem;
+      max-width: var(--pass-width-desktop);
       justify-self: end;
+    }
+    .pass-strap {
+      height: 3.5rem;
+    }
+    .strap {
+      height: 4.25rem;
     }
   }
 

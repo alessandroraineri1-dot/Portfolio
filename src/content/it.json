@@ -71,6 +71,12 @@
   },
   "common": {
     "viewCase": "Vedi il caso",
+    "cursor": {
+      "flip": "Giralo",
+      "view": "Vedi",
+      "copy": "Copia",
+      "drag": "Trascina"
+    },
     "nextCase": "Caso successivo",
     "allWork": "Tutti i progetti",
     "year": "Anno",
@@ -104,7 +110,7 @@
         },
         {
           "label": "Esperienza",
-          "value": "4+ anni"
+          "value": "5+ anni"
         },
         {
           "label": "Oggi",

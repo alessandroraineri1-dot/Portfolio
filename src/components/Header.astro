@@ -43,7 +43,7 @@ const links = navigation.map((item, index) => ({
     </nav>
 
     <div class="tools">
-      <CvLink lang={lang} label={c.header.cv} longLabel={c.header.cvDownload} />
+      <CvLink lang={lang} label={c.header.cv} longLabel={c.header.cvDownload} class="button--solid cv-primary" />
       <div class="desktop-only"><LangToggle lang={lang} page={page} /></div>
       <div class="desktop-only"><ThemeToggle lang={lang} /></div>
       <button type="button" class="button menu-button" aria-haspopup="dialog" aria-controls="site-menu" data-menu-open>
@@ -170,7 +170,22 @@ const links = navigation.map((item, index) => ({
     }
     .tools {
       margin-left: var(--space-5);
-      gap: var(--space-5);
+      gap: var(--space-4);
+    }
+    /* The CV is the one solid action; language and theme stay quiet. */
+    .tools :global(.cv-primary) {
+      padding-inline: var(--space-5);
+    }
+    .tools :global(.lang),
+    .tools :global(.theme-toggle) {
+      color: var(--ink-2);
+      opacity: 0.85;
+    }
+    .tools :global(.lang):hover,
+    .tools :global(.theme-toggle):hover,
+    .tools :global(.lang):focus-within,
+    .tools :global(.theme-toggle):focus-visible {
+      opacity: 1;
     }
     .desktop-only {
       display: block;

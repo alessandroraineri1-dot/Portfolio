@@ -29,7 +29,7 @@ Tono: professionale, strategico, curioso. Elegante, con il lato giocoso affidato
 | --- | --- | --- |
 | 1 | Design token, layout, header, footer, toggle EN/IT e chiaro/scuro, file di contenuto | Fatta e approvata |
 | 2 | Tutte le pagine con contenuti reali e segnaposto, SEO, immagini di condivisione | Fatta |
-| 3 | Interazioni (vedi sezione 6) | **In corso: fase 3A fatta (fondamenta motion + pass rotante + CV EN/IT), in attesa di revisione di Alessandro. Restano i punti 2-9 della sezione 6.** |
+| 3 | Interazioni (vedi sezione 6) | **In corso: fase 3A fatta e revisionata da Alessandro sul link Vercel; primo batch migliorie UI/UX fatto (pipeline sezione 6bis). Restano i punti 2, 4-9 della sezione 6.** |
 | 4 | Verifica di ogni interazione nel browser, poi controlli di accessibilità e performance | Da fare |
 | Dopo | Deploy su Vercel e dominio personalizzato | Da fare, il dominio per ultimo |
 
@@ -94,7 +94,7 @@ Il `README.md` spiega come modificare testi, immagini, token e come fare il depl
 
 **Identità.** Alessandro Raineri, UX and Digital Experience Designer, Strategic Design and Innovation. Milano. Email `alessandroraineri1@gmail.com`. LinkedIn `linkedin.com/in/alessandro-raineri-67a692195`. Il telefono esiste ma resta fuori dal sito (flag in `site.ts`, spento).
 
-**Esperienza.** Digital Experience Designer in EssilorLuxottica, Milano, da ottobre 2022. Brand: Ray-Ban, Oakley, Costa Del Mar, Salmoiraghi & Viganò. Lavora con Product Manager, UI Designer, Digital Analytics, sviluppatori, Creative e Art Director, HR.
+**Esperienza.** Digital Experience Designer in EssilorLuxottica, Milano, da ottobre 2022; **5+ anni in EssilorLuxottica e 8+ anni totali nelle discipline del design** (confermato da Alessandro il 21/12/2026, allineato a CV e sito). Brand: Ray-Ban, Oakley, Costa Del Mar, Salmoiraghi & Viganò. Lavora con Product Manager, UI Designer, Digital Analytics, sviluppatori, Creative e Art Director, HR.
 
 **Formazione.** Master in Strategic Design, POLI.design, Politecnico di Milano (2021-2022). Laurea in Interior Design, Politecnico di Milano (2016-2019). Certificati: Generative AI: The Future of UX UI Design, SkillUp (2026); Contentsquare Certified Expert (2023); Project Management Foundations, Google/Coursera (2022); Business Design Seminar, Antwerp Management School e POLI.design (2022).
 
@@ -136,7 +136,7 @@ Le interazioni sono la prova del mestiere, quindi vanno costruite come **un unic
 
 1. **Pass a due facce che ruota** (il momento firma, in home). **Fatto in fase 3A (21/12/2026)**: componente `src/components/Pass.astro`, fisica in `src/scripts/pass.ts`, fondamenta motion in `src/scripts/motion.ts`. In attesa di revisione di Alessandro.
 2. Transizione di pagina con elemento condiviso: una riga progetto si espande nella pagina del caso senza stacco. Fallback: dissolvenza.
-3. Cursore contestuale (solo desktop): cresce e mostra un'etichetta (View, Drag, Copy) sopra i target rilevanti; il cursore nativo resta sopra testo e input. I link interessati hanno già `data-cursor="view"`.
+3. Cursore contestuale (solo desktop): **fatto nel batch UI/UX 1 (21/12/2026)** — punto signal che segue il mouse su tutto il sito, cresce con etichetta Flip/Giralo sul pass, View/Vedi sui progetti, Copy/Copia sulla copia email; cursore nativo sopra testo e input; niente con `prefers-reduced-motion` o touch. Componente `src/components/Cursor.astro`, logica `src/scripts/cursor.ts`, etichette in `common.cursor` (en/it). La didascalia statica "( Turn it over )" resta visibile solo su touch (`hover: none`), dove non c'è hover; su desktop è solo per screen reader.
 4. Rail indice di sezione: i numeri 01-04 della home si riempiono di signal blue durante lo scroll e portano alla sezione al clic (oggi sono link ancora semplici, `[data-index]`). Lo stesso vale per l'indice delle fasi nei case (`[data-stage-index]`).
 5. Toggle del tema: rivelazione circolare a partire dalla posizione del toggle. Fallback: cambio istantaneo.
 6. Toggle della lingua: i titoli si dissolvono o si trasformano tra EN e IT senza che il layout salti. Fallback: cambio istantaneo.
@@ -150,7 +150,7 @@ Le interazioni sono la prova del mestiere, quindi vanno costruite come **un unic
 - **Materiale.** Un riflesso che scorre sulla superficie mentre ruota, un'ombra che si restringe quando la carta è di taglio, un bordo sottile visibile, e un laccio disegnato come un metro da sarto con le tacche.
 - **Input.** Doppio clic o tap: mezzo giro. Invio o Spazio: lo stesso. Frecce sinistra e destra: piccola spinta. I link sul retro sono attivi solo quando la carta è ferma su quella faccia.
 - **Touch.** `touch-action: pan-y`, così lo scroll verticale passa e solo i trascinamenti orizzontali fanno ruotare.
-- **Invito.** Dopo circa 6 s di inattività, una piccola oscillazione di pochi gradi, più la didascalia mono "( Turn it over )" sotto la carta (in italiano "( Giralo )", già nei file di contenuto: `pages.home.hero.turnItOver`).
+- **Invito.** Dopo circa 6 s di inattività, una piccola oscillazione di pochi gradi. La didascalia mono "( Turn it over )" / "( Giralo )" (`pages.home.hero.turnItOver`) è visibile solo su touch; su desktop l'hover del cursore contestuale dice Flip/Giralo e la didascalia resta solo per screen reader.
 - **Movimento ridotto.** Niente inerzia e niente oscillazione; la carta cambia faccia con una breve dissolvenza.
 - **Posizione.** Nella hero, a destra su desktop; sotto il titolo su mobile, più piccola.
 - **Tecnica.** Trasformazioni CSS 3D (`preserve-3d`, `backface-visibility`) guidate da un piccolo integratore in `requestAnimationFrame`. Nessuna libreria 3D. Il loop si mette in pausa quando la carta è fuori schermo.
@@ -158,6 +158,38 @@ Le interazioni sono la prova del mestiere, quindi vanno costruite come **un unic
 **Dettagli giocosi, al massimo tre:** le barre dei risultati protetti che reagiscono come un otturatore (già fatte), una piccola reazione al passaggio sul wordmark, e una pagina 404 che usa il linguaggio di movimento. Se il badge di disponibilità viene attivato, il suo punto pulsa.
 
 **Fallback e regole:** con `prefers-reduced-motion` niente parallasse né trasformazioni, solo brevi dissolvenze, e niente cursore personalizzato. Ogni interazione funziona da tastiera.
+
+---
+
+## 6bis. Pipeline migliorie UI/UX (Mobile / Desktop / Comuni)
+
+Divisa per superficie su richiesta di Alessandro (21/12/2026), così ogni batch si segue e si revisiona separatamente. Spuntare man mano; i punti aperti sono i prossimi interventi, in ordine consigliato.
+
+### Mobile
+- [x] Pass ridotto e centrato (token `--pass-width-mobile`): titolo, pass e invito stanno nella prima schermata a 390x844, intro subito sotto, niente overflow orizzontale.
+- [x] Ritmo hero più stretto (padding e row-gap ridotti), laccio più corto.
+- [x] Didascalia "( Giralo )" mantenuta visibile su touch: è l'equivalente dell'hover.
+- [ ] Revisione menu mobile e gerarchia CV/Menu in header.
+- [ ] Righe progetto mobile: anteprima sempre visibile e target comodi (collegato al punto 7, hover quote).
+- [ ] Verifica su schermi piccoli (360px) e grandi (430px), entrambe le lingue.
+
+### Desktop
+- [x] Hero con meno aria: padding verticale ridotto, pass più grande (token `--pass-width-desktop`) a bilanciare il titolo.
+- [x] Cursore contestuale su tutto il sito con etichette Flip/View/Copy (Drag pronto, da agganciare a un target trascinabile quando esisterà).
+- [x] Didascalia statica sotto il pass rimossa visivamente (resta per screen reader).
+- [ ] Transizione di pagina con elemento condiviso (punto 2).
+- [ ] Rail indice di sezione e fasi (punto 4).
+- [ ] Hover con linee di quota sulle righe progetto (punto 7).
+- [ ] Pulsanti magnetici CV/contatto (punto 8) e titolo hero reattivo allo scroll (punto 9).
+
+### Comuni
+- [x] "5+ years / 5+ anni" allineato in home EN/IT (fatti confermati sezione 5).
+- [x] Ritratto segnaposto: disegno da cartiglio (griglia, quote clay, mirino, monogramma AR) al posto della sagoma generica, in attesa della foto professionale.
+- [x] Header: CV solido ed evidente, toggle lingua/tema più discreti, target touch invariati (44px).
+- [ ] Toggle tema con rivelazione circolare (punto 5) e toggle lingua senza salti (punto 6).
+- [ ] Contenuti segnaposto (53 per lingua): testi booking app, landing S&V, progetto personale, experiments, ritratto, disponibilità.
+- [ ] Fase 4: verifica browser completa, accessibilità, Lighthouse mobile.
+- [ ] Dominio personalizzato, per ultimo, dopo approvazione.
 
 ---
 
@@ -225,4 +257,5 @@ Stack: **Astro** (sito statico) invece del Next.js suggerito dal brief, scelto p
 | 16/11/2026 | Claude | Fase 1: token, layout, header, footer, toggle, file di contenuto |
 | 16/11/2026 | Claude | Fase 2: tutte le pagine, Fraunces, risultati protetti, SEO e immagini di condivisione |
 | 21/12/2026 | Claude | Risultati confermati mostrati come numeri (booking app, landing S&V); creato questo file |
+| 21/12/2026 | Gigio | Batch UI/UX 1: 5+ anni allineato, pipeline Mobile/Desktop/Comuni (sezione 6bis), pass mobile ridotto/centrato, hero desktop con meno aria, cursore contestuale Flip/View/Copy, didascalia pass solo su touch, ritratto-disegno, header CV solido. Check/build/contrasto verdi, 14/14 prove browser. Commit locale, push a cura del parent via connettore |
 | 21/12/2026 | Gigio | Fase 3A: fondamenta motion (`src/scripts/motion.ts`), pass rotante completo (trascinamento, inerzia, molla, tastiera, reduced motion), CV PDF EN/IT in `public/cv/` con percorsi in `site.ts`. Check/build/contrasto verdi, prova browser desktop/mobile EN/IT chiaro/scuro. Commit locale, push in attesa di autorizzazione GitHub di Alessandro |

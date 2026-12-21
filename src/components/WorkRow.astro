@@ -21,7 +21,7 @@ const screens = 'screens' in p ? (p.screens as Record<string, { alt: string }>) 
 const Heading = heading;
 ---
 
-<article class="row" data-project={project.id}>
+<article class="row" data-project={project.id} data-cursor="view">
   <div class="thumb" data-surface={cover ? 'dark' : undefined}>
     {
       cover && project.cover ? (

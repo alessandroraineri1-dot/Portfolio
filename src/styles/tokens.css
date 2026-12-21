@@ -89,6 +89,14 @@
   --pass-perspective: 70rem;
   --pass-sheen-opacity: 0.22;
   --pass-edge: 4px;
+  /* Pass size: compact and centred on mobile so title, pass and invite fit
+     the first screen; larger on desktop to balance the hero type. */
+  --pass-width-mobile: min(11.25rem, 50vw);
+  --pass-width-desktop: 17rem;
+  /* Contextual cursor (desktop, fine hover only). */
+  --cursor-dot: 0.5rem;
+  --cursor-label: 4.25rem;
+  --cursor-follow: 0.22; /* lerp factor per frame, read by scripts/cursor.ts */
 
   --shadow-soft: 0 1px 1px rgb(21 20 18 / 0.04), 0 10px 30px -12px rgb(21 20 18 / 0.18);
 }

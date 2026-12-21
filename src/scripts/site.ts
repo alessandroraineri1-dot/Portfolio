@@ -1,5 +1,6 @@
 import { read, write } from './storage';
 import { initPass } from './pass';
+import { initCursor } from './cursor';
 
 const root = document.documentElement;
 
@@ -120,3 +121,6 @@ document.querySelectorAll<HTMLElement>('a[aria-disabled="true"]').forEach((link)
 
 /* ---- Spinning pass (home hero) ---------------------------------------------- */
 initPass();
+
+/* ---- Contextual cursor (desktop fine-hover only) ----------------------------- */
+initCursor();

@@ -118,14 +118,15 @@ const stages = c.pages.bookingApp.stages.map((stage) => stage.name);
 <style>
   /* ---- Hero ---- */
   .hero {
-    padding-bottom: var(--space-7);
+    padding-bottom: var(--space-6);
   }
   .place {
     display: none;
   }
+  /* Mobile: tight rhythm so title, pass and invite share the first screen. */
   .top {
-    row-gap: var(--space-6);
-    padding-block: clamp(2rem, 5vw, 5rem) var(--space-7);
+    row-gap: var(--space-4);
+    padding-block: var(--space-5) var(--space-6);
   }
   .hero :global(.intro) {
     max-width: 30ch;
@@ -269,9 +270,18 @@ const stages = c.pages.bookingApp.stages.map((stage) => stage.name);
     }
   }
   @media (min-width: 62rem) {
+    /* Desktop: less air, pass carries more weight against the statement. */
     .top {
       grid-template-rows: auto auto;
       align-items: start;
+      row-gap: var(--space-5);
+      padding-block: clamp(2rem, 3.5vw, 3.5rem) var(--space-6);
+    }
+    .hero {
+      padding-bottom: var(--space-5);
+    }
+    .index {
+      margin-top: var(--space-5);
     }
     .hero :global(.statement) {
       grid-column: 1 / span 9;

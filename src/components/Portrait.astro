@@ -1,5 +1,6 @@
 ---
-/** The portrait slot. Black and white, with a neutral silhouette until a photo is supplied in site.ts. */
+/** The portrait slot. Black and white; until a photo is supplied in site.ts
+ * it shows an architectural drawing of the slot (grid, dimensions, monogram). */
 import { getCopy, type Lang } from '@/content';
 import { site } from '@/content/site';
 interface Props {
@@ -10,6 +11,7 @@ interface Props {
 const { lang, compact = false } = Astro.props;
 const c = getCopy(lang);
 const portrait = c.pages.about.portrait;
+const initials = `${c.identity.firstName[0]}${c.identity.lastName[0]}`;
 ---
 
 <div class:list={['portrait', { compact }]} data-placeholder={site.portrait.placeholder ? '' : undefined}>
@@ -17,9 +19,18 @@ const portrait = c.pages.about.portrait;
     site.portrait.file && !site.portrait.placeholder ? (
       <img src={site.portrait.file} alt={portrait.alt} loading="lazy" decoding="async" />
     ) : (
-      <svg viewBox="0 0 80 100" role="img" aria-label={portrait.alt} preserveAspectRatio="xMidYMax slice">
-        <circle cx="40" cy="38" r="15" />
-        <path d="M8 100c0-21 14-33 32-33s32 12 32 33z" />
+      <svg viewBox="0 0 80 100" role="img" aria-label={portrait.alt} preserveAspectRatio="xMidYMid slice">
+        <defs>
+          <pattern id="portrait-grid" width="10" height="10" patternUnits="userSpaceOnUse">
+            <path d="M10 0H0v10" fill="none" class="grid-line" />
+          </pattern>
+        </defs>
+        <rect width="80" height="100" fill="url(#portrait-grid)" />
+        <circle cx="40" cy="42" r="17" class="ring" />
+        <circle cx="40" cy="42" r="1.6" class="dot" />
+        <path d="M40 12v14M40 58v14M10 42h14M56 42h14" class="cross" />
+        <path d="M14 88h52M14 84v8M66 84v8" class="dim" />
+        <text x="40" y="82" text-anchor="middle" class="mono">{initials}</text>
       </svg>
     )
   }
@@ -44,9 +55,33 @@ const portrait = c.pages.about.portrait;
     height: 100%;
     object-fit: cover;
   }
-  svg {
+  svg .grid-line {
+    stroke: var(--hairline);
+    stroke-width: 0.5;
+  }
+  svg .ring {
+    fill: none;
+    stroke: var(--ink-2);
+    stroke-width: 0.75;
+    stroke-dasharray: 3 2;
+  }
+  svg .dot {
+    fill: var(--signal);
+  }
+  svg .cross {
+    stroke: var(--clay);
+    stroke-width: 0.75;
+  }
+  svg .dim {
+    stroke: var(--clay);
+    stroke-width: 0.75;
+    fill: none;
+  }
+  svg .mono {
     fill: var(--ink-2);
-    opacity: 0.35;
+    font-family: var(--font-mono);
+    font-size: 7px;
+    letter-spacing: 0.18em;
   }
   .placeholder-mark {
     position: absolute;

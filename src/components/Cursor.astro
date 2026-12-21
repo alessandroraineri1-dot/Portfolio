@@ -1,0 +1,85 @@
+---
+/**
+ * Contextual cursor (stage 3, item 3). A small signal-blue dot follows the
+ * pointer across the whole site and grows into a labelled disc over targets
+ * carrying data-cursor="flip|view|copy|drag". Desktop fine-hover only, and
+ * never with prefers-reduced-motion; the native cursor stays over text and
+ * inputs. Behaviour lives in src/scripts/cursor.ts; without scripts, or on
+ * touch, nothing renders and nothing is lost (every label duplicates an
+ * action that is already visible or announced).
+ */
+import { getCopy, type Lang } from '@/content';
+interface Props {
+  lang: Lang;
+}
+const labels = getCopy(Astro.props.lang).common.cursor;
+---
+
+<div
+  class="cursor"
+  data-cursor-el
+  aria-hidden="true"
+  data-label-flip={labels.flip}
+  data-label-view={labels.view}
+  data-label-copy={labels.copy}
+  data-label-drag={labels.drag}
+>
+  <span class="cursor-label" data-cursor-label></span>
+</div>
+
+<style>
+  .cursor {
+    position: fixed;
+    left: 0;
+    top: 0;
+    z-index: 90;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    width: var(--cursor-label);
+    height: var(--cursor-label);
+    margin: calc(var(--cursor-label) / -2) 0 0 calc(var(--cursor-label) / -2);
+    border-radius: 50%;
+    background: var(--signal);
+    color: var(--on-signal);
+    pointer-events: none;
+    opacity: 0;
+    transform: translate3d(-100px, -100px, 0) scale(calc(var(--cursor-dot) / var(--cursor-label)));
+    transition: opacity var(--dur-micro) var(--ease);
+    will-change: transform, opacity;
+  }
+  .cursor-label {
+    font-family: var(--font-mono);
+    font-size: var(--text-caption);
+    letter-spacing: var(--tracking-caption);
+    text-transform: uppercase;
+    opacity: 0;
+    transition: opacity var(--dur-micro) var(--ease);
+  }
+  /* Only fine-hover, motion-ok devices ever see it; the script adds
+     [data-cursor-on] to <html> under the same conditions. */
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    :global(html[data-cursor-on]) .cursor {
+      display: flex;
+    }
+    :global(html[data-cursor-on][data-cursor-visible]) .cursor {
+      opacity: 1;
+    }
+    :global(html[data-cursor-on]) .cursor[data-state='label'] .cursor-label {
+      opacity: 1;
+    }
+    /* The custom cursor replaces the native one, except over text and inputs. */
+    :global(html[data-cursor-on] body),
+    :global(html[data-cursor-on] a),
+    :global(html[data-cursor-on] button),
+    :global(html[data-cursor-on] [data-cursor]) {
+      cursor: none;
+    }
+    :global(html[data-cursor-on] input),
+    :global(html[data-cursor-on] textarea),
+    :global(html[data-cursor-on] select),
+    :global(html[data-cursor-on] [contenteditable]) {
+      cursor: auto;
+    }
+  }
+</style>

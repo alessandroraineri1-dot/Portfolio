@@ -6,6 +6,7 @@ import { href, type PageId } from '@/content/routes';
 import { site } from '@/content/site';
 import Header from '@/components/Header.astro';
 import Footer from '@/components/Footer.astro';
+import Cursor from '@/components/Cursor.astro';
 
 interface Props {
   lang: Lang;
@@ -121,6 +122,7 @@ const person = {
       <slot />
     </main>
     <Footer lang={lang} page={page} number={contactNumber} />
+    <Cursor lang={lang} />
 
     <!-- Switching language keeps the scroll position. -->
     <script is:inline>
