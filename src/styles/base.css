@@ -414,7 +414,9 @@ button {
   align-items: center;
   gap: var(--space-4);
   padding-block: var(--space-3);
-  border-bottom: var(--line) dashed var(--hairline);
+  /* Solid, not dashed: header and sheet strip stay grid-free, the traced
+     grid starts below them (Alessandro, 21/12/2026). */
+  border-bottom: var(--line) solid var(--hairline);
 }
 .sheet-strip > :first-child {
   flex-shrink: 0;

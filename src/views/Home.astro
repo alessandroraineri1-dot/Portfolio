@@ -125,11 +125,13 @@ const stages = c.pages.bookingApp.stages.map((stage) => stage.name);
   }
   /* Dot field only in the badge quadrant (right area on desktop, behind
      the pass on mobile): the grid describes this composition, it is not
-     a fixed sheet behind everything. Static, no parallax. */
+     a fixed sheet behind everything. Static, no parallax. It starts
+     below the sheet strip: header and strip stay grid-free (Alessandro,
+     21/12/2026). Strip height = its padding + caption line + border. */
   .hero::before {
     content: '';
     position: absolute;
-    top: 0;
+    top: calc(var(--space-3) * 2 + var(--text-caption) * 1.4 + var(--line));
     right: 0;
     width: 30%;
     height: 72%;
@@ -384,9 +386,13 @@ const stages = c.pages.bookingApp.stages.map((stage) => stage.name);
       grid-column: 10 / -1;
       grid-row: 1 / span 2;
     }
+    /* Body copy runs the full statement width, up to the vertical guide
+       in empty col 9, keeping the 24-36px grid gutter clear of the line
+       (Alessandro, 21/12/2026: at 5 cols / 30ch it was unbalanced). */
     .hero :global(.intro) {
-      grid-column: 1 / span 5;
+      grid-column: 1 / span 8;
       grid-row: 2;
+      max-width: none;
     }
     .section :global(.method-heading) {
       grid-column: 1 / span 6;
