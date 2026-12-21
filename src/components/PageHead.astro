@@ -9,8 +9,10 @@ interface Props {
   label: string;
   heading: string;
   intro?: string;
+  /** Shared-element name for the page transition (project name). */
+  vtName?: string;
 }
-const { lang, page, label, heading, intro } = Astro.props;
+const { lang, page, label, heading, intro, vtName } = Astro.props;
 ---
 
 <header class="page-head sheet">
@@ -19,7 +21,7 @@ const { lang, page, label, heading, intro } = Astro.props;
     <span>( {label} )</span>
   </div>
   <div class="grid">
-    <Copy value={heading} lang={lang} as="h1" class="display t-h1 title" />
+    <Copy value={heading} lang={lang} as="h1" class="display t-h1 title" style={vtName ? `view-transition-name: ${vtName}` : undefined} />
     {intro && <Copy value={intro} lang={lang} as="p" class="lead intro" />}
     <slot />
   </div>

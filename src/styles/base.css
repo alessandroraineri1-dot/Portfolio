@@ -333,10 +333,81 @@ button {
   white-space: nowrap;
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+/* ---- Page transitions (batch UI 4) -------------------------------------------------
+ * Cross-document view transitions: a project row's cover and name carry a
+ * view-transition-name and expand into the case page head; everything else
+ * crossfades. Browsers without support simply navigate (the fallback).
+ * The theme toggle reuses the same API in-document (html.theme-vt), so its
+ * circular reveal replaces the navigation fade below. */
+@view-transition {
+  navigation: auto;
+}
+::view-transition-old(root) {
+  animation: vt-fade-out var(--dur-page) var(--ease) both;
+}
+::view-transition-new(root) {
+  animation: vt-fade-in var(--dur-page) var(--ease) both;
+}
+::view-transition-group(*) {
+  animation-duration: var(--dur-page);
+  animation-timing-function: var(--ease);
+}
+@keyframes vt-fade-out {
+  to {
+    opacity: 0;
+    transform: translateY(-0.5rem);
+  }
+}
+@keyframes vt-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.5rem);
+  }
+}
+html.theme-vt::view-transition-old(root),
+html.theme-vt::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+html.theme-vt::view-transition-old(root) {
+  z-index: 1;
+}
+html.theme-vt::view-transition-new(root) {
+  z-index: 2;
+}
+
+/* Language switch: the page dissolves out and back in, scroll kept (site.ts). */
+html.lang-leaving body {
+  opacity: 0;
+  transform: translateY(0.25rem);
+}
+body {
+  transition:
+    opacity var(--dur-micro) var(--ease),
+    transform var(--dur-micro) var(--ease);
+}
+html.lang-entering body {
+  animation: vt-fade-in var(--dur-transition) var(--ease) both;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
     scroll-behavior: auto !important;
+  }
+  ::view-transition-old(root),
+  ::view-transition-new(root),
+  ::view-transition-group(*) {
+    animation: none !important;
+  }
+  html.lang-entering body {
+    animation: none;
   }
 }

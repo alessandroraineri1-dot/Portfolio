@@ -29,7 +29,7 @@ Tono: professionale, strategico, curioso. Elegante, con il lato giocoso affidato
 | --- | --- | --- |
 | 1 | Design token, layout, header, footer, toggle EN/IT e chiaro/scuro, file di contenuto | Fatta e approvata |
 | 2 | Tutte le pagine con contenuti reali e segnaposto, SEO, immagini di condivisione | Fatta |
-| 3 | Interazioni (vedi sezione 6) | **In corso: fase 3A fatta e revisionata da Alessandro sul link Vercel; batch migliorie UI/UX 1, 2 e 3 fatti (pipeline sezione 6bis). Restano i punti 2, 4-6, 8-9 della sezione 6.** |
+| 3 | Interazioni (vedi sezione 6) | **In corso: fase 3A fatta e revisionata da Alessandro sul link Vercel; batch migliorie UI/UX 1, 2 e 3 fatti (pipeline sezione 6bis). Punti 2-9 della sezione 6 fatti (batch UI/UX 1-4); resta la revisione di Alessandro, poi fase 4.** |
 | 4 | Verifica di ogni interazione nel browser, poi controlli di accessibilità e performance | Da fare |
 | Dopo | Deploy su Vercel e dominio personalizzato | Da fare, il dominio per ultimo |
 
@@ -135,14 +135,14 @@ Le interazioni sono la prova del mestiere, quindi vanno costruite come **un unic
 **Ordine di costruzione:**
 
 1. **Pass a due facce che ruota** (il momento firma, in home). **Fatto in fase 3A (21/12/2026)**: componente `src/components/Pass.astro`, fisica in `src/scripts/pass.ts`, fondamenta motion in `src/scripts/motion.ts`. In attesa di revisione di Alessandro.
-2. Transizione di pagina con elemento condiviso: una riga progetto si espande nella pagina del caso senza stacco. Fallback: dissolvenza.
+2. **Transizione di pagina con elemento condiviso — fatta nel batch UI/UX 4**: view transitions cross-documento (`@view-transition` in `base.css`), cover e nome del progetto (`view-transition-name: cover-<id>` / `name-<id>`) si espandono dalla riga alla testata del caso e viceversa; fallback dissolvenza, navigazione normale senza supporto.
 3. Cursore contestuale (solo desktop): **fatto nel batch UI/UX 1 (21/12/2026)** — punto signal che segue il mouse su tutto il sito, cresce con etichetta Flip/Giralo sul pass, View/Vedi sui progetti, Copy/Copia sulla copia email; cursore nativo sopra testo e input; niente con `prefers-reduced-motion` o touch. Componente `src/components/Cursor.astro`, logica `src/scripts/cursor.ts`, etichette in `common.cursor` (en/it). La didascalia statica "( Turn it over )" resta visibile solo su touch (`hover: none`), dove non c'è hover; su desktop è solo per screen reader.
-4. Rail indice di sezione: i numeri 01-04 della home si riempiono di signal blue durante lo scroll e portano alla sezione al clic (oggi sono link ancora semplici, `[data-index]`). Lo stesso vale per l'indice delle fasi nei case (`[data-stage-index]`).
-5. Toggle del tema: rivelazione circolare a partire dalla posizione del toggle. Fallback: cambio istantaneo.
-6. Toggle della lingua: i titoli si dissolvono o si trasformano tra EN e IT senza che il layout salti. Fallback: cambio istantaneo.
-7. Hover con linee di quota: passando su una riga progetto si disegnano quote architettoniche in clay attorno alla miniatura. Su touch l'anteprima è sempre visibile e la riga è un link semplice.
-8. Pulsanti magnetici: CV e contatto si avvicinano al cursore di al massimo 12 px; la copia dell'email dà una piccola conferma (già funzionante).
-9. Titolo hero che reagisce allo scroll: deriva leggermente e cambia peso (Fraunces è variabile, quindi è possibile).
+4. **Rail indice — fatto nel batch UI/UX 4** (`src/scripts/interactions.ts`): numeri 01-04 home e fasi nei case si riempiono di signal blue con linea di progresso (`--fill`) durante lo scroll, `aria-current="location"`, clic con scroll fluido (istantaneo con reduced motion).
+5. **Toggle tema circolare — fatto nel batch UI/UX 4**: View Transitions API in-documento con clip-path circolare dal toggle; fallback istantaneo senza API o con reduced motion.
+6. **Toggle lingua senza salti — fatto nel batch UI/UX 4**: dissolvenza in uscita/entrata, posizione di scroll mantenuta; istantaneo con reduced motion o clic modificato.
+7. **Hover con linee di quota — fatto nel batch UI/UX 4**: linee clay si disegnano attorno alla miniatura in hover/focus desktop, insieme all'espansione della riga (batch 2). Su touch anteprima sempre visibile, riga-link con feedback al tocco.
+8. **Pulsanti magnetici — fatti nel batch UI/UX 4**: CV (header/footer/retro pass) e copia email si avvicinano al cursore di massimo 12px (`--magnetic-max`), solo hover fine, niente con reduced motion.
+9. **Titolo hero allo scroll — fatto nel batch UI/UX 4** (desktop): deriva di 1.5rem e peso Fraunces 340->540 sui primi ~0.85 viewport; niente con reduced motion.
 
 **Specifica del pass rotante:**
 - **Facce.** Fronte: un cartiglio architettonico (numero di tavola, disciplina, scala 1:1, slot del ritratto, nome e ruolo). Retro: biglietto digitale con email (azione di copia), download del CV in EN e IT, LinkedIn. Lo stesso contenuto esiste anche come testo normale nella pagina.
@@ -173,9 +173,9 @@ Divisa per superficie su richiesta di Alessandro (21/12/2026), così ogni batch 
 - [x] Badge trascinabile su touch senza bloccare lo scroll verticale (pan-y, soglia, drag su movimento orizzontale/diagonale), dondola e torna a posto (batch 3).
 - [x] Cordino che segue il badge anche su touch, ancorato sopra la hero, niente overflow orizzontale (batch 3b).
 - [x] Animazione metodo (pianta -> grafico -> flusso -> prodotto) leggibile in colonna singola (batch 2).
-- [ ] Revisione menu mobile e gerarchia CV/Menu in header.
-- [ ] Righe progetto mobile: anteprima sempre visibile e target comodi (collegato al punto 7, hover quote).
-- [ ] Verifica su schermi piccoli (360px) e grandi (430px), entrambe le lingue.
+- [x] Revisione menu mobile e gerarchia CV/Menu in header (batch 4): CV solido a tutta larghezza nel menu, toggle lingua/tema sotto, aria-expanded, focus gestito, ingresso morbido.
+- [x] Righe progetto mobile (batch 4): anteprima sempre visibile, riga intera tappabile, "Vedi il caso" target 44px, feedback al tocco, niente dipendenza da hover.
+- [x] Verifica 360/390/430px (batch 4): hero prima schermata, niente overflow, menu e righe progetto ok, EN/IT.
 
 ### Desktop
 - [x] Hero con meno aria: padding verticale ridotto, pass più grande (token `--pass-width-desktop`) a bilanciare il titolo.
@@ -187,10 +187,10 @@ Divisa per superficie su richiesta di Alessandro (21/12/2026), così ogni batch 
 - [x] Badge drag-and-drop: segue il cursore con pendolo, al rilascio torna a casa dondolando con molla; cursore Drag/Trascina durante il trascinamento, Flip/Giralo in hover; flip con doppio clic/tap, Invio/Spazio, frecce (batch 3, gesti documentati in sezione 6).
 - [x] Badge invertito rispetto al tema: nero con testo crema in light, crema con testo nero in dark, entrambe le facce (batch 3).
 - [x] Cordino/laccio che segue il badge: SVG dinamico ancorato sopra la hero, nastri metro da sarto con tacche clay che si incurvano verso la clip durante drag, ritorno dondolante, tilt e flip; clip attaccata al bordo superiore anche ruotata (batch 3b, fix da video di Alessandro).
-- [ ] Transizione di pagina con elemento condiviso (punto 2).
-- [ ] Rail indice di sezione e fasi (punto 4).
-- [ ] Hover con linee di quota sulle righe progetto (punto 7, residuo: espansione già fatta nel batch 2).
-- [ ] Pulsanti magnetici CV/contatto (punto 8) e titolo hero reattivo allo scroll (punto 9).
+- [x] Transizione di pagina con elemento condiviso (punto 2, batch 4): cover+nome riga -> testata caso, fallback dissolvenza.
+- [x] Rail indice di sezione e fasi (punto 4, batch 4): riempimento signal blue + progresso, aria-current.
+- [x] Hover con linee di quota sulle righe progetto (punto 7, batch 4): linee clay attorno alla miniatura in hover/focus.
+- [x] Pulsanti magnetici CV/contatto max 12px (punto 8) e titolo hero reattivo allo scroll, deriva+peso Fraunces (punto 9), batch 4.
 
 ### Comuni
 - [x] "5+ years / 5+ anni" allineato in home EN/IT (fatti confermati sezione 5).
@@ -198,7 +198,7 @@ Divisa per superficie su richiesta di Alessandro (21/12/2026), così ogni batch 
 - [x] Header: CV solido ed evidente, toggle lingua/tema più discreti, target touch invariati (44px).
 - [x] Animazione metodo "From physical space to digital product": SVG pianta -> grafico -> flusso -> prodotto, parte in viewport, pausa fuori schermo, reduced motion sul frame finale (batch 2). **Placeholder confermato da Alessandro (21/12/2026): resta così per ora, in futuro asset più professionale da sostituire.**
 - [ ] Asset definitivo animazione metodo, in linea con la professionalità del portfolio, al posto del placeholder attuale.
-- [ ] Toggle tema con rivelazione circolare (punto 5) e toggle lingua senza salti (punto 6).
+- [x] Toggle tema con rivelazione circolare (punto 5) e toggle lingua in dissolvenza senza salti, scroll mantenuto (punto 6), batch 4.
 - [ ] Contenuti segnaposto (53 per lingua): testi booking app, landing S&V, progetto personale, experiments, ritratto, disponibilità.
 - [ ] Fase 4: verifica browser completa, accessibilità, Lighthouse mobile.
 - [ ] Dominio personalizzato, per ultimo, dopo approvazione.
@@ -269,6 +269,7 @@ Stack: **Astro** (sito statico) invece del Next.js suggerito dal brief, scelto p
 | 16/11/2026 | Claude | Fase 1: token, layout, header, footer, toggle, file di contenuto |
 | 16/11/2026 | Claude | Fase 2: tutte le pagine, Fraunces, risultati protetti, SEO e immagini di condivisione |
 | 21/12/2026 | Claude | Risultati confermati mostrati come numeri (booking app, landing S&V); creato questo file |
+| 21/12/2026 | Gigio | Batch UI/UX 4 (pipeline Mobile/Desktop/Comuni): mobile menu/header CV-Menu, righe progetto touch, verifica 360/390/430px; desktop transizione pagina elemento condiviso cover+nome, rail indice/fasi con riempimento, linee di quota clay, pulsanti magnetici max 12px, titolo hero deriva+peso allo scroll; comuni toggle tema circolare e lingua in dissolvenza senza salti. Check/build/contrasto verdi, 29/29 prove browser. Commit locale, push a cura del parent |
 | 21/12/2026 | Gigio | Batch UI/UX 3b (fix cordino da video di Alessandro): laccio SVG dinamico ancorato sopra la hero che segue la clip del badge in drag, ritorno, tilt e flip, nastri metro da sarto con tacche clay, sag/tensione naturali, clip figlia della carta. Check/build/contrasto verdi, 13/13 prove browser (gap cordino-clip <3px misurato). Commit locale, push a cura del parent |
 | 21/12/2026 | Gigio | Batch UI/UX 3: badge drag-and-drop con pendolo e ritorno a molla dondolante (flip con doppio clic/tap, tastiera, frecce; cursore Drag durante il trascinamento), badge invertito rispetto al tema (nero in light, crema in dark, contrasto AA in check:contrast), animazione metodo registrata come placeholder da sostituire. Check/build/contrasto verdi, 10/10 prove browser. Commit locale, push a cura del parent |
 | 21/12/2026 | Gigio | Batch UI/UX 2: cursore Download/Scarica sui CV e disco a inversione (lettere leggibili sotto), righe progetto home espandibili hover/focus, animazione metodo pianta->grafico->flusso->prodotto, hero desktop con titolo in basso e pass in alto più 3D nero/bianco. Check/build/contrasto verdi, 23/23 prove browser. Commit locale, push a cura del parent |

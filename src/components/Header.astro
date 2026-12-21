@@ -46,7 +46,7 @@ const links = navigation.map((item, index) => ({
       <CvLink lang={lang} label={c.header.cv} longLabel={c.header.cvDownload} class="button--solid cv-primary" />
       <div class="desktop-only"><LangToggle lang={lang} page={page} /></div>
       <div class="desktop-only"><ThemeToggle lang={lang} /></div>
-      <button type="button" class="button menu-button" aria-haspopup="dialog" aria-controls="site-menu" data-menu-open>
+      <button type="button" class="button menu-button" aria-haspopup="dialog" aria-controls="site-menu" aria-expanded="false" data-menu-open>
         {c.a11y.menuOpen}
       </button>
     </div>
@@ -76,9 +76,11 @@ const links = navigation.map((item, index) => ({
     </nav>
 
     <div class="menu-tools">
-      <CvLink lang={lang} label={c.header.cv} longLabel={c.header.cvDownload} />
-      <LangToggle lang={lang} page={page} />
-      <ThemeToggle lang={lang} />
+      <CvLink lang={lang} label={c.header.cv} longLabel={c.header.cvDownload} class="button--solid menu-cv" />
+      <div class="menu-toggles">
+        <LangToggle lang={lang} page={page} />
+        <ThemeToggle lang={lang} />
+      </div>
     </div>
   </div>
 </dialog>
@@ -251,11 +253,55 @@ const links = navigation.map((item, index) => ({
   }
   .menu-tools {
     display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
+    flex-direction: column;
     gap: var(--space-4);
     margin-top: auto;
     padding-top: var(--space-5);
+    border-top: var(--line) solid var(--hairline);
+  }
+  /* In the menu the CV is the one solid, full-width action; language and
+     theme sit quietly underneath, thumb-reachable. */
+  .menu-tools :global(.menu-cv) {
+    width: 100%;
+    min-height: 3.25rem;
+  }
+  .menu-toggles {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+  }
+  .menu-links a {
+    min-height: var(--target);
+  }
+  .menu-links a:active .label {
+    color: var(--signal);
+  }
+  /* Menu entrance: a short rise, nothing under reduced motion. */
+  @media (prefers-reduced-motion: no-preference) {
+    .menu[open] .menu-inner {
+      animation: menu-in var(--dur-transition) var(--ease) both;
+    }
+    @keyframes menu-in {
+      from {
+        opacity: 0;
+        transform: translateY(0.75rem);
+      }
+    }
+  }
+  /* Small phones: wordmark, CV and Menu share one calm row at 360px. */
+  @media (max-width: 30rem) {
+    .bar {
+      gap: var(--space-3);
+    }
+    .wordmark {
+      font-size: 0.9375rem;
+    }
+    .tools {
+      gap: var(--space-2);
+    }
+    .tools :global(.button) {
+      padding-inline: var(--space-3);
+    }
   }
 </style>

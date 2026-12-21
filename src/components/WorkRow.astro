@@ -22,7 +22,7 @@ const Heading = heading;
 ---
 
 <article class="row" data-project={project.id} data-cursor="view">
-  <div class="thumb" data-surface={cover ? 'dark' : undefined}>
+  <div class="thumb" data-surface={cover ? 'dark' : undefined} style={`view-transition-name: cover-${project.id}`}>
     {
       cover && project.cover ? (
         <Shot image={cover} alt={screens[project.cover]?.alt ?? ''} sizes="(min-width: 62rem) 14rem, 9rem" />
@@ -38,7 +38,7 @@ const Heading = heading;
       <span class="annotation">{pages[project.id].sheet}</span>
       {project.placeholder && <span class="placeholder-mark">{c.common.placeholderProject}</span>}
     </p>
-    <Heading class="display t-h2 name">
+    <Heading class="display t-h2 name" style={`view-transition-name: name-${project.id}`}>
       <a href={href(lang, project.id)} data-cursor="view">{p.name}</a>
     </Heading>
     <Copy value={p.summary} lang={lang} as="p" class="summary" />
@@ -140,8 +140,31 @@ const Heading = heading;
   }
   .view {
     display: inline-flex;
+    align-items: center;
     gap: var(--space-2);
+    min-height: var(--target);
     color: var(--signal);
+  }
+  /* Touch: the preview is always visible, the whole row is one comfortable
+     target, and a press gives immediate feedback. No hover dependence. */
+  @media (hover: none) {
+    .row {
+      padding-block: var(--space-6);
+    }
+    .thumb {
+      transition: transform var(--dur-micro) var(--ease);
+    }
+    .row:active .thumb {
+      transform: scale(0.97);
+    }
+    .row:active .name a {
+      color: var(--signal);
+    }
+  }
+  @media (max-width: 30rem) {
+    .row {
+      grid-template-columns: 7rem minmax(0, 1fr);
+    }
   }
   .view span {
     transition: transform var(--dur-micro) var(--ease);
@@ -197,6 +220,49 @@ const Heading = heading;
     .row:hover .side,
     .row:focus-within .side {
       transform: translateX(calc(var(--space-3) * -1));
+    }
+    /* Dimension lines (point 7): clay survey lines draw themselves around
+       the thumbnail while the row expands. Transform-only, no layout. */
+    .thumb {
+      position: relative;
+    }
+    .thumb::before,
+    .thumb::after {
+      content: '';
+      position: absolute;
+      pointer-events: none;
+      opacity: 0;
+      transition:
+        transform var(--dur-row) var(--ease),
+        opacity var(--dur-micro) var(--ease);
+    }
+    .thumb::before {
+      left: calc(var(--space-3) * -1);
+      right: calc(var(--space-3) * -1);
+      top: calc(var(--space-3) * -1);
+      height: var(--line);
+      background: var(--clay);
+      transform: scaleX(0);
+      transform-origin: left center;
+    }
+    .thumb::after {
+      top: calc(var(--space-3) * -1);
+      bottom: calc(var(--space-3) * -1);
+      left: calc(var(--space-3) * -1);
+      width: var(--line);
+      background: var(--clay);
+      transform: scaleY(0);
+      transform-origin: center top;
+    }
+    .row:hover .thumb::before,
+    .row:focus-within .thumb::before {
+      opacity: 1;
+      transform: scaleX(1);
+    }
+    .row:hover .thumb::after,
+    .row:focus-within .thumb::after {
+      opacity: 1;
+      transform: scaleY(1);
     }
   }
   @media (prefers-reduced-motion: reduce) {

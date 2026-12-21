@@ -12,19 +12,20 @@ interface Props {
   lang: Lang;
   as?: HTMLTag;
   class?: string;
+  style?: string;
 }
-const { value, lang, as: Tag = 'span', class: className } = Astro.props;
+const { value, lang, as: Tag = 'span', class: className, style } = Astro.props;
 const placeholder = isPlaceholder(value);
 const c = getCopy(lang);
 ---
 
 {
   placeholder ? (
-    <Tag class:list={[className, 'placeholder-text']} data-placeholder>
+    <Tag class:list={[className, 'placeholder-text']} style={style} data-placeholder>
       {site.showPlaceholderMarks && <span class="placeholder-mark">{c.a11y.placeholder}</span>}{' '}
       {stripPlaceholder(value)}
     </Tag>
   ) : (
-    <Tag class={className} set:html={rich(value)} />
+    <Tag class={className} style={style} set:html={rich(value)} />
   )
 }

@@ -110,6 +110,13 @@
   --row-expand: 1.18; /* thumbnail scale while a project row is open */
   --dur-row: 650ms;
   --dur-evolution: 9s;
+  /* Batch UI 4: page transition, magnetic buttons, hero scroll, rails. */
+  --dur-page: 550ms; /* shared-element page transition */
+  --magnetic-max: 12px; /* furthest a magnetic button leans toward the cursor */
+  --magnetic-radius: 96px; /* cursor distance where the lean starts */
+  --hero-drift: 1.5rem; /* hero title drift over the first scroll stretch */
+  --hero-weight-from: 340; /* Fraunces variable weight, at rest */
+  --hero-weight-to: 540; /* ...and after scrolling through the hero */
 
   --shadow-soft: 0 1px 1px rgb(21 20 18 / 0.04), 0 10px 30px -12px rgb(21 20 18 / 0.18);
 }

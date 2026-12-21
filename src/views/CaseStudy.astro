@@ -47,10 +47,10 @@ const stages = p.stages.map((stage, i) => ({
 
     <div class="grid head-grid">
       <div class="head-text">
-        <Copy value={p.name} lang={lang} as="h1" class="display t-hero" />
+        <Copy value={p.name} lang={lang} as="h1" class="display t-hero" style={`view-transition-name: name-${page}`} />
         <Copy value={p.summary} lang={lang} as="p" class="lead" />
       </div>
-      <div class="cover" data-surface={cover ? 'dark' : undefined}>
+      <div class="cover" data-surface={cover ? 'dark' : undefined} style={`view-transition-name: cover-${page}`}>
         {
           cover && project.cover ? (
             <Shot image={cover} alt={screens[project.cover].alt} loading="eager" sizes="(min-width: 62rem) 22rem, 70vw" />
@@ -204,9 +204,38 @@ const stages = p.stages.map((stage, i) => ({
     color: var(--ink-2);
     transition: color var(--dur-micro) var(--ease);
   }
+  .rail a {
+    position: relative;
+  }
   .rail a:hover,
   .rail a[aria-current] {
     color: var(--ink);
+  }
+  /* The active stage number fills with signal blue; a progress line under
+     the link fills as the stage is read (--fill set by scripts/rail.ts). */
+  .rail .num {
+    padding: 0.1rem 0.35rem;
+    border: var(--line) solid var(--hairline);
+    border-radius: var(--radius-1);
+    transition:
+      background-color var(--dur-micro) var(--ease),
+      color var(--dur-micro) var(--ease);
+  }
+  .rail a[aria-current] .num {
+    background: var(--signal);
+    border-color: var(--signal);
+    color: var(--on-signal);
+  }
+  .rail a::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0.3rem;
+    height: 2px;
+    background: var(--signal);
+    transform: scaleX(var(--fill, 0));
+    transform-origin: left center;
   }
   .rail .num,
   .stage-title .num {
