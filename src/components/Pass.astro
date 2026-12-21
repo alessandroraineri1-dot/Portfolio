@@ -1,0 +1,412 @@
+---
+/**
+ * The spinning pass (stage 3A, endoff.md section 6).
+ * Front: architectural title block. Back: digital ticket with email copy,
+ * CV downloads and LinkedIn. The same contact details also exist as plain
+ * text in the footer, so nothing is reachable only through the card.
+ * Physics and input live in src/scripts/pass.ts; without scripts the front
+ * face simply rests in place.
+ */
+import { getCopy, type Lang } from '@/content';
+import { pages } from '@/content/routes';
+import { site } from '@/content/site';
+import CvLink from './CvLink.astro';
+import Portrait from './Portrait.astro';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const c = getCopy(lang);
+const hero = c.pages.home.hero;
+const block = c.footer.titleBlock;
+const f = c.footer;
+---
+
+<div class="pass-wrap">
+  <!-- Lanyard drawn as a tailor's measuring tape, with tick marks. -->
+  <div class="pass-strap" aria-hidden="true">
+    <span class="strap strap-left"></span>
+    <span class="strap strap-right"></span>
+    <span class="pass-clip"></span>
+  </div>
+
+  <div
+    class="pass"
+    data-pass
+    tabindex="0"
+    role="group"
+    aria-label={hero.passLabel}
+    aria-describedby="pass-caption"
+  >
+    <div class="pass-shadow" data-pass-shadow aria-hidden="true"></div>
+    <div class="pass-card" data-pass-card>
+      <div class="pass-face pass-front" data-pass-front>
+        <div class="pass-row caption">
+          <span class="muted">{block.sheet}</span>
+          <span class="annotation">{pages.home.sheet}</span>
+        </div>
+        <Portrait lang={lang} compact />
+        <p class="pass-name display">{c.identity.name}</p>
+        <p class="pass-role">{c.identity.role}</p>
+        <dl class="pass-block caption">
+          <div><dt class="muted">{block.discipline}</dt><dd>{c.identity.discipline}</dd></div>
+          <div><dt class="muted">{block.scale}</dt><dd>{block.scaleValue}</dd></div>
+        </dl>
+      </div>
+
+      <div class="pass-face pass-back" data-pass-back aria-hidden="true" inert>
+        <div class="pass-row caption">
+          <span class="muted">{hero.passTicket}</span>
+          <span class="annotation">{pages.home.sheet}</span>
+        </div>
+        <p class="pass-name display">{c.identity.name}</p>
+        <p class="pass-role">{hero.passContact}</p>
+
+        <div class="pass-actions">
+          <div class="pass-email">
+            <span class="caption muted">{f.emailLabel}</span>
+            <button
+              type="button"
+              class="pass-email-button"
+              data-copy={site.email}
+              data-copied={f.emailCopied}
+              data-failed={f.emailCopyFailed}
+              aria-label={f.emailCopyLong}
+            >
+              <span class="pass-email-value">{site.email}</span>
+              <span class="caption pass-copy-label" data-copy-label>{f.emailCopy}</span>
+            </button>
+            <span class="vh" role="status" aria-live="polite" data-copy-status></span>
+          </div>
+
+          <div class="pass-cv">
+            <span class="caption muted">{f.cvLabel}</span>
+            <div class="pass-cv-row">
+              <CvLink lang={lang} file="en" label={f.cvEn} longLabel={`${f.cvLabel}: ${f.cvEn}`} />
+              <CvLink lang={lang} file="it" label={f.cvIt} longLabel={`${f.cvLabel}: ${f.cvIt}`} />
+            </div>
+          </div>
+
+          <div class="pass-linkedin">
+            <span class="caption muted">{f.linkedinLabel}</span>
+            <a class="pass-link" href={site.linkedin.url} rel="noopener me" target="_blank">
+              {f.linkedinText}
+              <span aria-hidden="true">↗</span>
+              <span class="vh">({c.a11y.newTab})</span>
+            </a>
+          </div>
+        </div>
+
+        <dl class="pass-block caption">
+          <div><dt class="muted">{block.location}</dt><dd>{c.identity.location}</dd></div>
+          <div><dt class="muted">{block.scale}</dt><dd>{block.scaleValue}</dd></div>
+        </dl>
+      </div>
+
+      <!-- Thin visible edge between the two faces. -->
+      <div class="pass-edge" aria-hidden="true"></div>
+    </div>
+  </div>
+
+  <p class="pass-caption caption" id="pass-caption">{hero.turnItOver}</p>
+  <span class="vh" role="status" aria-live="polite" data-pass-status
+    data-front={hero.passFront} data-back={hero.passBack}></span>
+</div>
+
+<style>
+  .pass-wrap {
+    width: min(15rem, 74vw);
+    justify-self: start;
+  }
+
+  /* ---- Lanyard: two measuring tapes converging on a clip ---- */
+  .pass-strap {
+    position: relative;
+    height: 4.25rem;
+    margin-bottom: -0.35rem;
+  }
+  .strap {
+    position: absolute;
+    bottom: 0;
+    width: 0.85rem;
+    height: 5rem;
+    background:
+      repeating-linear-gradient(
+        to top,
+        var(--clay) 0,
+        var(--clay) var(--line),
+        transparent var(--line),
+        transparent 0.55rem
+      ),
+      var(--paper-2);
+    border: var(--line) solid var(--hairline);
+    border-radius: var(--radius-1);
+    transform-origin: bottom center;
+  }
+  .strap-left {
+    left: calc(50% - 0.45rem);
+    transform: rotate(17deg);
+  }
+  .strap-right {
+    right: calc(50% - 0.45rem);
+    transform: rotate(-17deg);
+  }
+  .pass-clip {
+    position: absolute;
+    left: 50%;
+    bottom: -0.2rem;
+    width: 1.6rem;
+    height: 0.7rem;
+    transform: translateX(-50%);
+    background: var(--paper);
+    border: var(--line) solid var(--ink);
+    border-radius: var(--radius-1);
+  }
+
+  /* ---- Card ---- */
+  .pass {
+    position: relative;
+    aspect-ratio: 4 / 6.6;
+    perspective: var(--pass-perspective);
+    touch-action: pan-y;
+    cursor: grab;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .pass[data-dragging] {
+    cursor: grabbing;
+  }
+  .pass:focus-visible {
+    outline: 2px solid var(--signal);
+    outline-offset: 4px;
+    border-radius: var(--radius-3);
+  }
+  .pass-shadow {
+    position: absolute;
+    left: 6%;
+    right: 6%;
+    bottom: -1.1rem;
+    height: 1.4rem;
+    border-radius: 50%;
+    background: var(--ink);
+    opacity: 0.16;
+    filter: blur(10px);
+    transform: scaleX(var(--pass-shadow-scale, 1));
+    pointer-events: none;
+  }
+  .pass-card {
+    position: absolute;
+    inset: 0;
+    transform-style: preserve-3d;
+    will-change: transform;
+  }
+  .pass-face {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    padding: var(--space-3);
+    overflow: hidden;
+    background: var(--paper);
+    border: var(--line) solid var(--ink);
+    border-radius: var(--radius-3);
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    user-select: none;
+  }
+  /* A sheen that sweeps across the surface while the card turns. */
+  .pass-face::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      105deg,
+      transparent 30%,
+      color-mix(in srgb, var(--paper) 55%, transparent) 48%,
+      color-mix(in srgb, var(--signal) 18%, transparent) 54%,
+      transparent 72%
+    );
+    opacity: var(--pass-sheen, 0);
+    transform: translateX(var(--pass-sheen-x, -60%));
+    pointer-events: none;
+  }
+  .pass-back {
+    transform: rotateY(180deg);
+  }
+  .pass-edge {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 50%;
+    width: var(--pass-edge);
+    transform: translateX(-50%) rotateY(90deg);
+    background: var(--ink-2);
+    border-radius: var(--radius-1);
+  }
+
+  .pass-row {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-2);
+  }
+  .pass-front :global(.portrait) {
+    width: 54%;
+    align-self: center;
+    flex: none;
+  }
+  .pass-back .pass-name {
+    font-size: 1.4rem;
+  }
+  .pass-name {
+    font-size: 1.65rem;
+    line-height: 1;
+    padding-top: var(--space-1);
+  }
+  .pass-role {
+    font-size: var(--text-small);
+    line-height: 1.3;
+  }
+  .pass-block {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    margin-top: auto;
+    border-top: var(--line) solid var(--ink);
+    font-size: 0.625rem;
+  }
+  .pass-block > div {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding-top: var(--space-2);
+    min-width: 0;
+  }
+  .pass-block > div + div {
+    padding-left: var(--space-3);
+    border-left: var(--line) solid var(--hairline);
+  }
+
+  /* ---- Back face actions ---- */
+  .pass-actions {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    padding-top: var(--space-1);
+  }
+  .pass-email,
+  .pass-cv,
+  .pass-linkedin {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+  }
+  .pass-email-button {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+    min-height: var(--target);
+    padding: 0 var(--space-3);
+    border: var(--line) solid var(--ink);
+    border-radius: var(--radius-1);
+    text-align: left;
+    transition:
+      background-color var(--dur-micro) var(--ease),
+      color var(--dur-micro) var(--ease),
+      border-color var(--dur-micro) var(--ease);
+  }
+  .pass-email-value {
+    font-size: 0.62rem;
+    overflow-wrap: anywhere;
+  }
+  .pass-copy-label {
+    font-size: 0.625rem;
+    color: var(--signal);
+    flex-shrink: 0;
+  }
+  .pass-email-button:hover,
+  .pass-email-button[data-done] {
+    background: var(--signal);
+    border-color: var(--signal);
+    color: var(--on-signal);
+  }
+  .pass-email-button:hover .pass-copy-label,
+  .pass-email-button[data-done] .pass-copy-label {
+    color: var(--on-signal);
+  }
+  .pass-cv-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+  .pass-cv-row :global(.button) {
+    flex: 1;
+    padding: 0 var(--space-2);
+    font-size: 0.58rem;
+    letter-spacing: 0.02em;
+  }
+  .pass-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35em;
+    min-height: var(--target);
+    font-size: 0.95rem;
+    text-decoration: underline;
+    text-decoration-color: var(--hairline);
+    text-underline-offset: 0.3em;
+    transition: color var(--dur-micro) var(--ease);
+  }
+  .pass-link:hover {
+    color: var(--signal);
+  }
+
+  .pass-caption {
+    padding-top: var(--space-5);
+    text-align: center;
+    color: var(--ink-2);
+  }
+
+  @media (min-width: 62rem) {
+    .pass-wrap {
+      width: 100%;
+      max-width: 16rem;
+      justify-self: end;
+    }
+  }
+
+  /* Reduced motion: no rotation, the faces crossfade. */
+  @media (prefers-reduced-motion: reduce) {
+    .pass {
+      cursor: pointer;
+    }
+    .pass-card {
+      transform: none !important;
+      will-change: auto;
+    }
+    .pass-face {
+      backface-visibility: visible;
+      -webkit-backface-visibility: visible;
+      transition: opacity var(--dur-reduced-fade) linear;
+    }
+    .pass-face::after {
+      display: none;
+    }
+    .pass-back {
+      transform: none;
+      opacity: 0;
+      pointer-events: none;
+    }
+    .pass[data-face='back'] .pass-back {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .pass[data-face='back'] .pass-front {
+      opacity: 0;
+      pointer-events: none;
+    }
+    .pass-edge,
+    .pass-shadow {
+      display: none;
+    }
+  }
+</style>

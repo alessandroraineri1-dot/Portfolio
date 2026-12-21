@@ -29,7 +29,7 @@ Tono: professionale, strategico, curioso. Elegante, con il lato giocoso affidato
 | --- | --- | --- |
 | 1 | Design token, layout, header, footer, toggle EN/IT e chiaro/scuro, file di contenuto | Fatta e approvata |
 | 2 | Tutte le pagine con contenuti reali e segnaposto, SEO, immagini di condivisione | Fatta |
-| 3 | Interazioni (vedi sezione 6) | **Da fare. Si riparte da qui.** |
+| 3 | Interazioni (vedi sezione 6) | **In corso: fase 3A fatta (fondamenta motion + pass rotante + CV EN/IT), in attesa di revisione di Alessandro. Restano i punti 2-9 della sezione 6.** |
 | 4 | Verifica di ogni interazione nel browser, poi controlli di accessibilità e performance | Da fare |
 | Dopo | Deploy su Vercel e dominio personalizzato | Da fare, il dominio per ultimo |
 
@@ -134,7 +134,7 @@ Le interazioni sono la prova del mestiere, quindi vanno costruite come **un unic
 
 **Ordine di costruzione:**
 
-1. **Pass a due facce che ruota** (il momento firma, in home). Oggi in `src/views/Home.astro` c'è solo la faccia anteriore, ferma (`[data-pass]`).
+1. **Pass a due facce che ruota** (il momento firma, in home). **Fatto in fase 3A (21/12/2026)**: componente `src/components/Pass.astro`, fisica in `src/scripts/pass.ts`, fondamenta motion in `src/scripts/motion.ts`. In attesa di revisione di Alessandro.
 2. Transizione di pagina con elemento condiviso: una riga progetto si espande nella pagina del caso senza stacco. Fallback: dissolvenza.
 3. Cursore contestuale (solo desktop): cresce e mostra un'etichetta (View, Drag, Copy) sopra i target rilevanti; il cursore nativo resta sopra testo e input. I link interessati hanno già `data-cursor="view"`.
 4. Rail indice di sezione: i numeri 01-04 della home si riempiono di signal blue durante lo scroll e portano alla sezione al clic (oggi sono link ancora semplici, `[data-index]`). Lo stesso vale per l'indice delle fasi nei case (`[data-stage-index]`).
@@ -185,7 +185,6 @@ Stack: **Astro** (sito statico) invece del Next.js suggerito dal brief, scelto p
 
 ## 8. Cosa manca da Alessandro
 
-- CV in PDF, in inglese e in italiano (vanno in `public/cv/`, poi i percorsi in `site.ts`).
 - Screen della booking app in alta risoluzione (quelli attuali sono screenshot di circa 350-400 px) e conferma che nomi e luoghi visibili sono dati di test.
 - Booking app: testi delle fasi Empathize, Define, Ideate; team; anno; data di rilascio; eventuale screen della piattaforma di ticketing.
 - Landing page S&V: tutti gli screen desktop e mobile, nomi delle due landing, una riga d'intento per pagina, anno, una o due frasi sul risultato.
@@ -226,3 +225,4 @@ Stack: **Astro** (sito statico) invece del Next.js suggerito dal brief, scelto p
 | 16/11/2026 | Claude | Fase 1: token, layout, header, footer, toggle, file di contenuto |
 | 16/11/2026 | Claude | Fase 2: tutte le pagine, Fraunces, risultati protetti, SEO e immagini di condivisione |
 | 21/12/2026 | Claude | Risultati confermati mostrati come numeri (booking app, landing S&V); creato questo file |
+| 21/12/2026 | Gigio | Fase 3A: fondamenta motion (`src/scripts/motion.ts`), pass rotante completo (trascinamento, inerzia, molla, tastiera, reduced motion), CV PDF EN/IT in `public/cv/` con percorsi in `site.ts`. Check/build/contrasto verdi, prova browser desktop/mobile EN/IT chiaro/scuro. Commit locale, push in attesa di autorizzazione GitHub di Alessandro |

@@ -1,0 +1,314 @@
+/**
+ * The spinning pass (endoff.md section 6).
+ *
+ * A small requestAnimationFrame integrator, no 3D library:
+ * horizontal drag turns the card with the pointer, release keeps the
+ * measured angular velocity, friction slows it (a strong flick settles in
+ * about a second, under three turns), then the token spring parks it on
+ * the nearest face with a slight overshoot. It never rests edge-on.
+ *
+ * Reduced motion: no inertia, no idle wiggle, faces crossfade.
+ * The loop pauses while the card is off screen.
+ */
+import { clamp, prefersReducedMotion, readSpring, reducedMotionQuery } from './motion';
+
+type Mode = 'idle' | 'drag' | 'inertia' | 'spring' | 'nudge';
+
+const DEG_PER_PX = 0.65; // drag sensitivity: a card-width swipe is most of a half turn
+const MAX_VELOCITY = 1900; // deg/s; with the friction below a hard flick stays under three turns
+const FRICTION = 2.3; // 1/s exponential decay: a strong flick is slow after about a second
+const SPRING_HANDOVER = 150; // deg/s below which the spring takes over from inertia
+const IDLE_MS = 6000; // invitation wiggle after this much inactivity
+
+export function initPass(): void {
+  const pass = document.querySelector<HTMLElement>('[data-pass]');
+  const card = pass?.querySelector<HTMLElement>('[data-pass-card]');
+  const front = pass?.querySelector<HTMLElement>('[data-pass-front]');
+  const back = pass?.querySelector<HTMLElement>('[data-pass-back]');
+  if (!pass || !card || !front || !back) return;
+
+  const status = document.querySelector<HTMLElement>('[data-pass-status]');
+  const spring = readSpring();
+
+  let angle = 0; // degrees, unbounded; faces sit on multiples of 180
+  let velocity = 0; // deg/s
+  let target = 0; // spring destination, always a multiple of 180
+  let mode: Mode = 'idle';
+  let raf = 0;
+  let lastTime = 0;
+  let visible = true;
+  let idleTimer: number | undefined;
+  let nudgeStart = 0;
+  let settledFace: 'front' | 'back' = 'front';
+
+  const reduced = () => prefersReducedMotion();
+
+  /* ---- Rendering: transform and opacity only ---- */
+  function render() {
+    const rad = (angle * Math.PI) / 180;
+    const facing = Math.abs(Math.cos(rad)); // 1 face-on, 0 edge-on
+    card!.style.transform = `rotateY(${angle.toFixed(2)}deg)`;
+    // Sheen sweeps across while turning; shadow narrows edge-on.
+    pass!.style.setProperty('--pass-sheen', (Math.sin(rad) ** 2 * 0.9).toFixed(3));
+    pass!.style.setProperty('--pass-sheen-x', `${(-60 + 120 * ((angle % 180) / 180)).toFixed(1)}%`);
+    pass!.style.setProperty('--pass-shadow-scale', (0.25 + 0.75 * facing).toFixed(3));
+  }
+
+  /* Back controls are live only while the card rests on the back face. */
+  function setSettled(face: 'front' | 'back') {
+    settledFace = face;
+    pass!.dataset.face = face;
+    const onBack = face === 'back';
+    back!.toggleAttribute('inert', !onBack);
+    back!.setAttribute('aria-hidden', String(!onBack));
+    front!.setAttribute('aria-hidden', String(onBack));
+    if (status) status.textContent = (onBack ? status.dataset.back : status.dataset.front) ?? '';
+  }
+
+  function setMoving() {
+    // While turning, neither face is interactive or announced.
+    back!.setAttribute('inert', '');
+    back!.setAttribute('aria-hidden', 'true');
+    front!.setAttribute('aria-hidden', 'true');
+    delete pass!.dataset.face;
+  }
+
+  /* ---- Loop ---- */
+  function step(now: number) {
+    raf = 0;
+    if (!visible || document.hidden) return;
+    const dt = clamp((now - lastTime) / 1000, 0, 1 / 30);
+    lastTime = now;
+
+    if (mode === 'inertia') {
+      angle += velocity * dt;
+      velocity *= Math.exp(-FRICTION * dt);
+      if (Math.abs(velocity) < SPRING_HANDOVER) {
+        target = Math.round(angle / 180) * 180;
+        mode = 'spring';
+      }
+    } else if (mode === 'spring') {
+      // Sub-step the spring so a dropped frame cannot make it explode.
+      const steps = Math.max(1, Math.ceil(dt / (1 / 240)));
+      const h = dt / steps;
+      for (let i = 0; i < steps; i++) {
+        const accel = (-spring.stiffness * (angle - target) - spring.damping * velocity) / spring.mass;
+        velocity += accel * h;
+        angle += velocity * h;
+      }
+      if (Math.abs(angle - target) < 0.05 && Math.abs(velocity) < 2) {
+        angle = target;
+        velocity = 0;
+        mode = 'idle';
+        render();
+        setSettled(((target / 180) % 2 + 2) % 2 === 1 ? 'back' : 'front');
+        scheduleIdle();
+        return;
+      }
+    } else if (mode === 'nudge') {
+      const t = (now - nudgeStart) / 900;
+      if (t >= 1) {
+        angle = target;
+        velocity = 0;
+        mode = 'idle';
+        render();
+        setSettled(settledFace);
+        return;
+      }
+      angle = target + Math.sin(t * Math.PI * 2) * 6 * (1 - t);
+    } else {
+      return; // idle or dragging: nothing to integrate
+    }
+
+    render();
+    raf = requestAnimationFrame(step);
+  }
+
+  function startLoop() {
+    if (!raf && visible && !document.hidden) {
+      lastTime = performance.now();
+      raf = requestAnimationFrame(step);
+    }
+  }
+
+  function stopLoop() {
+    if (raf) cancelAnimationFrame(raf);
+    raf = 0;
+  }
+
+  /* ---- Idle invitation ---- */
+  function scheduleIdle() {
+    window.clearTimeout(idleTimer);
+    if (reduced()) return;
+    idleTimer = window.setTimeout(() => {
+      if (mode !== 'idle' || !visible || document.hidden) return;
+      target = Math.round(angle / 180) * 180;
+      nudgeStart = performance.now();
+      mode = 'nudge';
+      startLoop();
+    }, IDLE_MS);
+  }
+
+  function interacted() {
+    window.clearTimeout(idleTimer);
+  }
+
+  /* ---- Actions ---- */
+  function flip(direction = 1) {
+    interacted();
+    if (reduced()) {
+      angle = settledFace === 'front' ? 180 : 0;
+      velocity = 0;
+      mode = 'idle';
+      setSettled(settledFace === 'front' ? 'back' : 'front');
+      scheduleIdle();
+      return;
+    }
+    const base = Math.round(angle / 180) * 180;
+    target = base + 180 * direction;
+    if (Math.abs(velocity) < 240) velocity = 240 * direction;
+    mode = 'spring';
+    setMoving();
+    startLoop();
+  }
+
+  function push(direction: number) {
+    interacted();
+    if (reduced()) return;
+    velocity = clamp(velocity + 280 * direction, -MAX_VELOCITY, MAX_VELOCITY);
+    mode = 'inertia';
+    setMoving();
+    startLoop();
+  }
+
+  /* ---- Pointer drag ---- */
+  let dragId: number | null = null;
+  let lastX = 0;
+  let samples: { x: number; t: number }[] = [];
+
+  pass.addEventListener('pointerdown', (event) => {
+    // Back-face controls keep their own clicks while the card rests there.
+    if ((event.target as HTMLElement).closest('a, button')) return;
+    if (event.button !== undefined && event.button !== 0) return;
+    interacted();
+    dragId = event.pointerId;
+    lastX = event.clientX;
+    samples = [{ x: event.clientX, t: performance.now() }];
+    if (!reduced()) {
+      mode = 'drag';
+      velocity = 0;
+      setMoving();
+      pass.setAttribute('data-dragging', '');
+    }
+    pass.setPointerCapture(event.pointerId);
+  });
+
+  pass.addEventListener('pointermove', (event) => {
+    if (event.pointerId !== dragId) return;
+    const dx = event.clientX - lastX;
+    lastX = event.clientX;
+    const now = performance.now();
+    samples.push({ x: event.clientX, t: now });
+    samples = samples.filter((s) => now - s.t <= 120);
+    if (reduced()) return;
+    angle += dx * DEG_PER_PX;
+    render();
+  });
+
+  function endDrag(event: PointerEvent) {
+    if (event.pointerId !== dragId) return;
+    dragId = null;
+    pass!.removeAttribute('data-dragging');
+
+    if (reduced()) {
+      // A clear horizontal swipe turns the card over, with a fade.
+      const first = samples[0];
+      const last = samples[samples.length - 1];
+      if (first && last && Math.abs(last.x - first.x) > 48) flip(last.x > first.x ? 1 : -1);
+      else scheduleIdle();
+      samples = [];
+      return;
+    }
+
+    // Angular velocity from the last ~120 ms of movement.
+    const first = samples[0];
+    const last = samples[samples.length - 1];
+    if (first && last && last.t > first.t) {
+      velocity = clamp(((last.x - first.x) * DEG_PER_PX * 1000) / (last.t - first.t), -MAX_VELOCITY, MAX_VELOCITY);
+    } else {
+      velocity = 0;
+    }
+    samples = [];
+
+    if (Math.abs(velocity) >= SPRING_HANDOVER) {
+      mode = 'inertia';
+    } else {
+      target = Math.round(angle / 180) * 180;
+      mode = 'spring';
+    }
+    startLoop();
+  }
+
+  pass.addEventListener('pointerup', endDrag);
+  pass.addEventListener('pointercancel', endDrag);
+
+  pass.addEventListener('dblclick', (event) => {
+    if ((event.target as HTMLElement).closest('a, button')) return;
+    flip(1);
+  });
+
+  /* ---- Keyboard ---- */
+  pass.addEventListener('keydown', (event) => {
+    if ((event.target as HTMLElement).closest('a, button')) return;
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      flip(1);
+    } else if (event.key === 'ArrowRight') {
+      event.preventDefault();
+      push(1);
+    } else if (event.key === 'ArrowLeft') {
+      event.preventDefault();
+      push(-1);
+    }
+  });
+
+  /* ---- Pause off screen, resume on return ---- */
+  const observer = new IntersectionObserver(
+    (entries) => {
+      visible = entries.some((entry) => entry.isIntersecting);
+      if (visible) {
+        if (mode === 'inertia' || mode === 'spring' || mode === 'nudge') startLoop();
+        else scheduleIdle();
+      } else {
+        stopLoop();
+        window.clearTimeout(idleTimer);
+      }
+    },
+    { threshold: 0.15 },
+  );
+  observer.observe(pass);
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+      stopLoop();
+      window.clearTimeout(idleTimer);
+    } else if (visible) {
+      if (mode === 'inertia' || mode === 'spring' || mode === 'nudge') startLoop();
+      else scheduleIdle();
+    }
+  });
+
+  reducedMotionQuery.addEventListener('change', () => {
+    stopLoop();
+    velocity = 0;
+    mode = 'idle';
+    angle = settledFace === 'back' ? 180 : 0;
+    render();
+    setSettled(settledFace);
+    scheduleIdle();
+  });
+
+  render();
+  setSettled('front');
+  scheduleIdle();
+}

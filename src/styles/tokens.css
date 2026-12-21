@@ -83,6 +83,12 @@
   --spring-stiffness: 170;
   --spring-damping: 18;
   --spring-mass: 1;
+  /* Reduced motion still gets a brief, legible crossfade instead of movement. */
+  --dur-reduced-fade: 160ms;
+  /* The spinning pass: perspective and material values (physics lives in scripts/pass.ts). */
+  --pass-perspective: 70rem;
+  --pass-sheen-opacity: 0.22;
+  --pass-edge: 4px;
 
   --shadow-soft: 0 1px 1px rgb(21 20 18 / 0.04), 0 10px 30px -12px rgb(21 20 18 / 0.18);
 }

@@ -4,7 +4,7 @@ Bilingual portfolio site (English at `/`, Italian at `/it/`), built as a static 
 
 **Picking up the work? Read [`endoff.md`](endoff.md) first.**
 
-**Status: stage 2 of 3.** All pages are built with real and placeholder content. Interactions (the spinning pass, page transitions, cursor, and the rest) arrive in stage 3.
+**Status: stage 3 in progress (3A done, awaiting review).** All pages are built with real and placeholder content. The spinning pass and the motion foundations are in; page transitions, cursor and the remaining interactions follow in the rest of stage 3.
 
 ## Run it
 

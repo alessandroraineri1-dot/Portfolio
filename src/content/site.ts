@@ -19,14 +19,10 @@ export const site = {
     enabled: false,
   },
 
-  /**
-   * CV files. PLACEHOLDER: no PDF has been supplied yet.
-   * Put the files in public/cv/ and write their paths here, for example '/cv/alessandro-raineri-cv-en.pdf'.
-   * While a value is null the buttons stay visible, marked as placeholder, and do nothing.
-   */
+  /** CV files, supplied by Alessandro on 21/12/2026 and served from public/cv/. */
   cv: {
-    en: null as string | null,
-    it: null as string | null,
+    en: '/cv/alessandro-raineri-cv-en.pdf' as string | null,
+    it: '/cv/alessandro-raineri-cv-it.pdf' as string | null,
   },
 
   /** Portrait slot. PLACEHOLDER until a professional photo exists. */

@@ -1,4 +1,5 @@
 import { read, write } from './storage';
+import { initPass } from './pass';
 
 const root = document.documentElement;
 
@@ -116,3 +117,6 @@ document.querySelectorAll<HTMLButtonElement>('[data-copy]').forEach((button) => 
 document.querySelectorAll<HTMLElement>('a[aria-disabled="true"]').forEach((link) => {
   link.addEventListener('click', (event) => event.preventDefault());
 });
+
+/* ---- Spinning pass (home hero) ---------------------------------------------- */
+initPass();
