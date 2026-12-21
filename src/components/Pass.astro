@@ -53,9 +53,28 @@ const f = c.footer;
           <span class="muted">{block.sheet}</span>
           <span class="annotation">{pages.home.sheet}</span>
         </div>
-        <Portrait lang={lang} compact />
+        <div class="pass-id">
+          <Portrait lang={lang} compact />
+          <div class="pass-marks" aria-hidden="true">
+            <svg class="pass-cross" viewBox="0 0 40 40" focusable="false">
+              <circle cx="20" cy="20" r="11" />
+              <path d="M20 2v12M20 26v12M2 20h12M26 20h12" />
+              <circle class="pass-cross-dot" cx="20" cy="20" r="1.8" />
+            </svg>
+            <svg class="pass-globe" viewBox="0 0 56 36" focusable="false">
+              <ellipse cx="28" cy="18" rx="26" ry="16" />
+              <ellipse cx="28" cy="18" rx="12" ry="16" />
+              <path d="M2 18h52M28 2v32" />
+            </svg>
+            <div class="pass-bars"><span></span><span></span><span></span></div>
+          </div>
+        </div>
         <p class="pass-name display">{c.identity.name}</p>
         <p class="pass-role">{c.identity.role}</p>
+        <div class="pass-coords">
+          <span class="caption muted">{hero.passCoordsLabel}</span>
+          <p class="pass-coords-value">{hero.passCoords}</p>
+        </div>
         <dl class="pass-block caption">
           <div><dt class="muted">{block.discipline}</dt><dd>{c.identity.discipline}</dd></div>
           <div><dt class="muted">{block.scale}</dt><dd>{block.scaleValue}</dd></div>
@@ -106,6 +125,7 @@ const f = c.footer;
           </div>
         </div>
 
+        <p class="pass-coords-back caption">{hero.passCoords}</p>
         <dl class="pass-block caption">
           <div><dt class="muted">{block.location}</dt><dd>{c.identity.location}</dd></div>
           <div><dt class="muted">{block.scale}</dt><dd>{block.scaleValue}</dd></div>
@@ -296,10 +316,75 @@ const f = c.footer;
     justify-content: space-between;
     gap: var(--space-2);
   }
+  .pass-id {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-3);
+  }
   .pass-front :global(.portrait) {
-    width: 46%;
-    align-self: center;
+    width: 42%;
     flex: none;
+  }
+  .pass-marks {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-2);
+    padding-top: var(--space-1);
+  }
+  .pass-cross {
+    width: 2.1rem;
+    height: 2.1rem;
+    fill: none;
+    stroke: color-mix(in srgb, var(--pass-ink) 70%, transparent);
+    stroke-width: 1.2;
+  }
+  .pass-cross .pass-cross-dot {
+    fill: var(--clay);
+    stroke: none;
+  }
+  .pass-globe {
+    width: 3.4rem;
+    fill: none;
+    stroke: color-mix(in srgb, var(--pass-ink) 55%, transparent);
+    stroke-width: 1;
+  }
+  .pass-bars {
+    display: flex;
+    align-items: flex-end;
+    gap: 3px;
+  }
+  .pass-bars span {
+    display: block;
+    width: 0.55rem;
+    background: var(--pass-ink);
+  }
+  .pass-bars span:nth-child(1) { height: 0.5rem; opacity: 0.45; }
+  .pass-bars span:nth-child(2) { height: 0.95rem; opacity: 0.7; }
+  .pass-bars span:nth-child(3) { height: 1.4rem; }
+  .pass-coords {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding-top: var(--space-2);
+    border-top: var(--line) dashed color-mix(in srgb, var(--pass-ink) 35%, transparent);
+  }
+  .pass-coords-value {
+    font-family: var(--font-mono);
+    font-size: clamp(0.8rem, 4.2vw, 1.02rem);
+    letter-spacing: 0.01em;
+    line-height: 1.25;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .pass-coords-back {
+    margin-top: auto;
+    font-size: 0.625rem;
+    color: color-mix(in srgb, var(--pass-ink) 68%, var(--pass-face));
+  }
+  .pass-back .pass-block {
+    margin-top: 0;
   }
   .pass-back .pass-name {
     font-size: 1.4rem;
@@ -433,6 +518,28 @@ const f = c.footer;
       gap: var(--space-2);
       padding: var(--space-3);
     }
+    .pass-front :global(.portrait) {
+      width: 31%;
+    }
+    .pass-name {
+      font-size: 1.05rem;
+    }
+    .pass-coords {
+      padding-top: var(--space-1);
+    }
+    .pass-cross {
+      width: 1.5rem;
+      height: 1.5rem;
+    }
+    .pass-globe {
+      width: 2.6rem;
+    }
+    .pass-marks {
+      gap: var(--space-1);
+    }
+    .pass-coords-value {
+      font-size: 0.72rem;
+    }
     .pass-block {
       font-size: 0.55rem;
       letter-spacing: 0.04em;
@@ -443,7 +550,7 @@ const f = c.footer;
   }
   @media (min-width: 62rem) {
     .pass-front :global(.portrait) {
-      width: 54%;
+      width: 46%;
     }
     .pass-wrap {
       width: 100%;

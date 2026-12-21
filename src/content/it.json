@@ -102,7 +102,9 @@
         "passFront": "Fronte del pass: nome, ruolo e cartiglio.",
         "passBack": "Retro del pass: email, download del CV e LinkedIn.",
         "passTicket": "Biglietto digitale",
-        "passContact": "Recapiti"
+        "passContact": "Recapiti",
+        "passCoordsLabel": "Coordinate di Milano",
+        "passCoords": "45.4642° N / 9.1900° E"
       },
       "facts": [
         {

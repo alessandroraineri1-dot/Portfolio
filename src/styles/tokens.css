@@ -118,6 +118,14 @@
   --hero-weight-from: 340; /* Fraunces variable weight, at rest */
   --hero-weight-to: 540; /* ...and after scrolling through the hero */
 
+  /* Mood batch 1: traced layout grid, hero parallax. Grid ink derives
+     from --ink per surface (see base.css), so both themes stay discreet. */
+  --grid-row: 8rem; /* horizontal rule rhythm of the traced grid */
+  --grid-dot-gap: 1.75rem; /* hero dot-field spacing */
+  --parallax-grid: 10px; /* hero background layer travel */
+  --parallax-title: 5px;
+  --parallax-pass: 7px;
+
   --shadow-soft: 0 1px 1px rgb(21 20 18 / 0.04), 0 10px 30px -12px rgb(21 20 18 / 0.18);
 }
 

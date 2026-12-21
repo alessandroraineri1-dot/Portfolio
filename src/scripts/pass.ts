@@ -325,6 +325,8 @@ export function initPass(): void {
   let startOffsetY = 0;
   let samples: { x: number; y: number; t: number }[] = [];
   let suppressClick = false;
+  let lastTapAt = 0;
+  let tapFlipAt = 0;
 
   function carryLimits() {
     return {
@@ -408,7 +410,17 @@ export function initPass(): void {
 
     if (!carrying) {
       samples = [];
-      scheduleIdle();
+      // Pointer capture swallows the native dblclick, so a double tap is
+      // detected here: two quick taps flip the card.
+      const now = performance.now();
+      if (now - lastTapAt < 400) {
+        lastTapAt = 0;
+        tapFlipAt = now;
+        flip(1);
+      } else {
+        lastTapAt = now;
+        scheduleIdle();
+      }
       return;
     }
     carrying = false;
@@ -434,6 +446,7 @@ export function initPass(): void {
 
   pass.addEventListener('dblclick', (event) => {
     if ((event.target as HTMLElement).closest('a, button')) return;
+    if (performance.now() - tapFlipAt < 600) return; // already flipped by tap detection
     flip(1);
   });
 

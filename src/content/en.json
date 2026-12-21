@@ -102,7 +102,9 @@
         "passFront": "Front of the pass: name, role and title block.",
         "passBack": "Back of the pass: email, CV downloads and LinkedIn.",
         "passTicket": "Digital ticket",
-        "passContact": "Contact details"
+        "passContact": "Contact details",
+        "passCoordsLabel": "Milan coordinates",
+        "passCoords": "45.4642° N / 9.1900° E"
       },
       "facts": [
         {
