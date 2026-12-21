@@ -147,7 +147,7 @@ Le interazioni sono la prova del mestiere, quindi vanno costruite come **un unic
 **Specifica del pass rotante:**
 - **Facce.** Fronte: un cartiglio architettonico (numero di tavola, disciplina, scala 1:1, slot del ritratto, nome e ruolo). Retro: biglietto digitale con email (azione di copia), download del CV in EN e IT, LinkedIn. Lo stesso contenuto esiste anche come testo normale nella pagina.
 - **Fisica e gesti (batch 3).** Drag libero: il badge segue il puntatore (limiti entro la hero), dondolando come un pendolo in base a offset e velocità; al rilascio una molla sotto-smorzata lo riporta a casa con overshoot e dondolio, poi i link del retro tornano attivi. Flip: doppio clic/tap, Invio/Spazio, frecce (spinta con inerzia e molla sulla faccia più vicina). Cursore: Flip/Giralo in hover, Drag/Trascina mentre si trascina. Non si ferma mai di taglio.
-- **Materiale.** Un riflesso che scorre sulla superficie mentre ruota, un'ombra che si restringe quando la carta è di taglio, un bordo sottile visibile, e un laccio disegnato come un metro da sarto con le tacche.
+- **Materiale.** Un riflesso che scorre sulla superficie mentre ruota, un'ombra che si restringe quando la carta è di taglio, un bordo sottile visibile, e un laccio disegnato come un metro da sarto con le tacche. Il laccio è un SVG dinamico (`data-pass-cord`): due nastri ancorati a un punto fisso sopra la hero si incurvano verso la clip sul bordo superiore del badge in ogni frame (drag, dondolio di ritorno, tilt, flip), con sag quando è lento e tensione quando il badge è trascinato lontano; la clip è figlia della carta, così resta attaccata anche ruotata (fix batch 3b, segnalato da Alessandro con video).
 - **Input.** Doppio clic o tap: mezzo giro. Invio o Spazio: lo stesso. Frecce sinistra e destra: piccola spinta. I link sul retro sono attivi solo quando la carta è ferma su quella faccia.
 - **Touch.** `touch-action: pan-y`, così lo scroll verticale passa; il drag parte dopo una soglia su movimento orizzontale/diagonale.
 - **Invito.** Dopo circa 6 s di inattività, una piccola oscillazione di pochi gradi. La didascalia mono "( Turn it over )" / "( Giralo )" (`pages.home.hero.turnItOver`) è visibile solo su touch; su desktop l'hover del cursore contestuale dice Flip/Giralo e la didascalia resta solo per screen reader.
@@ -171,6 +171,7 @@ Divisa per superficie su richiesta di Alessandro (21/12/2026), così ogni batch 
 - [x] Didascalia "( Giralo )" mantenuta visibile su touch: è l'equivalente dell'hover.
 - [x] Pass bianco/nero ad alto contrasto anche su mobile, titolo+pass+invito nella prima schermata (batch 2).
 - [x] Badge trascinabile su touch senza bloccare lo scroll verticale (pan-y, soglia, drag su movimento orizzontale/diagonale), dondola e torna a posto (batch 3).
+- [x] Cordino che segue il badge anche su touch, ancorato sopra la hero, niente overflow orizzontale (batch 3b).
 - [x] Animazione metodo (pianta -> grafico -> flusso -> prodotto) leggibile in colonna singola (batch 2).
 - [ ] Revisione menu mobile e gerarchia CV/Menu in header.
 - [ ] Righe progetto mobile: anteprima sempre visibile e target comodi (collegato al punto 7, hover quote).
@@ -185,6 +186,7 @@ Divisa per superficie su richiesta di Alessandro (21/12/2026), così ogni batch 
 - [x] Hero: più respiro sotto header, titolo in basso a sinistra all'altezza del pass, pass in alto protagonista, più 3D (spessore, ombra, riflesso, inclinazione reattiva a riposo) e nero su bianco / bianco su nero (batch 2).
 - [x] Badge drag-and-drop: segue il cursore con pendolo, al rilascio torna a casa dondolando con molla; cursore Drag/Trascina durante il trascinamento, Flip/Giralo in hover; flip con doppio clic/tap, Invio/Spazio, frecce (batch 3, gesti documentati in sezione 6).
 - [x] Badge invertito rispetto al tema: nero con testo crema in light, crema con testo nero in dark, entrambe le facce (batch 3).
+- [x] Cordino/laccio che segue il badge: SVG dinamico ancorato sopra la hero, nastri metro da sarto con tacche clay che si incurvano verso la clip durante drag, ritorno dondolante, tilt e flip; clip attaccata al bordo superiore anche ruotata (batch 3b, fix da video di Alessandro).
 - [ ] Transizione di pagina con elemento condiviso (punto 2).
 - [ ] Rail indice di sezione e fasi (punto 4).
 - [ ] Hover con linee di quota sulle righe progetto (punto 7, residuo: espansione già fatta nel batch 2).
@@ -267,6 +269,7 @@ Stack: **Astro** (sito statico) invece del Next.js suggerito dal brief, scelto p
 | 16/11/2026 | Claude | Fase 1: token, layout, header, footer, toggle, file di contenuto |
 | 16/11/2026 | Claude | Fase 2: tutte le pagine, Fraunces, risultati protetti, SEO e immagini di condivisione |
 | 21/12/2026 | Claude | Risultati confermati mostrati come numeri (booking app, landing S&V); creato questo file |
+| 21/12/2026 | Gigio | Batch UI/UX 3b (fix cordino da video di Alessandro): laccio SVG dinamico ancorato sopra la hero che segue la clip del badge in drag, ritorno, tilt e flip, nastri metro da sarto con tacche clay, sag/tensione naturali, clip figlia della carta. Check/build/contrasto verdi, 13/13 prove browser (gap cordino-clip <3px misurato). Commit locale, push a cura del parent |
 | 21/12/2026 | Gigio | Batch UI/UX 3: badge drag-and-drop con pendolo e ritorno a molla dondolante (flip con doppio clic/tap, tastiera, frecce; cursore Drag durante il trascinamento), badge invertito rispetto al tema (nero in light, crema in dark, contrasto AA in check:contrast), animazione metodo registrata come placeholder da sostituire. Check/build/contrasto verdi, 10/10 prove browser. Commit locale, push a cura del parent |
 | 21/12/2026 | Gigio | Batch UI/UX 2: cursore Download/Scarica sui CV e disco a inversione (lettere leggibili sotto), righe progetto home espandibili hover/focus, animazione metodo pianta->grafico->flusso->prodotto, hero desktop con titolo in basso e pass in alto più 3D nero/bianco. Check/build/contrasto verdi, 23/23 prove browser. Commit locale, push a cura del parent |
 | 21/12/2026 | Gigio | Batch UI/UX 1: 5+ anni allineato, pipeline Mobile/Desktop/Comuni (sezione 6bis), pass mobile ridotto/centrato, hero desktop con meno aria, cursore contestuale Flip/View/Copy, didascalia pass solo su touch, ritratto-disegno, header CV solido. Check/build/contrasto verdi, 14/14 prove browser. Commit locale, push a cura del parent via connettore |

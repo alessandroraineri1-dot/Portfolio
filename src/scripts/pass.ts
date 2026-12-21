@@ -29,6 +29,33 @@ export function initPass(): void {
 
   const status = document.querySelector<HTMLElement>('[data-pass-status]');
   const spring = readSpring();
+  const wrap = pass.parentElement;
+  const cord = wrap?.querySelector<SVGSVGElement>('[data-pass-cord]');
+  const cordPaths = cord
+    ? {
+        left: cord.querySelectorAll<SVGPathElement>(
+          '[data-cord-edge-left], [data-cord-tape-left], [data-cord-ticks-left]',
+        ),
+        right: cord.querySelectorAll<SVGPathElement>(
+          '[data-cord-edge-right], [data-cord-tape-right], [data-cord-ticks-right]',
+        ),
+      }
+    : null;
+  // Cached layout geometry for the cord, refreshed on resize only.
+  let geo = { wrapW: 0, wrapH: 0, cardLeft: 0, cardTop: 0, cardW: 0, cardH: 0 };
+
+  function measure() {
+    if (!wrap) return;
+    geo = {
+      wrapW: wrap.clientWidth,
+      wrapH: wrap.clientHeight,
+      cardLeft: pass!.offsetLeft,
+      cardTop: pass!.offsetTop,
+      cardW: pass!.clientWidth,
+      cardH: pass!.clientHeight,
+    };
+    cord?.setAttribute('viewBox', `0 0 ${geo.wrapW} ${geo.wrapH}`);
+  }
 
   let angle = 0; // degrees, unbounded; faces sit on multiples of 180
   let velocity = 0; // deg/s
@@ -70,6 +97,46 @@ export function initPass(): void {
     pass!.style.setProperty('--pass-sheen', (Math.sin(rad) ** 2 * 0.9).toFixed(3));
     pass!.style.setProperty('--pass-sheen-x', `${(-60 + 120 * ((angle % 180) / 180)).toFixed(1)}%`);
     pass!.style.setProperty('--pass-shadow-scale', (0.25 + 0.75 * facing).toFixed(3));
+    renderCord();
+  }
+
+  /**
+   * The lanyard stays anchored above the hero and bends to the clip on the
+   * badge's top edge, through carry, sway, tilt and flip. Two measuring
+   * tapes (edge, tape, clay ticks share one path per side); the curve sags
+   * when slack and pulls taut as the badge is carried away.
+   */
+  function renderCord() {
+    if (!cordPaths || !geo.cardW) return;
+    const swayRad = (sway * Math.PI) / 180;
+    const tiltRad = (tiltX * Math.PI) / 180;
+    const halfH = geo.cardH / 2;
+    // Clip centre in wrap coordinates: card centre + carry offset + the
+    // top-edge point rotated by sway (rotateZ) and tilt (rotateX).
+    // Flip (rotateY) leaves the centred clip in place.
+    const clipX =
+      geo.cardLeft + geo.cardW / 2 + offsetX + halfH * Math.cos(tiltRad) * Math.sin(swayRad);
+    const clipY =
+      geo.cardTop + halfH + offsetY - halfH * Math.cos(tiltRad) * Math.cos(swayRad) - 2;
+    const centreX = geo.cardLeft + geo.cardW / 2;
+    // Fixed anchor point above the hero; the tapes hang from there.
+    const anchorY = -Math.max(64, geo.cardTop * 1.4);
+    const spread = geo.cardW * 0.085;
+    const restDist = Math.hypot(spread, geo.cardTop - 2 - anchorY);
+
+    for (const side of [-1, 1] as const) {
+      const ax = centreX + side * spread;
+      const dist = Math.hypot(clipX - ax, clipY - anchorY);
+      const slack = clamp(restDist - dist, 0, 70);
+      const sag = 3 + slack * 0.4;
+      const ctrlX = (ax + clipX) / 2 + side * 5;
+      const ctrlY = (anchorY + clipY) / 2 + sag;
+      const d =
+        `M ${ax.toFixed(1)} ${anchorY.toFixed(1)} ` +
+        `Q ${ctrlX.toFixed(1)} ${ctrlY.toFixed(1)} ${clipX.toFixed(1)} ${clipY.toFixed(1)}`;
+      const paths = side < 0 ? cordPaths.left : cordPaths.right;
+      paths.forEach((path) => path.setAttribute('d', d));
+    }
   }
 
   /* Back controls are live only while the card rests on the back face. */
@@ -443,6 +510,13 @@ export function initPass(): void {
     scheduleIdle();
   });
 
+  if (wrap && 'ResizeObserver' in window) {
+    new ResizeObserver(() => {
+      measure();
+      render();
+    }).observe(wrap);
+  }
+  measure();
   render();
   setSettled('front');
   scheduleIdle();

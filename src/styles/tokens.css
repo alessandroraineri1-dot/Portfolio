@@ -93,6 +93,7 @@
   --pass-perspective: 70rem;
   --pass-sheen-opacity: 0.22;
   --pass-edge: 7px; /* visible card thickness while turning */
+  --pass-cord-width: 11px; /* lanyard measuring-tape width (SVG stroke) */
   /* Pass size: compact and centred on mobile so title, pass and invite fit
      the first screen; larger on desktop to balance the hero type. */
   --pass-width-mobile: min(11.25rem, 50vw);

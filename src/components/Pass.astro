@@ -24,12 +24,18 @@ const f = c.footer;
 ---
 
 <div class="pass-wrap">
-  <!-- Lanyard drawn as a tailor's measuring tape, with tick marks. -->
-  <div class="pass-strap" aria-hidden="true">
-    <span class="strap strap-left"></span>
-    <span class="strap strap-right"></span>
-    <span class="pass-clip"></span>
-  </div>
+  <!-- Lanyard: two measuring tapes anchored above the hero, drawn as SVG
+       paths that pass.ts bends toward the badge clip every frame, so the
+       cord follows drag, sway, tilt and flip without ever detaching. -->
+  <div class="pass-strap" aria-hidden="true"></div>
+  <svg class="pass-cord" data-pass-cord aria-hidden="true" focusable="false">
+    <path class="cord-edge" data-cord-edge-left></path>
+    <path class="cord-edge" data-cord-edge-right></path>
+    <path class="cord-tape" data-cord-tape-left></path>
+    <path class="cord-tape" data-cord-tape-right></path>
+    <path class="cord-ticks" data-cord-ticks-left></path>
+    <path class="cord-ticks" data-cord-ticks-right></path>
+  </svg>
 
   <div
     class="pass"
@@ -108,6 +114,9 @@ const f = c.footer;
 
       <!-- Thin visible edge between the two faces. -->
       <div class="pass-edge" aria-hidden="true"></div>
+      <!-- Clip rides on the card itself, so it stays attached to the top
+           edge through carry, sway, tilt and flip; the cord ends here. -->
+      <div class="pass-clip" aria-hidden="true"></div>
     </div>
   </div>
 
@@ -118,52 +127,56 @@ const f = c.footer;
 
 <style>
   .pass-wrap {
+    position: relative;
     width: var(--pass-width-mobile);
     justify-self: center;
   }
 
-  /* ---- Lanyard: two measuring tapes converging on a clip ---- */
+  /* ---- Lanyard: spacer keeps the layout, SVG cord bends to the clip ---- */
   .pass-strap {
-    position: relative;
     height: 2.75rem;
     margin-bottom: -0.35rem;
   }
-  .strap {
+  .pass-cord {
     position: absolute;
-    bottom: 0;
-    width: 0.7rem;
-    height: 3.25rem;
-    background:
-      repeating-linear-gradient(
-        to top,
-        var(--clay) 0,
-        var(--clay) var(--line),
-        transparent var(--line),
-        transparent 0.55rem
-      ),
-      var(--paper-2);
-    border: var(--line) solid var(--hairline);
-    border-radius: var(--radius-1);
-    transform-origin: bottom center;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    pointer-events: none;
+    z-index: 5; /* over the hero type while carried, under the cursor disc */
   }
-  .strap-left {
-    left: calc(50% - 0.45rem);
-    transform: rotate(17deg);
+  .pass-cord path {
+    fill: none;
+    stroke-linecap: round;
   }
-  .strap-right {
-    right: calc(50% - 0.45rem);
-    transform: rotate(-17deg);
+  .cord-edge {
+    stroke: color-mix(in srgb, var(--ink) 30%, transparent);
+    stroke-width: calc(var(--pass-cord-width) + 2px);
+  }
+  .cord-tape {
+    stroke: var(--paper-2);
+    stroke-width: var(--pass-cord-width);
+  }
+  /* Clay tick marks across the tape, like a tailor's measuring tape. */
+  .pass-cord .cord-ticks {
+    stroke: var(--clay);
+    stroke-width: calc(var(--pass-cord-width) - 4px);
+    stroke-dasharray: 1.2 10.5;
+    stroke-linecap: butt;
+    opacity: 0.5;
   }
   .pass-clip {
     position: absolute;
     left: 50%;
-    bottom: -0.2rem;
+    top: -0.35rem;
     width: 1.6rem;
     height: 0.7rem;
-    transform: translateX(-50%);
+    transform: translateX(-50%) translateZ(3px);
     background: var(--paper);
     border: var(--line) solid var(--ink);
     border-radius: var(--radius-1);
+    pointer-events: none;
   }
 
   /* ---- Card ---- */
@@ -439,9 +452,6 @@ const f = c.footer;
     }
     .pass-strap {
       height: 3.5rem;
-    }
-    .strap {
-      height: 4.25rem;
     }
   }
 
