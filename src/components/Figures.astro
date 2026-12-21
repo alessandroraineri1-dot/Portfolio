@@ -1,0 +1,53 @@
+---
+/**
+ * Confirmed results, shown as figures. Only numbers Alessandro has confirmed go here (content files,
+ * pages.<project>.outcome.figures). Anything not confirmed stays in the Protected component.
+ */
+import { getCopy, isPlaceholder, stripPlaceholder, type Lang } from '@/content';
+interface Props {
+  lang: Lang;
+  figures: { value: string; label: string }[];
+}
+const { lang, figures } = Astro.props;
+const c = getCopy(lang);
+---
+
+<dl class="figures" aria-label={c.common.figures}>
+  {
+    figures.map((figure) => (
+      <div class="figure">
+        <dt class="caption muted">
+          {isPlaceholder(figure.label) ? <span class="placeholder-text">{stripPlaceholder(figure.label)}</span> : figure.label}
+        </dt>
+        <dd class="display value">
+          {isPlaceholder(figure.value) ? (
+            <span class="placeholder-mark">{c.a11y.placeholder}</span>
+          ) : (
+            figure.value
+          )}
+        </dd>
+      </div>
+    ))
+  }
+</dl>
+
+<style>
+  .figures {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+    border-top: var(--line) solid var(--ink);
+  }
+  .figure {
+    display: flex;
+    flex-direction: column-reverse;
+    justify-content: flex-end;
+    gap: var(--space-2);
+    padding: var(--space-4) var(--space-4) var(--space-4) 0;
+    border-bottom: var(--line) solid var(--hairline);
+  }
+  .value {
+    font-size: clamp(2.5rem, 1.8rem + 3vw, 4.5rem);
+    line-height: 1;
+    font-variant-numeric: tabular-nums lining-nums;
+  }
+</style>

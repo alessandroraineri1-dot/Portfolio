@@ -80,7 +80,8 @@
     "visualSlot": "Visual to be supplied",
     "protectedShort": "Protected",
     "contact": "Get in touch",
-    "placeholderProject": "Placeholder project"
+    "placeholderProject": "Placeholder project",
+    "figures": "Results"
   },
   "pages": {
     "home": {
@@ -222,10 +223,20 @@
       "outcome": {
         "label": "Outcome",
         "body": "Released globally on the Apple App Store and Google Play, across 30+ sites and buildings in 12 countries.",
-        "metrics": [
-          "Adoption",
-          "Bookings",
-          "Feedback"
+        "metrics": [],
+        "figures": [
+          {
+            "value": "30+",
+            "label": "Sites and buildings"
+          },
+          {
+            "value": "12",
+            "label": "Countries"
+          },
+          {
+            "value": "50,000+",
+            "label": "Daily users"
+          }
         ]
       }
     },
@@ -265,10 +276,16 @@
       "outcome": {
         "label": "Outcome",
         "body": "TODO: One or two sentences on what went live.",
-        "metrics": [
-          "Traffic",
-          "Engagement",
-          "Conversion"
+        "metrics": [],
+        "figures": [
+          {
+            "value": "+23%",
+            "label": "Conversion rate"
+          },
+          {
+            "value": "+100%",
+            "label": "Wearable sales"
+          }
         ]
       }
     },
@@ -338,6 +355,12 @@
           "TODO: Lorem",
           "TODO: Ipsum",
           "TODO: Dolor"
+        ],
+        "figures": [
+          {
+            "value": "TODO: 00",
+            "label": "TODO: Lorem ipsum"
+          }
         ]
       }
     },

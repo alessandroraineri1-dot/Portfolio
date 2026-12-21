@@ -80,7 +80,8 @@
     "visualSlot": "Immagine da fornire",
     "protectedShort": "Riservato",
     "contact": "Scrivimi",
-    "placeholderProject": "Progetto segnaposto"
+    "placeholderProject": "Progetto segnaposto",
+    "figures": "Risultati"
   },
   "pages": {
     "home": {
@@ -222,10 +223,20 @@
       "outcome": {
         "label": "Risultato",
         "body": "Rilasciata a livello globale su Apple App Store e Google Play, in oltre 30 sedi ed edifici di 12 paesi.",
-        "metrics": [
-          "Adozione",
-          "Prenotazioni",
-          "Feedback"
+        "metrics": [],
+        "figures": [
+          {
+            "value": "30+",
+            "label": "Sedi ed edifici"
+          },
+          {
+            "value": "12",
+            "label": "Paesi"
+          },
+          {
+            "value": "50.000+",
+            "label": "Utenti al giorno"
+          }
         ]
       }
     },
@@ -265,10 +276,16 @@
       "outcome": {
         "label": "Risultato",
         "body": "TODO: Una o due frasi su cosa è andato online.",
-        "metrics": [
-          "Traffico",
-          "Engagement",
-          "Conversione"
+        "metrics": [],
+        "figures": [
+          {
+            "value": "+23%",
+            "label": "Conversion rate"
+          },
+          {
+            "value": "+100%",
+            "label": "Vendite wearable"
+          }
         ]
       }
     },
@@ -338,6 +355,12 @@
           "TODO: Lorem",
           "TODO: Ipsum",
           "TODO: Dolor"
+        ],
+        "figures": [
+          {
+            "value": "TODO: 00",
+            "label": "TODO: Lorem ipsum"
+          }
         ]
       }
     },

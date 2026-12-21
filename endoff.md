@@ -1,0 +1,228 @@
+# Passaggio di consegne: dove siamo rimasti
+
+Questo file è per chiunque riprenda il lavoro sul portfolio di Alessandro Raineri (un'altra AI, uno sviluppatore, o Alessandro stesso). Leggilo tutto prima di toccare il codice.
+
+Ultimo aggiornamento: 21 dicembre 2026.
+
+---
+
+## 1. Il progetto in breve
+
+Sito portfolio bilingue (inglese di default su `/`, italiano su `/it/`) di **Alessandro Raineri, UX e Digital Experience Designer** in EssilorLuxottica, Milano. Serve prima di tutto per le candidature a ruoli senior UX e product design; poi deve essere consultabile da futuri clienti.
+
+In 30 secondi un visitatore deve capire:
+
+1. chi è e cosa fa: UX e digital experience design con un taglio strategico;
+2. come lavora: il design thinking è il suo metodo e il perimetro in cui si muove;
+3. cosa lo distingue: una visione ibrida tra spazio fisico e prodotto digitale (dalla laurea in Interior Design ai sistemi digitali);
+4. che sa controllare l'interazione: il sito stesso ne è la prova.
+
+Tono: professionale, strategico, curioso. Elegante, con il lato giocoso affidato al movimento e ai dettagli, non alle battute nel testo. Niente case study lunghi: i progetti si spiegano in modo leggero, l'approfondimento avviene a voce.
+
+**Il brief completo** è un Claude Doc privato di Alessandro (non accessibile dall'esterno). Se ti serve, chiedi ad Alessandro di esportarlo in PDF o Markdown. Questo file ne riassume le regole che contano per continuare.
+
+---
+
+## 2. Stato
+
+| Fase | Contenuto | Stato |
+| --- | --- | --- |
+| 1 | Design token, layout, header, footer, toggle EN/IT e chiaro/scuro, file di contenuto | Fatta e approvata |
+| 2 | Tutte le pagine con contenuti reali e segnaposto, SEO, immagini di condivisione | Fatta |
+| 3 | Interazioni (vedi sezione 6) | **Da fare. Si riparte da qui.** |
+| 4 | Verifica di ogni interazione nel browser, poi controlli di accessibilità e performance | Da fare |
+| Dopo | Deploy su Vercel e dominio personalizzato | Da fare, il dominio per ultimo |
+
+Il lavoro procede a fasi: alla fine di ogni fase ci si ferma, si mandano ad Alessandro gli screenshot (desktop e mobile, entrambi i temi, entrambe le lingue) e l'elenco dei segnaposto, e si aspetta la sua revisione.
+
+---
+
+## 3. Come avviare il progetto
+
+Serve Node 22.
+
+```bash
+npm install
+npm run dev          # http://localhost:4321
+npm run build        # controlla i file di contenuto, poi genera il sito in dist/
+npm run preview      # serve dist/
+npm run check        # controllo dei tipi (deve dare 0 errori)
+npm run check:contrast   # contrasto WCAG di tutti i colori, in entrambi i temi
+npm run placeholders     # elenca tutti i testi ancora da scrivere
+```
+
+Il `README.md` spiega come modificare testi, immagini, token e come fare il deploy.
+
+---
+
+## 4. Regole da non rompere
+
+### Contenuti
+- **Usa solo i fatti confermati** (sezione 5). Non inventare metriche, citazioni, nomi di clienti, date o responsabilità.
+- Un fatto che manca resta un **segnaposto**: una stringa che inizia con `TODO:` nei file di contenuto. Il sito la mostra con un'etichetta tratteggiata "Placeholder". Non sostituirla con testo inventato.
+- Tutti i testi stanno in `src/content/en.json` e `src/content/it.json`, **con le stesse identiche chiavi**. Il build fallisce se non coincidono. Nessun testo scritto direttamente nei componenti.
+- Una parola tra `*asterischi*` viene composta nel corsivo serif (es. `"Strategic design for *digital* experience."`).
+- Italiano: traduzione naturale, non letterale. Termini tecnici come UX Research, A/B testing, design system restano in inglese.
+
+### Numeri e risultati
+- Si mostrano **solo i numeri confermati** nella sezione 5. Vanno in `pages.<progetto>.outcome.figures` e appaiono con il componente `Figures`.
+- Tutto ciò che non è confermato resta **protetto**: barre di oscuramento più la frase "Results protected. Numbers are shared in conversation." (componente `Protected`, chiave `outcome.metrics`). Le barre non devono mai rivelare un valore, e non si mostrano mai numeri di esempio o finti.
+
+### Design
+- Colori, tipografia, spaziature e tempi di animazione stanno **solo** in `src/styles/tokens.css`. I componenti usano solo quei nomi.
+- Concetto: **ibrido**. Lo spazio fisico e l'interfaccia digitale condividono un solo sistema visivo. Segni fisici: carta calda, linee architettoniche, quote, margini ampi. Segni digitali: didascalie monospace, griglia precisa, frammenti di UI.
+- Colori: Paper, Ink, Signal blue (tutta l'interazione: link, focus, stati attivi, linee disegnate), Clay (solo lo strato "fisico": quote e annotazioni). Clay ha due valori: `--clay` per le linee e `--clay-text`, più scuro, per il testo, perché il clay originale non raggiunge il contrasto AA su carta chiara.
+- Font: **Fraunces** (display, variabile, scelto da Alessandro), **Geist** (testo), **Geist Mono** (didascalie e numeri di sezione, maiuscolo e spaziato). Self-hosted in `public/fonts/`.
+- Raggi piccoli (2-6 px), griglia a 12 colonne, sezioni numerate "( 01 ) Work", alternanza di sezioni chiare e scure, un solo momento a tutta larghezza in signal blue (il teaser Experiments in home).
+- I riferimenti (spector, foliobase, persona27 su framer.website) danno **idee**, mai layout o componenti da copiare.
+
+### Accessibilità e performance
+- WCAG 2.2 AA: contrasto del testo almeno 4.5:1 in entrambi i temi, landmark semantici, skip link, focus visibile in signal blue, tutto usabile da tastiera, alt text su ogni immagine, target touch di almeno 44 px, rispetto completo di `prefers-reduced-motion`.
+- Nessuna informazione solo al passaggio del mouse: il touch deve avere un equivalente.
+- Animare solo `transform` e `opacity`. Obiettivo 60 fps, nessun layout shift.
+- Obiettivi su mobile per la home: Lighthouse 95+ in tutte e quattro le categorie, LCP sotto 2.5 s, CLS sotto 0.05.
+- Riportare ad Alessandro **solo numeri misurati davvero**.
+
+### Lingua e tema
+- Ogni pagina esiste a due URL (`/work/` e `/it/work/`). Il toggle porta alla stessa pagina nell'altra lingua e mantiene la posizione di scroll.
+- Il tema segue il sistema finché il visitatore non usa il toggle; la scelta viene ricordata. Uno script nell'head imposta il tema prima del primo paint.
+- Ogni lettura e scrittura di `localStorage` / `sessionStorage` sta dentro `try/catch`; il sito deve funzionare anche senza.
+
+---
+
+## 5. Fatti confermati da Alessandro
+
+**Identità.** Alessandro Raineri, UX and Digital Experience Designer, Strategic Design and Innovation. Milano. Email `alessandroraineri1@gmail.com`. LinkedIn `linkedin.com/in/alessandro-raineri-67a692195`. Il telefono esiste ma resta fuori dal sito (flag in `site.ts`, spento).
+
+**Esperienza.** Digital Experience Designer in EssilorLuxottica, Milano, da ottobre 2022. Brand: Ray-Ban, Oakley, Costa Del Mar, Salmoiraghi & Viganò. Lavora con Product Manager, UI Designer, Digital Analytics, sviluppatori, Creative e Art Director, HR.
+
+**Formazione.** Master in Strategic Design, POLI.design, Politecnico di Milano (2021-2022). Laurea in Interior Design, Politecnico di Milano (2016-2019). Certificati: Generative AI: The Future of UX UI Design, SkillUp (2026); Contentsquare Certified Expert (2023); Project Management Foundations, Google/Coursera (2022); Business Design Seminar, Antwerp Management School e POLI.design (2022).
+
+**Lingue.** Italiano madrelingua, inglese professionale, spagnolo base.
+
+**Strumenti.** Figma, FigJam, UX Pilot, Miro, Jira, ClickUp, Lovable, Figma Make, Supabase, Photoshop, Illustrator, InDesign. Contentsquare solo per leggere e interpretare i report.
+
+**Booking app** (case study principale, nessun NDA).
+- App enterprise interna per prenotare gli spazi aziendali, progettata dalla discovery alla delivery.
+- Rilasciata a livello globale su Apple App Store e Google Play, in **30+ sedi ed edifici in 12 paesi**.
+- **50.000+ utenti al giorno** (confermato il 21/12/2026).
+- Ha progettato ogni funzione: scelta del posto, postazioni preferite con prenotazione automatica del primo giorno libero, inviti agli ospiti, wallet pass.
+- Ha seguito gli sviluppatori dall'handoff al rilascio: revisione dell'implementazione, design QA, ticket di enhancement, sessioni UAT.
+- Ha costruito, con vibe coding assistito dall'AI e back-end Supabase, una piattaforma di ticketing per raccogliere i feedback post-beta e tracciare gli enhancement. È stata usata davvero.
+
+**Landing page Salmoiraghi & Viganò** (nessun NDA). Redesign della homepage e landing page. Risultati: **+23% conversion rate** e **+100% vendite wearable** (confermati il 21/12/2026). Gli screen sono ancora da fornire.
+
+**Experiments.** Discute le ipotesi di test con il business e prepara ogni semestre una lista di test candidati che imposta la pipeline. Segue **20+ A/B test l'anno** per Oakley e Oakley SI, nell'ambito della Conversion Rate Optimization. I risultati di questi test non sono disponibili: restano **protetti**.
+
+**Progetto personale.** Segnaposto: lorem ipsum e slot grigi finché Alessandro non scrive il contenuto.
+
+**Non ancora sul sito.** Il loyalty program Costa Del Mar (live da circa 18 mesi in Nord e Sud America) è candidato a diventare un quarto case. La riga sulla disponibilità è ancora aperta. Il ritratto è un segnaposto finché non c'è una foto professionale.
+
+Attenzione: in giro possono circolare versioni diverse di questi numeri (per esempio "20+ paesi" o "15+ A/B test"). **Valgono quelli scritti qui.**
+
+---
+
+## 6. Prossimo passo: fase 3, le interazioni
+
+Le interazioni sono la prova del mestiere, quindi vanno costruite come **un unico linguaggio di movimento**, non come una somma di effetti. Ognuna deve rendere la navigazione più chiara o più piacevole, e nessuna deve impedire la lettura.
+
+**Linguaggio di movimento** (già nei token, `src/styles/tokens.css`):
+- una curva principale `cubic-bezier(0.22, 1, 0.36, 1)` (`--ease`) e una molla per gli elementi fisici (`--spring-stiffness`, `--spring-damping`, `--spring-mass`): peso e un leggero overshoot, mai rimbalzi da cartone animato;
+- durate: micro-feedback 150-200 ms, transizioni 400-600 ms, spostamenti grandi fino a 1 s;
+- precisione digitale: gli elementi si agganciano alla griglia quando si fermano;
+- nessuno splash screen; un'eventuale animazione d'ingresso parte una volta per sessione e si può saltare.
+
+**Ordine di costruzione:**
+
+1. **Pass a due facce che ruota** (il momento firma, in home). Oggi in `src/views/Home.astro` c'è solo la faccia anteriore, ferma (`[data-pass]`).
+2. Transizione di pagina con elemento condiviso: una riga progetto si espande nella pagina del caso senza stacco. Fallback: dissolvenza.
+3. Cursore contestuale (solo desktop): cresce e mostra un'etichetta (View, Drag, Copy) sopra i target rilevanti; il cursore nativo resta sopra testo e input. I link interessati hanno già `data-cursor="view"`.
+4. Rail indice di sezione: i numeri 01-04 della home si riempiono di signal blue durante lo scroll e portano alla sezione al clic (oggi sono link ancora semplici, `[data-index]`). Lo stesso vale per l'indice delle fasi nei case (`[data-stage-index]`).
+5. Toggle del tema: rivelazione circolare a partire dalla posizione del toggle. Fallback: cambio istantaneo.
+6. Toggle della lingua: i titoli si dissolvono o si trasformano tra EN e IT senza che il layout salti. Fallback: cambio istantaneo.
+7. Hover con linee di quota: passando su una riga progetto si disegnano quote architettoniche in clay attorno alla miniatura. Su touch l'anteprima è sempre visibile e la riga è un link semplice.
+8. Pulsanti magnetici: CV e contatto si avvicinano al cursore di al massimo 12 px; la copia dell'email dà una piccola conferma (già funzionante).
+9. Titolo hero che reagisce allo scroll: deriva leggermente e cambia peso (Fraunces è variabile, quindi è possibile).
+
+**Specifica del pass rotante:**
+- **Facce.** Fronte: un cartiglio architettonico (numero di tavola, disciplina, scala 1:1, slot del ritratto, nome e ruolo). Retro: biglietto digitale con email (azione di copia), download del CV in EN e IT, LinkedIn. Lo stesso contenuto esiste anche come testo normale nella pagina.
+- **Fisica.** Il trascinamento orizzontale ruota la carta insieme al puntatore. Al rilascio mantiene la velocità angolare misurata, l'attrito la rallenta (circa 1 s fino all'arresto dopo un lancio forte, massimo circa 3 giri), poi una molla la ferma sulla faccia più vicina con un leggero overshoot. Non si ferma mai di taglio.
+- **Materiale.** Un riflesso che scorre sulla superficie mentre ruota, un'ombra che si restringe quando la carta è di taglio, un bordo sottile visibile, e un laccio disegnato come un metro da sarto con le tacche.
+- **Input.** Doppio clic o tap: mezzo giro. Invio o Spazio: lo stesso. Frecce sinistra e destra: piccola spinta. I link sul retro sono attivi solo quando la carta è ferma su quella faccia.
+- **Touch.** `touch-action: pan-y`, così lo scroll verticale passa e solo i trascinamenti orizzontali fanno ruotare.
+- **Invito.** Dopo circa 6 s di inattività, una piccola oscillazione di pochi gradi, più la didascalia mono "( Turn it over )" sotto la carta (in italiano "( Giralo )", già nei file di contenuto: `pages.home.hero.turnItOver`).
+- **Movimento ridotto.** Niente inerzia e niente oscillazione; la carta cambia faccia con una breve dissolvenza.
+- **Posizione.** Nella hero, a destra su desktop; sotto il titolo su mobile, più piccola.
+- **Tecnica.** Trasformazioni CSS 3D (`preserve-3d`, `backface-visibility`) guidate da un piccolo integratore in `requestAnimationFrame`. Nessuna libreria 3D. Il loop si mette in pausa quando la carta è fuori schermo.
+
+**Dettagli giocosi, al massimo tre:** le barre dei risultati protetti che reagiscono come un otturatore (già fatte), una piccola reazione al passaggio sul wordmark, e una pagina 404 che usa il linguaggio di movimento. Se il badge di disponibilità viene attivato, il suo punto pulsa.
+
+**Fallback e regole:** con `prefers-reduced-motion` niente parallasse né trasformazioni, solo brevi dissolvenze, e niente cursore personalizzato. Ogni interazione funziona da tastiera.
+
+---
+
+## 7. Dove stanno le cose
+
+```
+src/
+  content/      en.json, it.json (tutti i testi)
+                site.ts (email, LinkedIn, CV, flag telefono, disponibilità, ritratto)
+                routes.ts (pagine, URL, numeri di tavola A-01...)
+                projects.ts (ordine dei progetti, immagini, visual per fase)
+  styles/       tokens.css (design token), base.css
+  layouts/      Base.astro (head, SEO, header, footer, script del tema)
+  components/   Header, Footer, toggle, CvLink, Copy, Figures, Protected, WorkRow, Slot, Shot, Portrait...
+  views/        Home, Work, CaseStudy, Gallery, Experiments, About, NotFound
+  pages/        [...path].astro genera ogni pagina in entrambe le lingue; og/ genera le immagini di condivisione
+  scripts/      site.ts (tema, lingua, header, menu, copia email)
+  assets/       booking-app/ (i 5 screen dell'app)
+scripts/        controllo contenuti, controllo contrasto, elenco segnaposto
+```
+
+Stack: **Astro** (sito statico) invece del Next.js suggerito dal brief, scelto perché pubblica HTML statico con JavaScript solo dove serve un'interazione. Per la fase 3 si usa la versione JavaScript di Motion (non quella React) per le animazioni d'interfaccia, e un piccolo loop custom per il pass.
+
+---
+
+## 8. Cosa manca da Alessandro
+
+- CV in PDF, in inglese e in italiano (vanno in `public/cv/`, poi i percorsi in `site.ts`).
+- Screen della booking app in alta risoluzione (quelli attuali sono screenshot di circa 350-400 px) e conferma che nomi e luoghi visibili sono dati di test.
+- Booking app: testi delle fasi Empathize, Define, Ideate; team; anno; data di rilascio; eventuale screen della piattaforma di ticketing.
+- Landing page S&V: tutti gli screen desktop e mobile, nomi delle due landing, una riga d'intento per pagina, anno, una o due frasi sul risultato.
+- Progetto personale: tutto il contenuto.
+- Experiments: l'anatomia di un test e la conferma dei nomi delle fasi e degli stati (oggi sono un esempio generico).
+- Ritratto professionale.
+- Riga sulla disponibilità (se vuole attivarla).
+- Revisione dei testi in italiano.
+- Dominio: candidati `alessandroraineri.com`, `.design` o `.it`, da collegare solo dopo l'approvazione del sito.
+
+`npm run placeholders` elenca tutti i testi ancora da scrivere.
+
+---
+
+## 9. Decisioni già prese
+
+- Stack Astro invece di Next.js (vedi sezione 7).
+- Font display: Fraunces (al posto di Instrument Serif).
+- Corsivo su "digital" / "digitale" nella frase hero: confermato.
+- Frase hero: "Strategic design for digital experience." Confermata.
+- Clay scurito per il testo (`--clay-text`) per raggiungere il contrasto AA.
+- La lingua scelta viene ricordata solo quando il visitatore arriva da fuori sito, una volta per sessione, così un link condiviso in una lingua si apre in quella lingua.
+- 21/12/2026: i risultati confermati (50.000+ utenti al giorno per la booking app, +23% conversion rate e +100% vendite wearable per le landing S&V) si mostrano come numeri. Gli A/B test di Oakley restano protetti.
+
+---
+
+## 10. Come lavorare in più di uno
+
+- Il repository GitHub è l'unica fonte di verità. Ogni modifica finisce qui, con un commit che dice cosa è cambiato.
+- Uno alla volta sugli stessi file.
+- Prima di consegnare: `npm run check` e `npm run build` senza errori, `npm run check:contrast` tutto "pass", screenshot ad Alessandro.
+- Quando finisci una sessione, aggiorna questo file: la sezione 2 (stato) e il registro qui sotto.
+
+### Registro
+
+| Data | Chi | Cosa |
+| --- | --- | --- |
+| 16/11/2026 | Claude | Fase 1: token, layout, header, footer, toggle, file di contenuto |
+| 16/11/2026 | Claude | Fase 2: tutte le pagine, Fraunces, risultati protetti, SEO e immagini di condivisione |
+| 21/12/2026 | Claude | Risultati confermati mostrati come numeri (booking app, landing S&V); creato questo file |

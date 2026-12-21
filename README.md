@@ -2,6 +2,8 @@
 
 Bilingual portfolio site (English at `/`, Italian at `/it/`), built as a static site with [Astro](https://astro.build).
 
+**Picking up the work? Read [`endoff.md`](endoff.md) first.**
+
 **Status: stage 2 of 3.** All pages are built with real and placeholder content. Interactions (the spinning pass, page transitions, cursor, and the rest) arrive in stage 3.
 
 ## Run it
@@ -26,6 +28,7 @@ Rules:
 
 - Change a sentence in both files. `npm run build` fails if a key exists in only one of them.
 - Wrap a word in asterisks to set it in the italic serif: `"Let's *talk*."`
+- Confirmed results go in `pages.<project>.outcome.figures` and show as numbers. Anything not confirmed goes in `outcome.metrics` and shows as protected (redaction bars, no values).
 - A string that starts with `TODO:` is a placeholder. The site shows it with a dashed "Placeholder" mark. Replace the whole string, including `TODO:`, with the real text.
 - `npm run placeholders` lists every placeholder that is left.
 
