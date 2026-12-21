@@ -1,6 +1,8 @@
 ---
 /**
- * The spinning pass (stage 3A, endoff.md section 6).
+ * The badge floating in its 3D wireframe box (endoff.md section 6).
+ * It auto-rotates slowly; hover or keyboard focus parks it on the
+ * nearest readable face. No lanyard: removed on Alessandro's request.
  * Front: architectural title block. Back: digital ticket with email copy,
  * CV downloads and LinkedIn. The same contact details also exist as plain
  * text in the footer, so nothing is reachable only through the card.
@@ -24,18 +26,18 @@ const f = c.footer;
 ---
 
 <div class="pass-wrap">
-  <!-- Lanyard: two measuring tapes anchored above the hero, drawn as SVG
-       paths that pass.ts bends toward the badge clip every frame, so the
-       cord follows drag, sway, tilt and flip without ever detaching. -->
-  <div class="pass-strap" aria-hidden="true"></div>
-  <svg class="pass-cord" data-pass-cord aria-hidden="true" focusable="false">
-    <path class="cord-edge" data-cord-edge-left></path>
-    <path class="cord-edge" data-cord-edge-right></path>
-    <path class="cord-tape" data-cord-tape-left></path>
-    <path class="cord-tape" data-cord-tape-right></path>
-    <path class="cord-ticks" data-cord-ticks-left></path>
-    <path class="cord-ticks" data-cord-ticks-right></path>
-  </svg>
+  <!-- Technical 3D box: wireframe planes with real depth; the badge
+       floats and auto-rotates at its centre. Decorative only. -->
+  <div class="pass-box" aria-hidden="true">
+    <div class="box-plane box-back"></div>
+    <div class="box-plane box-top"></div>
+    <div class="box-plane box-bottom"></div>
+    <div class="box-plane box-left"></div>
+    <div class="box-plane box-right"></div>
+    <div class="box-frame"></div>
+    <span class="box-tick tick-tl"></span><span class="box-tick tick-tr"></span>
+    <span class="box-tick tick-bl"></span><span class="box-tick tick-br"></span>
+  </div>
 
   <div
     class="pass"
@@ -134,9 +136,6 @@ const f = c.footer;
 
       <!-- Thin visible edge between the two faces. -->
       <div class="pass-edge" aria-hidden="true"></div>
-      <!-- Clip rides on the card itself, so it stays attached to the top
-           edge through carry, sway, tilt and flip; the cord ends here. -->
-      <div class="pass-clip" aria-hidden="true"></div>
     </div>
   </div>
 
@@ -152,56 +151,58 @@ const f = c.footer;
     justify-self: center;
   }
 
-  /* ---- Lanyard: spacer keeps the layout, SVG cord bends to the clip ---- */
-  .pass-strap {
-    height: 2.75rem;
-    margin-bottom: -0.35rem;
+  /* ---- 3D wireframe box the badge floats in ---- */
+  .pass-wrap {
+    aspect-ratio: 1 / 1.32;
+    display: grid;
+    place-items: center;
   }
-  .pass-cord {
+  .pass-box {
     position: absolute;
     inset: 0;
-    width: 100%;
-    height: 100%;
-    overflow: visible;
+    perspective: var(--pass-perspective);
+    transform-style: preserve-3d;
     pointer-events: none;
-    z-index: 5; /* over the hero type while carried, under the cursor disc */
   }
-  .pass-cord path {
-    fill: none;
-    stroke-linecap: round;
-  }
-  .cord-edge {
-    stroke: color-mix(in srgb, var(--ink) 30%, transparent);
-    stroke-width: calc(var(--pass-cord-width) + 2px);
-  }
-  .cord-tape {
-    stroke: var(--paper-2);
-    stroke-width: var(--pass-cord-width);
-  }
-  /* Clay tick marks across the tape, like a tailor's measuring tape. */
-  .pass-cord .cord-ticks {
-    stroke: var(--clay);
-    stroke-width: calc(var(--pass-cord-width) - 4px);
-    stroke-dasharray: 1.2 10.5;
-    stroke-linecap: butt;
-    opacity: 0.5;
-  }
-  .pass-clip {
+  .box-plane, .box-frame {
     position: absolute;
-    left: 50%;
-    top: -0.35rem;
-    width: 1.6rem;
-    height: 0.7rem;
-    transform: translateX(-50%) translateZ(3px);
-    background: var(--paper);
-    border: var(--line) solid var(--ink);
-    border-radius: var(--radius-1);
-    pointer-events: none;
+    inset: 0;
+    border: var(--line) solid color-mix(in srgb, var(--ink) 42%, transparent);
   }
+  .box-back {
+    transform: translateZ(calc(var(--pass-box-depth) * -1));
+    border-color: color-mix(in srgb, var(--ink) 26%, transparent);
+    background:
+      linear-gradient(color-mix(in srgb, var(--ink) 7%, transparent) var(--line), transparent var(--line)),
+      linear-gradient(90deg, color-mix(in srgb, var(--ink) 7%, transparent) var(--line), transparent var(--line));
+    background-size: 2rem 2rem;
+  }
+  .box-top, .box-bottom {
+    height: var(--pass-box-depth);
+    inset: auto 0;
+    background: color-mix(in srgb, var(--signal) 5%, transparent);
+  }
+  .box-top { top: 0; transform-origin: top; transform: rotateX(-90deg); }
+  .box-bottom { bottom: 0; transform-origin: bottom; transform: rotateX(90deg); }
+  .box-left, .box-right {
+    width: var(--pass-box-depth);
+    inset: 0 auto;
+    background: color-mix(in srgb, var(--clay) 6%, transparent);
+  }
+  .box-left { left: 0; transform-origin: left; transform: rotateY(90deg); }
+  .box-right { right: 0; transform-origin: right; transform: rotateY(-90deg); }
+  .box-frame { border-color: color-mix(in srgb, var(--ink) 55%, transparent); }
+  .box-tick { position: absolute; width: .8rem; height: .8rem; }
+  .box-tick::before, .box-tick::after { content:''; position:absolute; background: var(--clay); }
+  .box-tick::before { left:50%; top:0; width:var(--line); height:100%; }
+  .box-tick::after { top:50%; left:0; height:var(--line); width:100%; }
+  .tick-tl{top:-.4rem;left:-.4rem}.tick-tr{top:-.4rem;right:-.4rem}
+  .tick-bl{bottom:-.4rem;left:-.4rem}.tick-br{bottom:-.4rem;right:-.4rem}
 
   /* ---- Card ---- */
   .pass {
     position: relative;
+    width: 82%;
     aspect-ratio: 4 / 6.6;
     perspective: var(--pass-perspective);
     touch-action: pan-y;
@@ -386,8 +387,9 @@ const f = c.footer;
   .pass-back .pass-block {
     margin-top: 0;
   }
+  .pass-back { gap: var(--space-2); }
   .pass-back .pass-name {
-    font-size: 1.4rem;
+    font-size: 1.25rem;
   }
   .pass-name {
     font-size: clamp(1.15rem, 6vw, 1.65rem);
@@ -421,7 +423,7 @@ const f = c.footer;
   .pass-actions {
     display: flex;
     flex-direction: column;
-    gap: var(--space-3);
+    gap: var(--space-2);
     padding-top: var(--space-1);
   }
   .pass-email,
@@ -496,7 +498,10 @@ const f = c.footer;
      on fine-hover devices the contextual cursor says "Flip" instead.
      It stays in the accessibility tree as the pass description either way. */
   .pass-caption {
-    padding-top: var(--space-4);
+    position: absolute;
+    top: calc(100% + var(--space-3));
+    left: 0; right: 0;
+    padding-top: 0;
     text-align: center;
     color: var(--ink-2);
   }
@@ -514,6 +519,7 @@ const f = c.footer;
   }
 
   @media (max-width: 61.99rem) {
+    .pass-wrap { margin-bottom: var(--space-6); } /* room for the touch caption */
     .pass-face {
       gap: var(--space-2);
       padding: var(--space-3);
@@ -538,7 +544,7 @@ const f = c.footer;
       gap: var(--space-1);
     }
     .pass-coords-value {
-      font-size: 0.72rem;
+      font-size: 0.62rem;
     }
     .pass-block {
       font-size: 0.55rem;
@@ -555,10 +561,7 @@ const f = c.footer;
     .pass-wrap {
       width: 100%;
       max-width: var(--pass-width-desktop);
-      justify-self: end;
-    }
-    .pass-strap {
-      height: 3.5rem;
+      justify-self: center;
     }
   }
 
