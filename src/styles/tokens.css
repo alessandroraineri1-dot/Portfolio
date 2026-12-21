@@ -16,8 +16,8 @@
   --l-clay: #c8553d; /* "physical" layer, lines only: dimension marks */
   --l-clay-text: #ab432d; /* "physical" layer, text: annotations (clay, darkened to reach AA) */
   --l-hairline: rgb(21 20 18 / 0.15); /* rules between sections: ink at 15% */
-  --l-pass-face: #ffffff; /* the pass is an object: black on white in light */
-  --l-pass-ink: #000000;
+  --l-pass-face: #11100f; /* badge inverted vs theme: black badge, cream text in light */
+  --l-pass-ink: #f3efe8;
 
   /* ---- Palette: dark values ------------------------------------------------- */
   --d-paper: #11100f;
@@ -29,8 +29,8 @@
   --d-clay: #e58a6f;
   --d-clay-text: #e58a6f;
   --d-hairline: rgb(241 237 230 / 0.18); /* ink at 18% */
-  --d-pass-face: #000000; /* white on black in dark */
-  --d-pass-ink: #ffffff;
+  --d-pass-face: #f3efe8; /* cream badge, black text in dark */
+  --d-pass-ink: #151412;
 
   /* ---- Type ------------------------------------------------------------------ */
   --font-display: 'Fraunces', 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;

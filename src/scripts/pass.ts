@@ -1,20 +1,20 @@
 /**
  * The spinning pass (endoff.md section 6).
  *
- * A small requestAnimationFrame integrator, no 3D library:
- * horizontal drag turns the card with the pointer, release keeps the
- * measured angular velocity, friction slows it (a strong flick settles in
- * about a second, under three turns), then the token spring parks it on
- * the nearest face with a slight overshoot. It never rests edge-on.
+ * A small requestAnimationFrame integrator, no 3D library.
+ * Gestures (batch UI 3): dragging carries the badge with the pointer,
+ * swinging like a pendulum on its lanyard; release springs it back home
+ * with a sway. Flip stays on double click/tap, Enter/Space and arrow
+ * pushes, which spin it with inertia and park it on the nearest face.
+ * It never rests edge-on.
  *
  * Reduced motion: no inertia, no idle wiggle, faces crossfade.
  * The loop pauses while the card is off screen.
  */
 import { clamp, prefersReducedMotion, readSpring, reducedMotionQuery } from './motion';
 
-type Mode = 'idle' | 'drag' | 'inertia' | 'spring' | 'nudge' | 'tilt';
+type Mode = 'idle' | 'carry' | 'return' | 'inertia' | 'spring' | 'nudge' | 'tilt';
 
-const DEG_PER_PX = 0.65; // drag sensitivity: a card-width swipe is most of a half turn
 const MAX_VELOCITY = 1900; // deg/s; with the friction below a hard flick stays under three turns
 const FRICTION = 2.3; // 1/s exponential decay: a strong flick is slow after about a second
 const SPRING_HANDOVER = 150; // deg/s below which the spring takes over from inertia
@@ -46,6 +46,13 @@ export function initPass(): void {
   let tiltY = 0;
   let tiltTargetX = 0;
   let tiltTargetY = 0;
+  // Carry drag: offset from home, its velocity, and pendulum sway (deg).
+  let offsetX = 0;
+  let offsetY = 0;
+  let offsetVelX = 0;
+  let offsetVelY = 0;
+  let sway = 0;
+  let swayVel = 0;
 
   const reduced = () => prefersReducedMotion();
 
@@ -53,7 +60,12 @@ export function initPass(): void {
   function render() {
     const rad = (angle * Math.PI) / 180;
     const facing = Math.abs(Math.cos(rad)); // 1 face-on, 0 edge-on
-    card!.style.transform = `rotateX(${tiltX.toFixed(2)}deg) rotateY(${(angle + tiltY).toFixed(2)}deg)`;
+    const yaw = clamp(offsetVelX * 0.012, -16, 16);
+    card!.style.transform =
+      `translate3d(${offsetX.toFixed(1)}px, ${offsetY.toFixed(1)}px, 0) ` +
+      `rotateZ(${sway.toFixed(2)}deg) rotateX(${tiltX.toFixed(2)}deg) ` +
+      `rotateY(${(angle + tiltY + yaw).toFixed(2)}deg)`;
+    pass!.style.setProperty('--pass-shadow-x', `${(offsetX * 0.55).toFixed(1)}px`);
     // Sheen sweeps across while turning; shadow narrows edge-on.
     pass!.style.setProperty('--pass-sheen', (Math.sin(rad) ** 2 * 0.9).toFixed(3));
     pass!.style.setProperty('--pass-sheen-x', `${(-60 + 120 * ((angle % 180) / 180)).toFixed(1)}%`);
@@ -86,7 +98,38 @@ export function initPass(): void {
     const dt = clamp((now - lastTime) / 1000, 0, 1 / 30);
     lastTime = now;
 
-    if (mode === 'inertia') {
+    if (mode === 'carry') {
+      // Pendulum: sway chases an angle set by offset and horizontal speed.
+      const swayTarget = clamp(offsetX * 0.035 - offsetVelX * 0.008, -15, 15);
+      swayVel += ((swayTarget - sway) * 90 - swayVel * 9) * dt;
+      sway += swayVel * dt;
+      render();
+    } else if (mode === 'return') {
+      // Spring home with a sway: under-damped on purpose, slight overshoot.
+      const steps = Math.max(1, Math.ceil(dt / (1 / 240)));
+      const h = dt / steps;
+      for (let i = 0; i < steps; i++) {
+        offsetVelX += (-95 * offsetX - 11 * offsetVelX) * h;
+        offsetVelY += (-95 * offsetY - 11 * offsetVelY) * h;
+        offsetX += offsetVelX * h;
+        offsetY += offsetVelY * h;
+        swayVel += (-70 * sway - 6.5 * swayVel) * h;
+        sway += swayVel * h;
+      }
+      render();
+      if (
+        Math.abs(offsetX) < 0.4 && Math.abs(offsetY) < 0.4 &&
+        Math.abs(offsetVelX) < 6 && Math.abs(offsetVelY) < 6 &&
+        Math.abs(sway) < 0.15 && Math.abs(swayVel) < 1.5
+      ) {
+        offsetX = offsetY = offsetVelX = offsetVelY = sway = swayVel = 0;
+        mode = 'idle';
+        render();
+        setSettled(settledFace);
+        scheduleIdle();
+        return;
+      }
+    } else if (mode === 'inertia') {
       angle += velocity * dt;
       velocity *= Math.exp(-FRICTION * dt);
       if (Math.abs(velocity) < SPRING_HANDOVER) {
@@ -206,10 +249,23 @@ export function initPass(): void {
     startLoop();
   }
 
-  /* ---- Pointer drag ---- */
+  /* ---- Pointer drag: carry the badge, release and it swings home ---- */
   let dragId: number | null = null;
-  let lastX = 0;
-  let samples: { x: number; t: number }[] = [];
+  let carrying = false;
+  let startPointerX = 0;
+  let startPointerY = 0;
+  let startOffsetX = 0;
+  let startOffsetY = 0;
+  let samples: { x: number; y: number; t: number }[] = [];
+  let suppressClick = false;
+
+  function carryLimits() {
+    return {
+      x: Math.min(230, window.innerWidth * 0.36),
+      up: 90,
+      down: 190,
+    };
+  }
 
   pass.addEventListener('pointerdown', (event) => {
     // Back-face controls keep their own clicks while the card rests there.
@@ -217,30 +273,53 @@ export function initPass(): void {
     if (event.button !== undefined && event.button !== 0) return;
     interacted();
     dragId = event.pointerId;
-    lastX = event.clientX;
-    samples = [{ x: event.clientX, t: performance.now() }];
+    carrying = false;
+    startPointerX = event.clientX;
+    startPointerY = event.clientY;
+    startOffsetX = offsetX;
+    startOffsetY = offsetY;
+    samples = [{ x: event.clientX, y: event.clientY, t: performance.now() }];
     tiltTargetX = 0;
     tiltTargetY = 0;
     tiltX = 0;
     tiltY = 0;
-    if (!reduced()) {
-      mode = 'drag';
-      velocity = 0;
-      setMoving();
-      pass.setAttribute('data-dragging', '');
-    }
     pass.setPointerCapture(event.pointerId);
   });
 
   pass.addEventListener('pointermove', (event) => {
     if (event.pointerId !== dragId) return;
-    const dx = event.clientX - lastX;
-    lastX = event.clientX;
     const now = performance.now();
-    samples.push({ x: event.clientX, t: now });
+    samples.push({ x: event.clientX, y: event.clientY, t: now });
     samples = samples.filter((s) => now - s.t <= 120);
     if (reduced()) return;
-    angle += dx * DEG_PER_PX;
+
+    const dx = event.clientX - startPointerX;
+    const dy = event.clientY - startPointerY;
+    if (!carrying) {
+      // Threshold, and on touch mostly-vertical moves belong to scroll
+      // (touch-action: pan-y also hands those to the browser).
+      if (Math.hypot(dx, dy) < 7) return;
+      if (event.pointerType === 'touch' && Math.abs(dy) > Math.abs(dx) * 1.6) return;
+      carrying = true;
+      mode = 'carry';
+      velocity = 0;
+      setMoving();
+      pass.setAttribute('data-dragging', '');
+      pass.dataset.cursor = 'drag';
+      startLoop();
+    }
+
+    const limits = carryLimits();
+    const nextX = clamp(startOffsetX + dx, -limits.x, limits.x);
+    const nextY = clamp(startOffsetY + dy, -limits.up, limits.down);
+    const first = samples[0];
+    const last = samples[samples.length - 1];
+    if (first && last && last.t > first.t) {
+      offsetVelX = ((last.x - first.x) * 1000) / (last.t - first.t);
+      offsetVelY = ((last.y - first.y) * 1000) / (last.t - first.t);
+    }
+    offsetX = nextX;
+    offsetY = nextY;
     render();
   });
 
@@ -248,6 +327,7 @@ export function initPass(): void {
     if (event.pointerId !== dragId) return;
     dragId = null;
     pass!.removeAttribute('data-dragging');
+    pass!.dataset.cursor = 'flip';
 
     if (reduced()) {
       // A clear horizontal swipe turns the card over, with a fade.
@@ -259,27 +339,31 @@ export function initPass(): void {
       return;
     }
 
-    // Angular velocity from the last ~120 ms of movement.
-    const first = samples[0];
-    const last = samples[samples.length - 1];
-    if (first && last && last.t > first.t) {
-      velocity = clamp(((last.x - first.x) * DEG_PER_PX * 1000) / (last.t - first.t), -MAX_VELOCITY, MAX_VELOCITY);
-    } else {
-      velocity = 0;
+    if (!carrying) {
+      samples = [];
+      scheduleIdle();
+      return;
     }
+    carrying = false;
+    suppressClick = true;
+    // Release velocity feeds the swing home; cap it so it stays playful.
+    offsetVelX = clamp(offsetVelX, -900, 900);
+    offsetVelY = clamp(offsetVelY, -700, 700);
+    swayVel += clamp(-offsetVelX * 0.045, -55, 55);
     samples = [];
-
-    if (Math.abs(velocity) >= SPRING_HANDOVER) {
-      mode = 'inertia';
-    } else {
-      target = Math.round(angle / 180) * 180;
-      mode = 'spring';
-    }
+    mode = 'return';
     startLoop();
   }
 
   pass.addEventListener('pointerup', endDrag);
   pass.addEventListener('pointercancel', endDrag);
+  // A carry must not turn into a click on whatever sits under the badge.
+  pass.addEventListener('click', (event) => {
+    if (!suppressClick) return;
+    suppressClick = false;
+    event.preventDefault();
+    event.stopPropagation();
+  }, true);
 
   pass.addEventListener('dblclick', (event) => {
     if ((event.target as HTMLElement).closest('a, button')) return;
@@ -327,7 +411,7 @@ export function initPass(): void {
     (entries) => {
       visible = entries.some((entry) => entry.isIntersecting);
       if (visible) {
-        if (mode === 'inertia' || mode === 'spring' || mode === 'nudge') startLoop();
+        if (mode === 'inertia' || mode === 'spring' || mode === 'nudge' || mode === 'return' || mode === 'carry') startLoop();
         else scheduleIdle();
       } else {
         stopLoop();
@@ -343,7 +427,7 @@ export function initPass(): void {
       stopLoop();
       window.clearTimeout(idleTimer);
     } else if (visible) {
-      if (mode === 'inertia' || mode === 'spring' || mode === 'nudge') startLoop();
+      if (mode === 'inertia' || mode === 'spring' || mode === 'nudge' || mode === 'return' || mode === 'carry') startLoop();
       else scheduleIdle();
     }
   });
@@ -353,6 +437,7 @@ export function initPass(): void {
     velocity = 0;
     mode = 'idle';
     angle = settledFace === 'back' ? 180 : 0;
+    offsetX = offsetY = offsetVelX = offsetVelY = sway = swayVel = 0;
     render();
     setSettled(settledFace);
     scheduleIdle();

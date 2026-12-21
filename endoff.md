@@ -29,7 +29,7 @@ Tono: professionale, strategico, curioso. Elegante, con il lato giocoso affidato
 | --- | --- | --- |
 | 1 | Design token, layout, header, footer, toggle EN/IT e chiaro/scuro, file di contenuto | Fatta e approvata |
 | 2 | Tutte le pagine con contenuti reali e segnaposto, SEO, immagini di condivisione | Fatta |
-| 3 | Interazioni (vedi sezione 6) | **In corso: fase 3A fatta e revisionata da Alessandro sul link Vercel; batch migliorie UI/UX 1 e 2 fatti (pipeline sezione 6bis). Restano i punti 2, 4-6, 8-9 della sezione 6.** |
+| 3 | Interazioni (vedi sezione 6) | **In corso: fase 3A fatta e revisionata da Alessandro sul link Vercel; batch migliorie UI/UX 1, 2 e 3 fatti (pipeline sezione 6bis). Restano i punti 2, 4-6, 8-9 della sezione 6.** |
 | 4 | Verifica di ogni interazione nel browser, poi controlli di accessibilità e performance | Da fare |
 | Dopo | Deploy su Vercel e dominio personalizzato | Da fare, il dominio per ultimo |
 
@@ -146,10 +146,10 @@ Le interazioni sono la prova del mestiere, quindi vanno costruite come **un unic
 
 **Specifica del pass rotante:**
 - **Facce.** Fronte: un cartiglio architettonico (numero di tavola, disciplina, scala 1:1, slot del ritratto, nome e ruolo). Retro: biglietto digitale con email (azione di copia), download del CV in EN e IT, LinkedIn. Lo stesso contenuto esiste anche come testo normale nella pagina.
-- **Fisica.** Il trascinamento orizzontale ruota la carta insieme al puntatore. Al rilascio mantiene la velocità angolare misurata, l'attrito la rallenta (circa 1 s fino all'arresto dopo un lancio forte, massimo circa 3 giri), poi una molla la ferma sulla faccia più vicina con un leggero overshoot. Non si ferma mai di taglio.
+- **Fisica e gesti (batch 3).** Drag libero: il badge segue il puntatore (limiti entro la hero), dondolando come un pendolo in base a offset e velocità; al rilascio una molla sotto-smorzata lo riporta a casa con overshoot e dondolio, poi i link del retro tornano attivi. Flip: doppio clic/tap, Invio/Spazio, frecce (spinta con inerzia e molla sulla faccia più vicina). Cursore: Flip/Giralo in hover, Drag/Trascina mentre si trascina. Non si ferma mai di taglio.
 - **Materiale.** Un riflesso che scorre sulla superficie mentre ruota, un'ombra che si restringe quando la carta è di taglio, un bordo sottile visibile, e un laccio disegnato come un metro da sarto con le tacche.
 - **Input.** Doppio clic o tap: mezzo giro. Invio o Spazio: lo stesso. Frecce sinistra e destra: piccola spinta. I link sul retro sono attivi solo quando la carta è ferma su quella faccia.
-- **Touch.** `touch-action: pan-y`, così lo scroll verticale passa e solo i trascinamenti orizzontali fanno ruotare.
+- **Touch.** `touch-action: pan-y`, così lo scroll verticale passa; il drag parte dopo una soglia su movimento orizzontale/diagonale.
 - **Invito.** Dopo circa 6 s di inattività, una piccola oscillazione di pochi gradi. La didascalia mono "( Turn it over )" / "( Giralo )" (`pages.home.hero.turnItOver`) è visibile solo su touch; su desktop l'hover del cursore contestuale dice Flip/Giralo e la didascalia resta solo per screen reader.
 - **Movimento ridotto.** Niente inerzia e niente oscillazione; la carta cambia faccia con una breve dissolvenza.
 - **Posizione.** Nella hero, a destra su desktop; sotto il titolo su mobile, più piccola.
@@ -170,6 +170,7 @@ Divisa per superficie su richiesta di Alessandro (21/12/2026), così ogni batch 
 - [x] Ritmo hero più stretto (padding e row-gap ridotti), laccio più corto.
 - [x] Didascalia "( Giralo )" mantenuta visibile su touch: è l'equivalente dell'hover.
 - [x] Pass bianco/nero ad alto contrasto anche su mobile, titolo+pass+invito nella prima schermata (batch 2).
+- [x] Badge trascinabile su touch senza bloccare lo scroll verticale (pan-y, soglia, drag su movimento orizzontale/diagonale), dondola e torna a posto (batch 3).
 - [x] Animazione metodo (pianta -> grafico -> flusso -> prodotto) leggibile in colonna singola (batch 2).
 - [ ] Revisione menu mobile e gerarchia CV/Menu in header.
 - [ ] Righe progetto mobile: anteprima sempre visibile e target comodi (collegato al punto 7, hover quote).
@@ -182,6 +183,8 @@ Divisa per superficie su richiesta di Alessandro (21/12/2026), così ogni batch 
 - [x] Cursore a inversione (mix-blend-mode: difference): lettere sotto il disco leggibili in entrambi i temi; etichetta Download/Scarica sui CV header, footer e retro pass (batch 2).
 - [x] Righe progetto home espandibili in hover/focus con transizione graduale, sorelle attenuate; touch invariato (batch 2, copre in parte il punto 7).
 - [x] Hero: più respiro sotto header, titolo in basso a sinistra all'altezza del pass, pass in alto protagonista, più 3D (spessore, ombra, riflesso, inclinazione reattiva a riposo) e nero su bianco / bianco su nero (batch 2).
+- [x] Badge drag-and-drop: segue il cursore con pendolo, al rilascio torna a casa dondolando con molla; cursore Drag/Trascina durante il trascinamento, Flip/Giralo in hover; flip con doppio clic/tap, Invio/Spazio, frecce (batch 3, gesti documentati in sezione 6).
+- [x] Badge invertito rispetto al tema: nero con testo crema in light, crema con testo nero in dark, entrambe le facce (batch 3).
 - [ ] Transizione di pagina con elemento condiviso (punto 2).
 - [ ] Rail indice di sezione e fasi (punto 4).
 - [ ] Hover con linee di quota sulle righe progetto (punto 7, residuo: espansione già fatta nel batch 2).
@@ -191,7 +194,8 @@ Divisa per superficie su richiesta di Alessandro (21/12/2026), così ogni batch 
 - [x] "5+ years / 5+ anni" allineato in home EN/IT (fatti confermati sezione 5).
 - [x] Ritratto segnaposto: disegno da cartiglio (griglia, quote clay, mirino, monogramma AR) al posto della sagoma generica, in attesa della foto professionale.
 - [x] Header: CV solido ed evidente, toggle lingua/tema più discreti, target touch invariati (44px).
-- [x] Animazione metodo "From physical space to digital product": SVG pianta -> grafico -> flusso -> prodotto, parte in viewport, pausa fuori schermo, reduced motion sul frame finale (batch 2).
+- [x] Animazione metodo "From physical space to digital product": SVG pianta -> grafico -> flusso -> prodotto, parte in viewport, pausa fuori schermo, reduced motion sul frame finale (batch 2). **Placeholder confermato da Alessandro (21/12/2026): resta così per ora, in futuro asset più professionale da sostituire.**
+- [ ] Asset definitivo animazione metodo, in linea con la professionalità del portfolio, al posto del placeholder attuale.
 - [ ] Toggle tema con rivelazione circolare (punto 5) e toggle lingua senza salti (punto 6).
 - [ ] Contenuti segnaposto (53 per lingua): testi booking app, landing S&V, progetto personale, experiments, ritratto, disponibilità.
 - [ ] Fase 4: verifica browser completa, accessibilità, Lighthouse mobile.
@@ -263,6 +267,7 @@ Stack: **Astro** (sito statico) invece del Next.js suggerito dal brief, scelto p
 | 16/11/2026 | Claude | Fase 1: token, layout, header, footer, toggle, file di contenuto |
 | 16/11/2026 | Claude | Fase 2: tutte le pagine, Fraunces, risultati protetti, SEO e immagini di condivisione |
 | 21/12/2026 | Claude | Risultati confermati mostrati come numeri (booking app, landing S&V); creato questo file |
+| 21/12/2026 | Gigio | Batch UI/UX 3: badge drag-and-drop con pendolo e ritorno a molla dondolante (flip con doppio clic/tap, tastiera, frecce; cursore Drag durante il trascinamento), badge invertito rispetto al tema (nero in light, crema in dark, contrasto AA in check:contrast), animazione metodo registrata come placeholder da sostituire. Check/build/contrasto verdi, 10/10 prove browser. Commit locale, push a cura del parent |
 | 21/12/2026 | Gigio | Batch UI/UX 2: cursore Download/Scarica sui CV e disco a inversione (lettere leggibili sotto), righe progetto home espandibili hover/focus, animazione metodo pianta->grafico->flusso->prodotto, hero desktop con titolo in basso e pass in alto più 3D nero/bianco. Check/build/contrasto verdi, 23/23 prove browser. Commit locale, push a cura del parent |
 | 21/12/2026 | Gigio | Batch UI/UX 1: 5+ anni allineato, pipeline Mobile/Desktop/Comuni (sezione 6bis), pass mobile ridotto/centrato, hero desktop con meno aria, cursore contestuale Flip/View/Copy, didascalia pass solo su touch, ritratto-disegno, header CV solido. Check/build/contrasto verdi, 14/14 prove browser. Commit locale, push a cura del parent via connettore |
 | 21/12/2026 | Gigio | Fase 3A: fondamenta motion (`src/scripts/motion.ts`), pass rotante completo (trascinamento, inerzia, molla, tastiera, reduced motion), CV PDF EN/IT in `public/cv/` con percorsi in `site.ts`. Check/build/contrasto verdi, prova browser desktop/mobile EN/IT chiaro/scuro. Commit locale, push in attesa di autorizzazione GitHub di Alessandro |

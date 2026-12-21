@@ -177,6 +177,7 @@ const f = c.footer;
   }
   .pass[data-dragging] {
     cursor: grabbing;
+    z-index: 6; /* carried badge floats over the hero type */
   }
   .pass:focus-visible {
     outline: 2px solid var(--signal);
@@ -193,7 +194,7 @@ const f = c.footer;
     background: var(--ink);
     opacity: 0.28;
     filter: blur(14px);
-    transform: scaleX(var(--pass-shadow-scale, 1));
+    transform: translateX(var(--pass-shadow-x, 0)) scaleX(var(--pass-shadow-scale, 1));
     pointer-events: none;
   }
   .pass-card {
@@ -210,7 +211,8 @@ const f = c.footer;
     gap: var(--space-3);
     padding: var(--space-3);
     overflow: hidden;
-    /* An object, not a panel: pure black on white, white on black. */
+    /* An object inverted against the theme: black badge in light,
+       cream badge in dark (tokens --pass-face / --pass-ink). */
     background: var(--pass-face);
     color: var(--pass-ink);
     border: 2px solid var(--pass-ink);
@@ -253,7 +255,24 @@ const f = c.footer;
   }
 
   .pass-face :global(.muted) {
-    color: color-mix(in srgb, var(--pass-ink) 62%, var(--pass-face));
+    color: color-mix(in srgb, var(--pass-ink) 68%, var(--pass-face));
+  }
+  .pass-face :global(.annotation) {
+    color: color-mix(in srgb, var(--pass-ink) 78%, var(--pass-face));
+  }
+  .pass-face :global(.portrait) :global(.ring) {
+    stroke: color-mix(in srgb, var(--pass-ink) 65%, var(--pass-face));
+    fill: none;
+  }
+  .pass-face :global(.portrait) :global(.mono) {
+    fill: color-mix(in srgb, var(--pass-ink) 65%, var(--pass-face));
+  }
+  .pass-face :global(.portrait) :global(.cross),
+  .pass-face :global(.portrait) :global(.dim) {
+    stroke: color-mix(in srgb, var(--pass-ink) 55%, var(--pass-face));
+  }
+  .pass-face :global(.portrait) :global(.dot) {
+    fill: var(--pass-ink);
   }
   .pass-face :global(.portrait) {
     background: color-mix(in srgb, var(--pass-ink) 8%, var(--pass-face));
@@ -285,7 +304,7 @@ const f = c.footer;
     display: grid;
     grid-template-columns: 1fr auto;
     margin-top: auto;
-    border-top: var(--line) solid var(--ink);
+    border-top: var(--line) solid var(--pass-ink);
     font-size: 0.625rem;
   }
   .pass-block > div {
@@ -297,7 +316,7 @@ const f = c.footer;
   }
   .pass-block > div + div {
     padding-left: var(--space-3);
-    border-left: var(--line) solid var(--hairline);
+    border-left: var(--line) solid color-mix(in srgb, var(--pass-ink) 25%, transparent);
   }
 
   /* ---- Back face actions ---- */
@@ -321,7 +340,7 @@ const f = c.footer;
     gap: var(--space-2);
     min-height: var(--target);
     padding: 0 var(--space-3);
-    border: var(--line) solid var(--ink);
+    border: var(--line) solid var(--pass-ink);
     border-radius: var(--radius-1);
     text-align: left;
     transition:
@@ -335,7 +354,7 @@ const f = c.footer;
   }
   .pass-copy-label {
     font-size: 0.625rem;
-    color: var(--signal);
+    color: color-mix(in srgb, var(--pass-ink) 78%, var(--pass-face));
     flex-shrink: 0;
   }
   .pass-email-button:hover,
@@ -354,6 +373,7 @@ const f = c.footer;
     gap: var(--space-2);
   }
   .pass-cv-row :global(.button) {
+    border-color: var(--pass-ink);
     flex: 1;
     padding: 0 var(--space-2);
     font-size: 0.58rem;
@@ -366,12 +386,12 @@ const f = c.footer;
     min-height: var(--target);
     font-size: 0.95rem;
     text-decoration: underline;
-    text-decoration-color: var(--hairline);
+    text-decoration-color: color-mix(in srgb, var(--pass-ink) 40%, transparent);
     text-underline-offset: 0.3em;
     transition: color var(--dur-micro) var(--ease);
   }
   .pass-link:hover {
-    color: var(--signal);
+    color: color-mix(in srgb, var(--pass-ink) 72%, var(--pass-face));
   }
 
   /* The static invite only exists where there is no hover to replace it:

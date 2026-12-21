@@ -26,6 +26,7 @@ const pairs = [
   ['clay-text', 'paper-2', 4.5, 'annotation text on quiet fill'],
   ['clay', 'paper', 3, 'dimension lines (no text)'],
   ['on-signal', 'signal', 4.5, 'text on the signal-blue surface'],
+  ['pass-ink', 'pass-face', 4.5, 'badge text on inverted badge face'],
 ];
 
 let failed = 0;
