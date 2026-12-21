@@ -156,8 +156,65 @@ function initHeroTitle() {
   update();
 }
 
+/* ---- Blur focus (mood batch 2): case cover sharpens while scrolling -----
+ * Editorial landing: the cover starts blurred at the top of the page and
+ * pulls into focus over the first stretch of scroll (--focus 0 -> 1,
+ * consumed by filter/scale in CaseStudy). Reduced motion: always sharp.
+ * No parallax: only the cover's own focus changes. */
+function initBlurFocus() {
+  const els = Array.from(document.querySelectorAll<HTMLElement>('[data-blur-focus]'));
+  if (!els.length) return;
+  if (prefersReducedMotion()) {
+    els.forEach((el) => el.style.setProperty('--focus', '1'));
+    return;
+  }
+  let ticking = false;
+  const update = () => {
+    ticking = false;
+    for (const el of els) {
+      const progress = clamp(window.scrollY / (window.innerHeight * 0.55), 0, 1);
+      el.style.setProperty('--focus', progress.toFixed(3));
+    }
+  };
+  window.addEventListener(
+    'scroll',
+    () => {
+      if (!ticking) {
+        ticking = true;
+        requestAnimationFrame(update);
+      }
+    },
+    { passive: true },
+  );
+  update();
+}
+
+/* ---- Blur reveal (React Bits ScrollReveal/BlurText, ported) -------------
+ * Elements marked data-reveal start softly blurred and resolve as they
+ * enter the viewport, once. Without scripts or with reduced motion the
+ * CSS keeps them fully legible (the blur only applies under .js-reveal,
+ * added here before observing). */
+function initReveal() {
+  const els = Array.from(document.querySelectorAll<HTMLElement>('[data-reveal]'));
+  if (!els.length || prefersReducedMotion() || !('IntersectionObserver' in window)) return;
+  document.documentElement.classList.add('js-reveal');
+  const observer = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        entry.target.classList.add('is-inview');
+        observer.unobserve(entry.target);
+      }
+    },
+    { threshold: 0.18, rootMargin: '0px 0px -6% 0px' },
+  );
+  els.forEach((el) => observer.observe(el));
+}
+
 export function initInteractions() {
   document.querySelectorAll<HTMLElement>('[data-index], [data-stage-index]').forEach(initRail);
   initMagnetic();
   initHeroTitle();
+  initBlurFocus();
+  initReveal();
 }

@@ -28,8 +28,9 @@ const p = c.pages.landingPages;
             <Copy value={item.name} lang={lang} as="h2" class="display t-h2" />
             <Copy value={item.intent} lang={lang} as="p" class="prose" />
           </div>
-          <div class="frames">
+          <div class="frames" data-reveal>
             <div class="frame desktop">
+              <span class="marks" aria-hidden="true"><i>+</i><i>×</i><i>×</i><i>+</i></span>
               <div class="chrome" aria-hidden="true"><i /><i /><i /><span class="caption">{p.desktop}</span></div>
               <Slot lang={lang} ratio="16 / 10" prompt={isPlaceholder(item.altDesktop) ? `${p.desktop}. ${c.common.visualSlot}` : undefined} />
             </div>
@@ -43,7 +44,7 @@ const p = c.pages.landingPages;
     }
   </div>
 
-  <section class="outcome" data-surface="invert" aria-labelledby="outcome-title">
+  <section class="outcome" data-surface="invert" aria-labelledby="outcome-title" data-reveal>
     <div class="sheet grid outcome-grid">
       <div class="outcome-text">
         <h2 class="section-label caption" id="outcome-title"><span>( {p.outcome.label} )</span></h2>
@@ -86,6 +87,7 @@ const p = c.pages.landingPages;
   }
   /* Minimal device frames: a hairline box with a strip on top. */
   .frame {
+    position: relative;
     border: var(--line) solid var(--ink);
     border-radius: var(--radius-3);
     padding: var(--space-2);

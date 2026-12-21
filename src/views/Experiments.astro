@@ -19,12 +19,12 @@ const [hypotheses, pipeline, volume, anatomy] = p.sections;
 <PageHead lang={lang} page="experiments" label={p.label} heading={p.heading} intro={p.intro} />
 
 <div class="sheet board guides">
-  <section class="panel hypotheses" aria-labelledby="exp-1">
+  <section class="panel hypotheses" data-reveal aria-labelledby="exp-1">
     <h2 class="panel-title" id="exp-1"><span class="caption num">( <DecryptedText text="01" /> )</span><span class="display t-h3">{hypotheses.name}</span></h2>
     <Copy value={hypotheses.body} lang={lang} as="p" class="prose" />
   </section>
 
-  <section class="panel pipeline" aria-labelledby="exp-2">
+  <section class="panel pipeline" data-reveal aria-labelledby="exp-2">
     <h2 class="panel-title" id="exp-2"><span class="caption num">( <DecryptedText text="02" /> )</span><span class="display t-h3">{pipeline.name}</span></h2>
     <Copy value={pipeline.body} lang={lang} as="p" class="prose" />
     <div class="table-wrap" role="region" aria-label={pipeline.name} tabindex="0">
@@ -52,7 +52,7 @@ const [hypotheses, pipeline, volume, anatomy] = p.sections;
     <Copy value={p.pipeline.note} lang={lang} as="p" class="note" />
   </section>
 
-  <section class="panel volume" aria-labelledby="exp-3">
+  <section class="panel volume" data-reveal aria-labelledby="exp-3">
     <h2 class="panel-title" id="exp-3"><span class="caption num">( <DecryptedText text="03" /> )</span><span class="display t-h3">{volume.name}</span></h2>
     <p class="big">
       <span class="display figure">{p.volumeValue}</span>
@@ -62,7 +62,7 @@ const [hypotheses, pipeline, volume, anatomy] = p.sections;
     <p class="vh">{volume.body}</p>
   </section>
 
-  <section class="panel anatomy" aria-labelledby="exp-4">
+  <section class="panel anatomy" data-reveal aria-labelledby="exp-4">
     <h2 class="panel-title" id="exp-4"><span class="caption num">( <DecryptedText text="04" /> )</span><span class="display t-h3">{anatomy.name}</span></h2>
     <Copy value={anatomy.body} lang={lang} as="p" class="prose" />
     <ol class="steps caption">
@@ -88,6 +88,7 @@ const [hypotheses, pipeline, volume, anatomy] = p.sections;
     padding-bottom: var(--space-section);
   }
   .panel {
+    position: relative;
     display: flex;
     flex-direction: column;
     gap: var(--space-4);
@@ -95,6 +96,26 @@ const [hypotheses, pipeline, volume, anatomy] = p.sections;
     border: var(--line) solid var(--ink);
     border-radius: var(--radius-2);
     min-width: 0;
+  }
+  /* Technical corner ticks on the board panels (mood batch 2). */
+  .panel::before,
+  .panel::after {
+    content: '+';
+    position: absolute;
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    line-height: 1;
+    color: var(--clay-text);
+    pointer-events: none;
+  }
+  .panel::before {
+    top: -0.45rem;
+    left: -0.3rem;
+  }
+  .panel::after {
+    content: '×';
+    bottom: -0.45rem;
+    right: -0.3rem;
   }
   .panel-title {
     display: flex;

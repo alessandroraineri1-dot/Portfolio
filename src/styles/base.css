@@ -529,3 +529,52 @@ html.lang-entering body {
     animation: none;
   }
 }
+
+/* ---- Mood batch 2: blur reveal + technical marks --------------------------
+ * ScrollReveal/BlurText (React Bits) ported: marked elements resolve from
+ * a soft blur as they enter. The blur only exists under .js-reveal (added
+ * by interactions.ts when motion is allowed), so no-JS and reduced-motion
+ * readers always get sharp text. */
+.js-reveal [data-reveal] {
+  filter: blur(var(--reveal-blur));
+  opacity: 0.35;
+  transform: translateY(0.75rem);
+  transition:
+    filter var(--dur-reveal) var(--ease),
+    opacity var(--dur-reveal) var(--ease),
+    transform var(--dur-reveal) var(--ease);
+}
+.js-reveal [data-reveal].is-inview {
+  filter: blur(0);
+  opacity: 1;
+  transform: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .js-reveal [data-reveal] {
+    filter: none;
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+
+/* Registration marks (+ / x) at the corners of editorial covers: the
+   technical-drawing language of Alessandro's references. Pure decoration,
+   always aria-hidden in markup, clear of text by the grid gutter. */
+.marks {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  line-height: 1;
+  color: var(--clay-text);
+}
+.marks i {
+  position: absolute;
+  font-style: normal;
+}
+.marks i:nth-child(1) { top: -0.4rem; left: -0.4rem; }
+.marks i:nth-child(2) { top: -0.4rem; right: -0.4rem; }
+.marks i:nth-child(3) { bottom: -0.4rem; left: -0.4rem; }
+.marks i:nth-child(4) { bottom: -0.4rem; right: -0.4rem; }

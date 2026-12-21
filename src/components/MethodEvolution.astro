@@ -1,77 +1,114 @@
 ---
 /**
- * Method evolution (home, "From physical space to digital product"):
- * a floor plan morphs into a chart, then a workflow, then a digital
- * product — the design-thinking path drawn in the site's own language
- * (clay for the physical layer, signal blue for the digital one).
+ * Method evolution (home, "From physical space to digital product"),
+ * mood batch 2: five isometric layers — floor plan, grid, data, flow,
+ * interface — separate into an exploded technical drawing with mono
+ * leader labels, hold, then recompose into the product. Clay marks the
+ * physical layer, signal blue the digital ones, in the language of
+ * Alessandro's exploded-layer references.
  * Pure SVG/CSS; the loop runs only while on screen (data-playing is
  * toggled by an IntersectionObserver in src/scripts/site.ts) and
- * reduced motion rests on the final product frame.
+ * reduced motion rests on the exploded, labelled frame.
  */
 import { getCopy, type Lang } from '@/content';
 interface Props {
   lang: Lang;
 }
 const method = getCopy(Astro.props.lang).pages.home.method;
+const layers = method.evolutionLayers;
+/* Assembled centres stack tightly; exploded centres spread evenly.
+   --dy is the travel each layer makes between the two states. */
+const geometry = [
+  { assembled: 215, exploded: 310 },
+  { assembled: 205, exploded: 258 },
+  { assembled: 195, exploded: 206 },
+  { assembled: 185, exploded: 154 },
+  { assembled: 175, exploded: 102 },
+];
 ---
 
 <figure class="evolution" data-evolution role="img" aria-label={method.evolutionLabel}>
-  <svg viewBox="0 0 640 360" aria-hidden="true" focusable="false">
-    <!-- 1 · Floor plan: rooms, a door swing, dimension ticks (clay) -->
-    <g class="frame frame-plan">
-      <rect class="plan-wall" x="150" y="60" width="340" height="240" />
-      <path class="plan-wall" d="M320 60v130M320 190h170M150 210h110" />
-      <path class="plan-door" d="M260 210a44 44 0 0 1 44-44M260 210v-44" />
-      <circle class="plan-dot" cx="235" cy="135" r="5" />
-      <circle class="plan-dot" cx="405" cy="125" r="5" />
-      <circle class="plan-dot" cx="405" cy="245" r="5" />
-      <path class="dim" d="M150 330h340M150 322v16M490 322v16M320 322v16" />
-      <path class="dim" d="M118 60v240M110 60h16M110 300h16" />
+  <svg viewBox="0 0 640 400" aria-hidden="true" focusable="false">
+    <!-- Leader labels, fixed at the exploded positions -->
+    {
+      layers.map((label, i) => (
+        <g class="leader" style={`--step:${i}`}>
+          <path class="leader-line" d={`M442 ${geometry[i].exploded} H466`} />
+          <circle class="leader-dot" cx="442" cy={geometry[i].exploded} r="3" />
+          <text class="leader-label" x="474" y={geometry[i].exploded + 4}>
+            {`${String(i + 1).padStart(2, '0')} ${label}`}
+          </text>
+        </g>
+      ))
+    }
+
+    <!-- 1 · Floor plan (clay, the physical layer) -->
+    <g class="layer" style={`--dy:${geometry[0].exploded - geometry[0].assembled}px`}>
+      <g transform={`matrix(0.866 0.5 -0.866 0.5 272 ${geometry[0].assembled})`}>
+        <rect class="plane plane-clay" x="-118" y="-86" width="236" height="172" />
+        <path class="plan-wall" d="M0 -86v86M0 0h118M-118 26h76" />
+        <path class="plan-door" d="M-42 26a36 36 0 0 1 36-36M-42 26v-36" />
+        <circle class="plan-dot" cx="-58" cy="-42" r="5" />
+        <circle class="plan-dot" cx="58" cy="-44" r="5" />
+        <circle class="plan-dot" cx="58" cy="44" r="5" />
+      </g>
     </g>
 
-    <!-- 2 · Chart: axes, bars and a rising line (signal) -->
-    <g class="frame frame-chart">
-      <path class="axis" d="M150 60v240h340" />
-      <path class="grid" d="M150 120h340M150 180h340M150 240h340" />
-      <rect class="bar" x="190" y="220" width="42" height="80" />
-      <rect class="bar" x="262" y="190" width="42" height="110" />
-      <rect class="bar" x="334" y="150" width="42" height="150" />
-      <rect class="bar" x="406" y="105" width="42" height="195" />
-      <path class="trend" d="M190 235 L283 200 L355 160 L448 95" />
-      <circle class="node" cx="190" cy="235" r="6" />
-      <circle class="node" cx="283" cy="200" r="6" />
-      <circle class="node" cx="355" cy="160" r="6" />
-      <circle class="node" cx="448" cy="95" r="6" />
+    <!-- 2 · Grid -->
+    <g class="layer" style={`--dy:${geometry[1].exploded - geometry[1].assembled}px`}>
+      <g transform={`matrix(0.866 0.5 -0.866 0.5 272 ${geometry[1].assembled})`}>
+        <rect class="plane" x="-118" y="-86" width="236" height="172" />
+        <path class="grid-lines" d="M-59 -86v172M0 -86v172M59 -86v172M-118 -43h236M-118 0h236M-118 43h236" />
+        <path class="grid-axis" d="M-118 0h236M0 -86v172" />
+      </g>
     </g>
 
-    <!-- 3 · Workflow: nodes and connectors -->
-    <g class="frame frame-flow">
-      <path class="link" d="M205 180h70M345 180h70M275 180c30-70 40-70 70-70M275 180c30 70 40 70 70 70M415 110c35 0 35 30 35 70M415 250c35 0 35-30 35-70" />
-      <rect class="flow-box" x="130" y="145" width="80" height="70" rx="6" />
-      <circle class="flow-node" cx="310" cy="180" r="34" />
-      <rect class="flow-box" x="345" y="78" width="70" height="64" rx="6" />
-      <rect class="flow-box" x="345" y="218" width="70" height="64" rx="6" />
-      <rect class="flow-box is-final" x="450" y="145" width="80" height="70" rx="6" />
-      <circle class="node" cx="170" cy="180" r="6" />
-      <circle class="node" cx="490" cy="180" r="6" />
+    <!-- 3 · Data (signal) -->
+    <g class="layer" style={`--dy:${geometry[2].exploded - geometry[2].assembled}px`}>
+      <g transform={`matrix(0.866 0.5 -0.866 0.5 272 ${geometry[2].assembled})`}>
+        <rect class="plane plane-signal" x="-118" y="-86" width="236" height="172" />
+        <rect class="bar" x="-84" y="18" width="30" height="48" />
+        <rect class="bar" x="-38" y="-2" width="30" height="68" />
+        <rect class="bar" x="8" y="-28" width="30" height="94" />
+        <rect class="bar" x="54" y="-56" width="30" height="122" />
+        <path class="trend" d="M-84 8 L-38 -14 L8 -40 L69 -68" />
+        <circle class="node" cx="-84" cy="8" r="5" />
+        <circle class="node" cx="69" cy="-68" r="5" />
+      </g>
     </g>
 
-    <!-- 4 · Digital product: a UI screen -->
-    <g class="frame frame-product">
-      <rect class="screen" x="220" y="40" width="200" height="290" rx="14" />
-      <path class="screen-bar" d="M220 82h200" />
-      <circle class="node" cx="242" cy="61" r="5" />
-      <rect class="ui-line" x="242" y="104" width="120" height="14" rx="3" />
-      <rect class="ui-line is-quiet" x="242" y="130" width="156" height="10" rx="3" />
-      <rect class="ui-card" x="242" y="162" width="72" height="72" rx="6" />
-      <rect class="ui-card" x="326" y="162" width="72" height="72" rx="6" />
-      <rect class="ui-button" x="242" y="256" width="156" height="38" rx="6" />
-      <circle class="ui-check" cx="320" cy="275" r="9" />
-      <path class="ui-tick" d="M315 275l4 4 7-8" />
+    <!-- 4 · Flow -->
+    <g class="layer" style={`--dy:${geometry[3].exploded - geometry[3].assembled}px`}>
+      <g transform={`matrix(0.866 0.5 -0.866 0.5 272 ${geometry[3].assembled})`}>
+        <rect class="plane" x="-118" y="-86" width="236" height="172" />
+        <path class="link" d="M-70 0h44M26 0h44M-26 0c18-34 34-34 52-34M-26 0c18 34 34 34 52 34" />
+        <rect class="flow-box" x="-102" y="-24" width="52" height="48" rx="5" />
+        <circle class="flow-node" cx="0" cy="0" r="24" />
+        <rect class="flow-box" x="26" y="-52" width="44" height="36" rx="5" />
+        <rect class="flow-box" x="26" y="16" width="44" height="36" rx="5" />
+        <rect class="flow-box is-final" x="70" y="-24" width="40" height="48" rx="5" />
+        <circle class="node" cx="-76" cy="0" r="5" />
+        <circle class="node" cx="90" cy="0" r="5" />
+      </g>
+    </g>
+
+    <!-- 5 · Interface (the digital product) -->
+    <g class="layer" style={`--dy:${geometry[4].exploded - geometry[4].assembled}px`}>
+      <g transform={`matrix(0.866 0.5 -0.866 0.5 272 ${geometry[4].assembled})`}>
+        <rect class="plane plane-ink" x="-118" y="-86" width="236" height="172" />
+        <path class="screen-bar" d="M-118 -58h236" />
+        <circle class="node" cx="-96" cy="-72" r="5" />
+        <rect class="ui-line" x="-96" y="-40" width="104" height="13" rx="3" />
+        <rect class="ui-line is-quiet" x="-96" y="-18" width="140" height="9" rx="3" />
+        <rect class="ui-card" x="-96" y="4" width="62" height="44" rx="5" />
+        <rect class="ui-card" x="-22" y="4" width="62" height="44" rx="5" />
+        <rect class="ui-button" x="52" y="4" width="52" height="44" rx="5" />
+        <path class="ui-tick" d="M68 26l7 7 13-15" />
+      </g>
     </g>
   </svg>
   <ol class="evolution-steps caption" aria-hidden="true">
-    {method.evolutionSteps.map((step, i) => <li style={`--step:${i}`}>{step}</li>)}
+    {layers.map((step, i) => <li style={`--step:${i}`}>{step}</li>)}
   </ol>
 </figure>
 
@@ -82,76 +119,98 @@ const method = getCopy(Astro.props.lang).pages.home.method;
   .evolution svg {
     width: 100%;
     height: auto;
+    overflow: visible;
   }
-  .frame {
-    opacity: 0;
-    transform-origin: 320px 180px;
-  }
-  /* Paused until the observer says it is on screen. */
-  .evolution[data-playing] .frame,
-  .evolution[data-playing] .evolution-steps li {
-    animation-play-state: running;
-  }
-  .frame,
+  /* Layers separate, hold exploded with their labels, recompose. */
+  .layer,
+  .leader,
   .evolution-steps li {
-    animation: evolution-frame var(--dur-evolution) var(--ease) infinite;
+    animation: var(--dur-evolution) var(--ease) infinite;
     animation-play-state: paused;
   }
-  .frame-chart,
-  .evolution-steps li:nth-child(2) {
-    animation-delay: calc(var(--dur-evolution) / 4);
+  .layer {
+    animation-name: layer-explode;
   }
-  .frame-flow,
-  .evolution-steps li:nth-child(3) {
-    animation-delay: calc(var(--dur-evolution) / 2);
-  }
-  .frame-product,
-  .evolution-steps li:nth-child(4) {
-    animation-delay: calc(var(--dur-evolution) * 3 / 4);
-  }
-  @keyframes evolution-frame {
-    0% {
-      opacity: 0;
-      transform: scale(0.96) translateY(8px);
-    }
-    6%,
-    20% {
-      opacity: 1;
-      transform: scale(1) translateY(0);
-    }
-    26%,
-    100% {
-      opacity: 0;
-      transform: scale(1.03) translateY(-8px);
-    }
-  }
-  .evolution-steps {
-    display: flex;
-    justify-content: space-between;
-    gap: var(--space-3);
-    padding-top: var(--space-3);
-    border-top: var(--line) solid var(--hairline);
-    color: var(--ink-2);
+  .leader {
+    animation-name: leader-show;
+    opacity: 0;
   }
   .evolution-steps li {
     animation-name: evolution-step;
+    animation-delay: calc(var(--dur-evolution) / 5 * var(--step));
     opacity: 0.45;
+  }
+  .evolution[data-playing] .layer,
+  .evolution[data-playing] .leader,
+  .evolution[data-playing] .evolution-steps li {
+    animation-play-state: running;
+  }
+  @keyframes layer-explode {
+    0%,
+    14% {
+      transform: translateY(0);
+    }
+    40%,
+    66% {
+      transform: translateY(var(--dy));
+    }
+    90%,
+    100% {
+      transform: translateY(0);
+    }
+  }
+  @keyframes leader-show {
+    0%,
+    24%,
+    84%,
+    100% {
+      opacity: 0;
+    }
+    42%,
+    64% {
+      opacity: 1;
+    }
   }
   @keyframes evolution-step {
     0%,
-    26%,
+    30%,
     100% {
       opacity: 0.45;
       color: var(--ink-2);
     }
-    6%,
+    8%,
     20% {
       opacity: 1;
       color: var(--signal);
     }
   }
+  .evolution-steps {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--space-2) var(--space-3);
+    padding-top: var(--space-3);
+    border-top: var(--line) solid var(--hairline);
+    color: var(--ink-2);
+  }
 
   /* Drawing language: clay = physical, signal = digital. */
+  .plane {
+    fill: color-mix(in srgb, var(--paper-2) 92%, transparent);
+    stroke: var(--ink-2);
+    stroke-width: 1.75;
+  }
+  .plane-clay {
+    stroke: var(--clay);
+  }
+  .plane-signal {
+    stroke: var(--signal);
+  }
+  .plane-ink {
+    fill: var(--paper-2);
+    stroke: var(--ink);
+    stroke-width: 2.25;
+  }
   .plan-wall {
     fill: none;
     stroke: var(--clay);
@@ -166,19 +225,16 @@ const method = getCopy(Astro.props.lang).pages.home.method;
   .plan-dot {
     fill: var(--clay);
   }
-  .dim {
+  .grid-lines {
+    fill: none;
+    stroke: var(--hairline);
+    stroke-width: 1.5;
+  }
+  .grid-axis {
     fill: none;
     stroke: var(--clay);
     stroke-width: 1.25;
-  }
-  .axis {
-    fill: none;
-    stroke: var(--ink);
-    stroke-width: 2.5;
-  }
-  .grid {
-    stroke: var(--hairline);
-    stroke-width: 1.25;
+    stroke-dasharray: 5 5;
   }
   .bar {
     fill: color-mix(in srgb, var(--signal) 28%, transparent);
@@ -196,7 +252,7 @@ const method = getCopy(Astro.props.lang).pages.home.method;
     fill: var(--signal);
   }
   .flow-box {
-    fill: var(--paper-2);
+    fill: var(--paper);
     stroke: var(--ink);
     stroke-width: 2;
   }
@@ -208,11 +264,6 @@ const method = getCopy(Astro.props.lang).pages.home.method;
     stroke: var(--signal);
     stroke-width: 2.5;
     stroke-dasharray: 5 5;
-  }
-  .screen {
-    fill: var(--paper-2);
-    stroke: var(--ink);
-    stroke-width: 2.5;
   }
   .screen-bar {
     stroke: var(--hairline);
@@ -233,27 +284,39 @@ const method = getCopy(Astro.props.lang).pages.home.method;
   .ui-button {
     fill: var(--signal);
   }
-  .ui-check {
-    fill: none;
-    stroke: var(--on-signal);
-    stroke-width: 2;
-  }
   .ui-tick {
     fill: none;
     stroke: var(--on-signal);
-    stroke-width: 2;
+    stroke-width: 2.5;
     stroke-linecap: round;
   }
+  .leader-line {
+    stroke: var(--clay);
+    stroke-width: 1.25;
+  }
+  .leader-dot {
+    fill: var(--clay);
+  }
+  .leader-label {
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    fill: var(--ink-2);
+  }
 
-  /* Reduced motion: rest on the finished product, steps all legible. */
+  /* Reduced motion: rest exploded and labelled, steps all legible. */
   @media (prefers-reduced-motion: reduce) {
-    .frame,
+    .layer,
+    .leader,
     .evolution-steps li {
       animation: none;
     }
-    .frame-product {
+    .layer {
+      transform: translateY(var(--dy));
+    }
+    .leader {
       opacity: 1;
-      transform: none;
     }
     .evolution-steps li {
       opacity: 1;

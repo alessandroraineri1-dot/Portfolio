@@ -3,9 +3,10 @@
  * The badge as a FlipCard (React Bits, supplied by Alessandro 21/12/2026),
  * ported to Astro + vanilla springs: click flips, horizontal drag turns it
  * by hand, tilt and glare follow the cursor (parameters in pass.ts).
- * It floats centred over the hero Dot Grid, with no frame or display
- * case, and auto-rotates slowly; hover or keyboard focus parks it on
- * the nearest readable face.
+ * It hangs centred over the hero Dot Grid from a woven lanyard (the
+ * React Bits Lanyard behaviour, ported the same way: drag and throw the
+ * badge, the cord follows the clip, click flips), with no frame or
+ * display case and no auto-rotation.
  * Front: architectural title block. Back: digital ticket with email copy,
  * CV downloads and LinkedIn. The same contact details also exist as plain
  * text in the footer, so nothing is reachable only through the card.
@@ -30,6 +31,18 @@ const f = c.footer;
 ---
 
 <div class="pass-wrap">
+  <!-- Lanyard: two woven tapes anchored at the top of the hero area,
+       drawn as SVG paths that pass.ts bends toward the badge clip every
+       frame, so the cord follows drag, throw, sway, tilt and flip. -->
+  <div class="pass-strap" aria-hidden="true"></div>
+  <svg class="pass-cord" data-pass-cord aria-hidden="true" focusable="false" viewBox="0 0 100 100" preserveAspectRatio="none">
+    <path class="cord-edge" data-cord-edge-left d="M 42 0 Q 46 6 50 12"></path>
+    <path class="cord-edge" data-cord-edge-right d="M 58 0 Q 54 6 50 12"></path>
+    <path class="cord-tape" data-cord-tape-left d="M 42 0 Q 46 6 50 12"></path>
+    <path class="cord-tape" data-cord-tape-right d="M 58 0 Q 54 6 50 12"></path>
+    <path class="cord-ticks" data-cord-ticks-left d="M 42 0 Q 46 6 50 12"></path>
+    <path class="cord-ticks" data-cord-ticks-right d="M 58 0 Q 54 6 50 12"></path>
+  </svg>
   <div
     class="pass"
     data-pass
@@ -129,6 +142,9 @@ const f = c.footer;
 
       <!-- Thin visible edge between the two faces. -->
       <div class="pass-edge" aria-hidden="true"></div>
+      <!-- Clip rides on the card itself, so it stays attached to the top
+           edge through drag, sway, tilt and flip; the cord ends here. -->
+      <div class="pass-clip" data-pass-clip aria-hidden="true"></div>
     </div>
   </div>
 
@@ -140,14 +156,64 @@ const f = c.footer;
 <style>
   .pass-wrap {
     position: relative;
-    /* The wrapper is exactly the badge footprint: no frame, pedestal,
-       halo or glass around it, only the hero Dot Grid behind it. The
-       0.82 factor preserves the badge's previous rendered size now that
-       the former display-case width is gone. */
+    z-index: 2; /* cord and carried badge ride over the Dot Grid */
+    /* Badge footprint plus the lanyard drop above it: no frame,
+       pedestal, halo or glass, only the hero Dot Grid behind it. The
+       0.82 factor preserves the badge's rendered size. */
     width: calc(var(--pass-width-mobile) * 0.82);
     justify-self: center;
     display: grid;
     place-items: center;
+  }
+
+  /* ---- Lanyard: spacer keeps the layout, SVG cord bends to the clip ---- */
+  .pass-strap {
+    position: relative;
+    width: 100%;
+    height: var(--pass-cord-length);
+    margin-bottom: -0.35rem;
+  }
+  .pass-cord {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    pointer-events: none;
+    z-index: 1; /* under the badge, over the Dot Grid */
+  }
+  .pass-cord path {
+    fill: none;
+    stroke-linecap: round;
+  }
+  .cord-edge {
+    stroke: color-mix(in srgb, var(--ink) 45%, transparent);
+    stroke-width: calc(var(--pass-cord-width) + 2px);
+  }
+  /* Woven band: ink-toned tape that reads on both themes... */
+  .cord-tape {
+    stroke: color-mix(in srgb, var(--ink) 58%, var(--paper));
+    stroke-width: var(--pass-cord-width);
+  }
+  /* ...with clay tick marks across it, like a tailor's measuring tape. */
+  .pass-cord .cord-ticks {
+    stroke: var(--clay);
+    stroke-width: calc(var(--pass-cord-width) - 4px);
+    stroke-dasharray: 1.2 10.5;
+    stroke-linecap: butt;
+    opacity: 0.55;
+  }
+  .pass-clip {
+    position: absolute;
+    left: 50%;
+    top: -0.35rem;
+    width: 1.6rem;
+    height: 0.7rem;
+    transform: translateX(-50%) translateZ(4px);
+    background: var(--pass-face);
+    border: 2px solid var(--pass-ink);
+    border-radius: var(--radius-1);
+    pointer-events: none;
   }
 
   /* ---- Card ---- */
@@ -181,7 +247,8 @@ const f = c.footer;
     background: #000;
     opacity: var(--pass-shadow-opacity, 0.45);
     filter: blur(22px);
-    transform: scaleX(var(--pass-shadow-scale, 1));
+    transform: translate3d(var(--pass-shadow-x, 0px), var(--pass-shadow-y, 0px), 0)
+      scaleX(var(--pass-shadow-scale, 1));
     pointer-events: none;
   }
   .pass-card {
@@ -305,7 +372,7 @@ const f = c.footer;
     stroke: none;
   }
   .pass-globe {
-    width: 3.4rem;
+    width: 4.6rem;
     fill: none;
     stroke: color-mix(in srgb, var(--pass-ink) 55%, transparent);
     stroke-width: 1;
@@ -523,6 +590,9 @@ const f = c.footer;
       width: 82%;
       max-width: calc(var(--pass-width-desktop) * 0.82);
       justify-self: center;
+    }
+    .pass-strap {
+      height: var(--pass-cord-length-desktop);
     }
   }
 

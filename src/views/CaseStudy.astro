@@ -1,7 +1,11 @@
 ---
 /**
- * The case study template: header block, five design-thinking stages with a sticky numbered index,
- * outcome with protected results, and a link to the next case.
+ * The case study template (mood batch 2, editorial tech landing): the
+ * cover sits blurred at the top and pulls into focus while scrolling,
+ * framed by registration marks and side micro-data; then the project
+ * detail sheet, the five design-thinking stages with a sticky numbered
+ * index, outcome with protected results, and a link to the next case.
+ * The cover keeps its shared-element view transition from the Work row.
  */
 import { getCopy, isPlaceholder, type Lang } from '@/content';
 import { pages } from '@/content/routes';
@@ -12,6 +16,7 @@ import Slot from '@/components/Slot.astro';
 import Protected from '@/components/Protected.astro';
 import Figures from '@/components/Figures.astro';
 import NextCase from '@/components/NextCase.astro';
+import DecryptedText from '@/components/DecryptedText.astro';
 
 interface Props {
   lang: Lang;
@@ -48,20 +53,33 @@ const stages = p.stages.map((stage, i) => ({
     <div class="grid head-grid guides guides--flush">
       <div class="head-text">
         <Copy value={p.name} lang={lang} as="h1" class="display t-hero" style={`view-transition-name: name-${page}`} />
-        <Copy value={p.summary} lang={lang} as="p" class="lead" />
+        <div data-reveal>
+          <Copy value={p.summary} lang={lang} as="p" class="lead" />
+        </div>
+        <p class="caption head-tags">
+          {p.tags.map((tag) => <span>{tag.replace(/^TODO:\s*/, '')}</span>)}
+        </p>
       </div>
-      <div class="cover" data-surface={cover ? 'dark' : undefined} style={`view-transition-name: cover-${page}`}>
-        {
-          cover && project.cover ? (
-            <Shot image={cover} alt={screens[project.cover].alt} loading="eager" sizes="(min-width: 62rem) 22rem, 70vw" />
-          ) : (
-            <Slot lang={lang} ratio="4 / 5" />
-          )
-        }
-      </div>
+      <figure class="cover-wrap">
+        <span class="marks" aria-hidden="true"><i>+</i><i>×</i><i>×</i><i>+</i></span>
+        <div class="cover" data-surface={cover ? 'dark' : undefined} data-blur-focus style={`view-transition-name: cover-${page}`}>
+          {
+            cover && project.cover ? (
+              <Shot image={cover} alt={screens[project.cover].alt} loading="eager" sizes="(min-width: 62rem) 24rem, 70vw" />
+            ) : (
+              <Slot lang={lang} ratio="4 / 5" />
+            )
+          }
+        </div>
+        <figcaption class="cover-micro caption" aria-hidden="true">
+          <span><DecryptedText text={pages[page].sheet} /></span>
+          <span>{p.label}</span>
+          <span>45.4642° N</span>
+        </figcaption>
+      </figure>
     </div>
 
-    <dl class="meta">
+    <dl class="meta" data-reveal>
       {
         p.meta.map((item) => (
           <div>
@@ -99,13 +117,17 @@ const stages = p.stages.map((stage, i) => ({
             </h2>
             <Copy value={stage.body} lang={lang} as="p" class="prose stage-body" />
             {stage.visuals.length > 0 ? (
-              <div class="visuals" data-surface="dark">
+              <div class="visuals" data-surface="dark" data-reveal>
                 {stage.visuals.map((visual) => (
                   <Shot image={visual.image!} alt={screens[visual.key].alt} caption={screens[visual.key].caption} />
                 ))}
               </div>
             ) : (
-              isPlaceholder(stage.visualPrompt) && <Slot lang={lang} prompt={stage.visualPrompt} ratio="16 / 7" class="stage-slot" />
+              isPlaceholder(stage.visualPrompt) && (
+                <div data-reveal>
+                  <Slot lang={lang} prompt={stage.visualPrompt} ratio="16 / 7" class="stage-slot" />
+                </div>
+              )
             )}
           </section>
         ))
@@ -153,18 +175,76 @@ const stages = p.stages.map((stage, i) => ({
   .head-text :global(.lead) {
     max-width: 32ch;
   }
+  .head-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-4);
+    color: var(--ink-2);
+  }
+  .head-tags span::before {
+    content: '+ ';
+    color: var(--clay-text);
+  }
+  /* Editorial cover: blurred at the top of the landing, in focus after
+     the first stretch of scroll (--focus from interactions.ts). The
+     gradient foot blends it into the sheet like a printed plate. */
+  .cover-wrap {
+    position: relative;
+    margin: 0;
+    width: min(100%, 24rem);
+    justify-self: start;
+  }
   .cover {
-    width: min(100%, 22rem);
+    position: relative;
+    overflow: clip;
     border-radius: var(--radius-3);
   }
   .cover[data-surface] {
     padding: var(--space-3);
   }
+  .cover :global(img),
+  .cover :global(figure) {
+    filter: blur(calc((1 - var(--focus, 0)) * var(--cover-blur))) saturate(calc(0.75 + var(--focus, 0) * 0.25));
+    transform: scale(calc(1.06 - var(--focus, 0) * 0.06));
+  }
+  .cover::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 0;
+    height: 38%;
+    background: linear-gradient(to bottom, transparent, color-mix(in srgb, var(--paper) 55%, transparent));
+    opacity: calc(1 - var(--focus, 0));
+    pointer-events: none;
+  }
+  .cover-micro {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-3);
+    padding-top: var(--space-3);
+    color: var(--ink-2);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .cover :global(img),
+    .cover :global(figure) {
+      filter: none;
+      transform: none;
+    }
+    .cover::after {
+      display: none;
+    }
+  }
+  /* Project detail sheet: numbered spec cells under the editorial head. */
   .meta {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
     column-gap: var(--gutter);
-    border-top: var(--line) solid var(--ink);
+    border-top: 2px solid var(--ink);
+    counter-reset: meta;
+  }
+  .meta dt::before {
+    counter-increment: meta;
+    content: counter(meta, decimal-leading-zero) ' / ';
+    color: var(--signal);
   }
   .meta > div {
     display: flex;
@@ -310,9 +390,23 @@ const stages = p.stages.map((stage, i) => ({
     .head-text {
       grid-column: 1 / span 7;
     }
-    .cover {
+    .cover-wrap {
       grid-column: 9 / -1;
       justify-self: end;
+      width: 100%;
+    }
+    /* Side micro-data runs vertically along the cover, clear of the
+       guide by the grid gutter. */
+    .cover-micro {
+      position: absolute;
+      top: 0;
+      bottom: var(--space-6);
+      left: calc(var(--grid-gutter) * -1);
+      flex-direction: column;
+      justify-content: space-between;
+      padding-top: 0;
+      writing-mode: vertical-rl;
+      transform: rotate(180deg);
     }
     .rail {
       grid-column: 1 / span 3;

@@ -31,6 +31,16 @@ const Heading = heading;
         <Slot lang={lang} ratio="5 / 7" />
       )
     }
+    <!-- Selection frame + leader callout (mood batch 2): technical
+         annotation that draws itself on hover/focus, over the existing
+         clay dimension lines. Decoration only; the row text says it all. -->
+    <span class="callout" aria-hidden="true">
+      <i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>
+      <span class="leader"></span>
+      <span class="callout-label caption">
+        {pages[project.id].sheet}
+      </span>
+    </span>
   </div>
 
   <div class="main">
@@ -71,10 +81,64 @@ const Heading = heading;
     border-top: var(--line) solid var(--ink);
   }
   .thumb {
+    position: relative;
     grid-row: span 2;
     align-self: start;
     padding: var(--space-2);
     border-radius: var(--radius-2);
+  }
+  /* Selection corners + leader callout, drawn on hover/focus (desktop);
+     on touch the cover stays clean and the row text carries the data. */
+  .callout {
+    position: absolute;
+    inset: calc(var(--space-2) * -1);
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity var(--dur-micro) var(--ease);
+  }
+  .callout .corner {
+    position: absolute;
+    width: 0.9rem;
+    height: 0.9rem;
+    border: 0 solid var(--clay);
+  }
+  .callout .tl { top: 0; left: 0; border-top-width: 2px; border-left-width: 2px; }
+  .callout .tr { top: 0; right: 0; border-top-width: 2px; border-right-width: 2px; }
+  .callout .bl { bottom: 0; left: 0; border-bottom-width: 2px; border-left-width: 2px; }
+  .callout .br { bottom: 0; right: 0; border-bottom-width: 2px; border-right-width: 2px; }
+  .callout .leader {
+    position: absolute;
+    top: 18%;
+    left: 100%;
+    width: var(--grid-gutter);
+    height: var(--line);
+    background: var(--clay);
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform var(--dur-row) var(--ease);
+  }
+  .callout-label {
+    position: absolute;
+    top: calc(18% - 0.55rem);
+    left: calc(100% + var(--grid-gutter) + var(--space-2));
+    white-space: nowrap;
+    color: var(--clay-text);
+    font-size: 0.625rem;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .row:hover .callout,
+    .row:focus-within .callout {
+      opacity: 1;
+    }
+    .row:hover .callout .leader,
+    .row:focus-within .callout .leader {
+      transform: scaleX(1);
+    }
+  }
+  @media (max-width: 61.99rem) {
+    .callout-label {
+      display: none; /* no empty column for the label on small screens */
+    }
   }
   .thumb:not([data-surface]) {
     padding: 0;

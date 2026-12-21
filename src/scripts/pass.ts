@@ -1,36 +1,35 @@
 /**
- * The badge as a FlipCard (React Bits component supplied by Alessandro,
- * 21/12/2026), ported faithfully to this Astro site: no React, the same
- * behaviour and parameters in vanilla TypeScript + rAF springs.
+ * The badge on its lanyard: FlipCard + Lanyard (React Bits, the official
+ * reference since 21/12/2026), ported faithfully to this Astro site:
+ * no React, no WebGL, the same behaviour in vanilla TypeScript + rAF
+ * springs.
  *
- * FlipCard parameters: axis y, perspective 1100px, flip on click (a press
- * without movement), horizontal drag turns the card by hand (180deg per
- * card width) and release springs to the nearest face carrying the flick
- * velocity (spring stiffness 170, damping 20, slight overshoot), tilt on
- * hover up to 12deg (spring 240/24, mass 0.6), cursor-following glare at
- * 0.22 opacity, hover scale 1.03, press scale 0.985, soft shadow that
- * narrows and lightens edge-on (spread/shade from |cos angle|), pointer
- * slop 4px fine / 8px touch, touch-action pan-y, Enter/Space to flip,
- * aria-pressed carries the face.
+ * Lanyard behaviour (Alessandro, 21/12/2026: badge with the cord back,
+ * auto-rotation gone): the badge hangs centred over the hero Dot Grid
+ * from two woven tapes anchored at the top of the hero area. Dragging
+ * carries the badge and the cord bends to the clip on its top edge in
+ * real time (sag when slack, taut when carried away); releasing throws
+ * it home on an under-damped pendulum spring with sway, settling on the
+ * readable face. At rest it barely sways; hover or focus stills it for
+ * reading. No frame or display case.
  *
- * Alessandro's earlier requests stay: the badge floats centred over the
- * hero Dot Grid, with no frame, display case or lanyard around it, and
- * auto-rotates slowly on its own axis; hover or keyboard
- * focus parks it on the nearest readable face, leaving resumes after a
- * short pause (longer after touch). Back-face links stay clickable while
- * the back rests; a click anywhere else flips.
+ * FlipCard parameters stay: axis y, perspective 1100px, click/tap
+ * without movement flips, flip spring stiffness 170 / damping 20 with
+ * slight overshoot, tilt on hover up to 12deg (spring 240/24, mass 0.6),
+ * cursor-following glare at 0.22 opacity, hover scale 1.03, press scale
+ * 0.985, soft shadow that narrows and lightens edge-on, pointer slop
+ * 4px fine / 8px touch, touch-action pan-y, Enter/Space flip, arrow
+ * keys push and turn, aria-pressed carries the face. Back-face links
+ * stay clickable while the badge rests on the back; a click anywhere
+ * else flips.
  *
- * Reduced motion: faces crossfade; no tilt, drag rotation or auto-rotation.
- * The loop pauses while the card is off screen or the tab is hidden.
+ * Reduced motion: badge hangs still, faces crossfade; no drag carry,
+ * sway, tilt or flip rotation. The loop pauses off screen / hidden tab.
  */
 import { clamp, prefersReducedMotion, reducedMotionQuery } from './motion';
 
-type Mode = 'idle' | 'auto' | 'drag' | 'spring';
+type Motion = 'idle' | 'carry' | 'return';
 type Face = 'front' | 'back';
-
-const AUTO_SPEED = 26; // deg/s: a face every ~7s while floating
-const RESUME_MS = 900; // pause before auto-rotation resumes after hover
-const TOUCH_RESUME_MS = 4500; // longer after touch, so the back can be read
 
 /* FlipCard constants, verbatim from the component. */
 const SLOP = { fine: 4, coarse: 8 };
@@ -40,8 +39,14 @@ const LIFT_SPRING = { stiffness: 320, damping: 26, mass: 1 };
 const TILT_MAX = 12; // deg
 const HOVER_SCALE = 1.03;
 const PRESS_SCALE = 0.985;
-const FLING = 0.16; // s of flick velocity projected past release
 const HISTORY_MS = 90;
+
+/* Lanyard pendulum: under-damped spring home, sway chasing the offset. */
+const HOME_SPRING = { stiffness: 95, damping: 11 }; // overshoot + sway
+const SWAY_SPRING = { stiffness: 70, damping: 6.5 };
+const MAX_THROW = 1400; // px/s carried into the spring home
+const IDLE_SWAY = 0.55; // deg, a whisper at rest
+const NUDGE_MS = 6000; // invitation sway after this much inactivity
 
 interface SpringValue {
   value: number;
@@ -64,10 +69,6 @@ function stepSpring(s: SpringValue, h: number): void {
   s.value += s.velocity * h;
 }
 
-const springAtRest = (s: SpringValue, eps = 0.001): boolean =>
-  Math.abs(s.value - s.target) < eps && Math.abs(s.velocity) < eps * 10;
-
-const snap = (deg: number): number => Math.round(deg / 180) * 180;
 const isBack = (deg: number): boolean => Math.abs(Math.round(deg / 180)) % 2 === 1;
 
 export function initPass(): void {
@@ -78,24 +79,69 @@ export function initPass(): void {
   if (!pass || !card || !front || !back) return;
 
   const status = document.querySelector<HTMLElement>('[data-pass-status]');
+  const wrap = pass.parentElement;
+  const cord = wrap?.querySelector<SVGSVGElement>('[data-pass-cord]');
+  const cordPaths = cord
+    ? {
+        left: cord.querySelectorAll<SVGPathElement>(
+          '[data-cord-edge-left], [data-cord-tape-left], [data-cord-ticks-left]',
+        ),
+        right: cord.querySelectorAll<SVGPathElement>(
+          '[data-cord-edge-right], [data-cord-tape-right], [data-cord-ticks-right]',
+        ),
+      }
+    : null;
+  /* Cached layout geometry for the cord, refreshed on resize only. */
+  let geo = { wrapW: 0, wrapH: 0, cardLeft: 0, cardTop: 0, cardW: 0, cardH: 0, limitL: 0, limitR: 0 };
+
+  function measure(): void {
+    if (!wrap) return;
+    const rect = pass!.getBoundingClientRect();
+    geo = {
+      wrapW: wrap.clientWidth,
+      wrapH: wrap.clientHeight,
+      cardLeft: pass!.offsetLeft,
+      cardTop: pass!.offsetTop,
+      cardW: pass!.clientWidth,
+      cardH: pass!.clientHeight,
+      /* Carry limits keep the badge inside the viewport (no overflow). */
+      limitL: Math.max(-pass!.clientWidth * 1.15, -(rect.left - 8)),
+      limitR: Math.min(
+        pass!.clientWidth * 1.15,
+        document.documentElement.clientWidth - rect.right - 8,
+      ),
+    };
+    cord?.setAttribute('viewBox', `0 0 ${geo.wrapW} ${geo.wrapH}`);
+    cord?.removeAttribute('preserveAspectRatio');
+  }
+
   const fineHover = window.matchMedia('(hover: hover) and (pointer: fine)');
   const reduced = (): boolean => prefersReducedMotion();
 
-  let angle = 0; // degrees, unbounded; faces sit on multiples of 180
-  let velocity = 0; // deg/s, carried into the flip spring
-  let target = 0; // spring destination, always a multiple of 180
-  let mode: Mode = 'idle';
+  let angle = 0; // flip degrees, unbounded; faces sit on multiples of 180
+  let flipVelocity = 0; // deg/s, carried into the flip spring
+  let flipTarget = 0; // spring destination, always a multiple of 180
+  let flipping = false;
+  let motion: Motion = 'idle';
   let settledFace: Face = 'front'; // face at rest, the only interactive one
   let hovering = false;
   let focused = false;
   let visible = true;
   let raf = 0;
   let lastTime = 0;
-  let resumeTimer: number | undefined;
-  let floatPhase = 0;
-  let floatAmp = 0;
+  let idleTimer: number | undefined;
 
-  /* Tilt, lift, glare position and sheen: the component's own springs. */
+  /* Carry offset from home, its velocity, and pendulum sway (deg). */
+  let offsetX = 0;
+  let offsetY = 0;
+  let offsetVelX = 0;
+  let offsetVelY = 0;
+  let sway = 0;
+  let swayVel = 0;
+  let idlePhase = 0;
+  let idleAmp = 0;
+
+  /* Tilt, lift, glare position and sheen: the FlipCard's own springs. */
   const tiltX = springValue(0, TILT_SPRING);
   const tiltY = springValue(0, TILT_SPRING);
   const lift = springValue(1, LIFT_SPRING);
@@ -104,16 +150,21 @@ export function initPass(): void {
   const glareY = springValue(50, TILT_SPRING);
   const auxSprings = [tiltX, tiltY, lift, sheen, glareX, glareY];
 
-  /* ---- Rendering: transform and opacity only ---- */
+  const totalSway = (): number => sway + Math.sin(idlePhase) * idleAmp;
+
+  /* ---- Rendering: transform and opacity only (plus the cord paths) ---- */
   function render(): void {
     const facing = Math.abs(Math.cos((angle * Math.PI) / 180)); // 1 face-on, 0 edge-on
-    const floatY = Math.sin(floatPhase) * floatAmp;
+    const yaw = clamp(offsetVelX * 0.012, -16, 16); // carried badges turn a little
     card!.style.transform =
-      `translate3d(0, ${floatY.toFixed(2)}px, 0) ` +
+      `translate3d(${offsetX.toFixed(1)}px, ${offsetY.toFixed(1)}px, 0) ` +
+      `rotateZ(${totalSway().toFixed(2)}deg) ` +
       `perspective(var(--pass-perspective)) scale(${lift.value.toFixed(4)}) ` +
-      `rotateX(${tiltX.value.toFixed(2)}deg) rotateY(${(angle + tiltY.value).toFixed(2)}deg)`;
-    /* Shadow: spread and shade from the component (0.08 + 0.92f, 0.1 + 0.9f^2),
-       on top of its 0.45 base opacity. */
+      `rotateX(${tiltX.value.toFixed(2)}deg) rotateY(${(angle + tiltY.value + yaw).toFixed(2)}deg)`;
+    /* Shadow follows the badge, narrows and lightens edge-on
+       (spread/shade from the FlipCard, on its 0.45 base opacity). */
+    pass!.style.setProperty('--pass-shadow-x', `${(offsetX * 0.85).toFixed(1)}px`);
+    pass!.style.setProperty('--pass-shadow-y', `${(offsetY * 0.85).toFixed(1)}px`);
     pass!.style.setProperty('--pass-shadow-scale', (0.08 + 0.92 * facing).toFixed(3));
     pass!.style.setProperty(
       '--pass-shadow-opacity',
@@ -123,6 +174,54 @@ export function initPass(): void {
     pass!.style.setProperty('--pass-glare-x', `${glareX.value.toFixed(1)}%`);
     pass!.style.setProperty('--pass-glare-y', `${glareY.value.toFixed(1)}%`);
     pass!.style.setProperty('--pass-sheen', clamp(sheen.value, 0, 1).toFixed(3));
+    renderCord();
+  }
+
+  /**
+   * The lanyard stays anchored at the top of the hero area and bends to
+   * the clip on the badge's top edge, through carry, throw, sway, tilt
+   * and flip. Two woven tapes (edge, tape, clay ticks share one path per
+   * side); the curve sags when slack and pulls taut carried away.
+   */
+  function renderCord(): void {
+    if (!cordPaths || !geo.cardW) return;
+    const swayRad = (totalSway() * Math.PI) / 180;
+    const tiltRad = (tiltX.value * Math.PI) / 180;
+    const halfH = (geo.cardH / 2) * lift.value;
+    /* Clip centre in wrap coordinates: card centre + carry offset + the
+       top-edge point rotated by sway (rotateZ) and tilt (rotateX).
+       Flip (rotateY) leaves the centred clip in place. */
+    const clipX =
+      geo.cardLeft + geo.cardW / 2 + offsetX + halfH * Math.cos(tiltRad) * Math.sin(swayRad);
+    const clipY =
+      geo.cardTop +
+      geo.cardH / 2 +
+      offsetY -
+      halfH * Math.cos(tiltRad) * Math.cos(swayRad) -
+      2 +
+      /* The clip's translateZ flips away on the back face, projecting it
+         a few px lower; follow it so the cord never detaches. */
+      (1 - Math.cos((angle * Math.PI) / 180)) * 1.6;
+    const centreX = geo.cardLeft + geo.cardW / 2;
+    /* Anchors above the hero area: the tapes run up out of the frame,
+       like a lanyard around a neck just out of shot. */
+    const anchorY = -Math.max(48, geo.cardTop * 0.5);
+    const spread = Math.min(22, geo.cardW * 0.09);
+    const restDist = Math.hypot(spread, geo.cardTop - 2 - anchorY);
+
+    for (const side of [-1, 1] as const) {
+      const ax = centreX + side * spread;
+      const dist = Math.hypot(clipX - ax, clipY - anchorY);
+      const slack = clamp(restDist - dist, 0, 70);
+      const sag = 3 + slack * 0.4;
+      const ctrlX = (ax + clipX) / 2 + side * 5;
+      const ctrlY = (anchorY + clipY) / 2 + sag;
+      const d =
+        `M ${ax.toFixed(1)} ${anchorY.toFixed(1)} ` +
+        `Q ${ctrlX.toFixed(1)} ${ctrlY.toFixed(1)} ${clipX.toFixed(1)} ${clipY.toFixed(1)}`;
+      const paths = side < 0 ? cordPaths.left : cordPaths.right;
+      paths.forEach((path) => path.setAttribute('d', d));
+    }
   }
 
   /* ---- Face state: aria-pressed, inert, announcements ---- */
@@ -130,7 +229,7 @@ export function initPass(): void {
     pass!.setAttribute('aria-pressed', String(face === 'back'));
   }
 
-  /* A face is interactive only while the card rests on it. */
+  /* A face is interactive only while the badge rests on it, at home. */
   function setSettled(face: Face): void {
     settledFace = face;
     setShown(face);
@@ -151,6 +250,30 @@ export function initPass(): void {
     delete pass!.dataset.face;
   }
 
+  /* Settle once the badge is home, still, and on a readable face. */
+  function maybeSettle(): void {
+    if (motion !== 'idle' || flipping) return;
+    setSettled(isBack(flipTarget) ? 'back' : 'front');
+    scheduleNudge();
+  }
+
+  /* ---- Idle invitation: a small sway after a quiet spell ---- */
+  function scheduleNudge(): void {
+    window.clearTimeout(idleTimer);
+    if (reduced()) return;
+    idleTimer = window.setTimeout(() => {
+      if (motion !== 'idle' || flipping || hovering || focused || !visible || document.hidden) {
+        return;
+      }
+      swayVel += 16; // a gentle pendulum nudge, then it settles again
+      startLoop();
+    }, NUDGE_MS);
+  }
+
+  function interacted(): void {
+    window.clearTimeout(idleTimer);
+  }
+
   /* ---- Loop ---- */
   function step(now: number): void {
     raf = 0;
@@ -158,50 +281,71 @@ export function initPass(): void {
     const dt = clamp((now - lastTime) / 1000, 0, 1 / 30);
     lastTime = now;
 
-    /* Float: full while auto-rotating, a whisper while read, none in hand. */
-    const floatTarget = mode === 'auto' ? 7 : mode === 'idle' ? 2.5 : 0;
-    floatAmp += (floatTarget - floatAmp) * Math.min(1, dt * 3);
-    floatPhase += dt * 1.6;
+    /* Idle sway: a whisper at rest, stilled by hover/focus for reading,
+       none in hand. The flip angle itself never moves on its own. */
+    const ampTarget = motion === 'idle' && !hovering && !focused ? IDLE_SWAY : 0;
+    idleAmp += (ampTarget - idleAmp) * Math.min(1, dt * 2.5);
+    idlePhase += dt * 1.4;
 
-    if (mode === 'auto') {
-      angle += AUTO_SPEED * dt;
-      setShown(isBack(angle) ? 'back' : 'front');
-    }
-
-    /* Sub-step every spring so a dropped frame cannot make one explode. */
     const steps = Math.max(1, Math.ceil(dt / (1 / 240)));
     const h = dt / steps;
     for (let i = 0; i < steps; i++) {
-      if (mode === 'spring') {
+      if (flipping) {
         const accel =
-          (-FLIP_SPRING.stiffness * (angle - target) - FLIP_SPRING.damping * velocity) /
+          (-FLIP_SPRING.stiffness * (angle - flipTarget) - FLIP_SPRING.damping * flipVelocity) /
           FLIP_SPRING.mass;
-        velocity += accel * h;
-        angle += velocity * h;
+        flipVelocity += accel * h;
+        angle += flipVelocity * h;
+      }
+      if (motion === 'carry') {
+        /* Pendulum sway chases an angle set by offset and hand speed. */
+        const swayTarget = clamp(offsetX * 0.03 - offsetVelX * 0.006, -14, 14);
+        swayVel += ((swayTarget - sway) * 90 - swayVel * 9) * h;
+        sway += swayVel * h;
+      } else if (motion === 'return') {
+        offsetVelX += (-HOME_SPRING.stiffness * offsetX - HOME_SPRING.damping * offsetVelX) * h;
+        offsetVelY += (-HOME_SPRING.stiffness * offsetY - HOME_SPRING.damping * offsetVelY) * h;
+        offsetX += offsetVelX * h;
+        offsetY += offsetVelY * h;
+        /* Pendulum: sway chases the offset, so overshoot home reads as
+           a proper swing on the cord, not a slide. */
+        const swayTarget = clamp(offsetX * 0.045, -16, 16);
+        swayVel +=
+          ((swayTarget - sway) * SWAY_SPRING.stiffness - SWAY_SPRING.damping * swayVel) * h;
+        sway += swayVel * h;
+      } else if (Math.abs(sway) > 0.001 || Math.abs(swayVel) > 0.001) {
+        /* Leftover sway (nudge, arrow push) decays on the same spring. */
+        swayVel += (-SWAY_SPRING.stiffness * sway - SWAY_SPRING.damping * swayVel) * h;
+        sway += swayVel * h;
       }
       for (const s of auxSprings) stepSpring(s, h);
     }
 
-    if (mode === 'spring' && Math.abs(angle - target) < 0.05 && Math.abs(velocity) < 2) {
-      angle = ((target % 360) + 360) % 360;
-      target = angle;
-      velocity = 0;
-      mode = 'idle';
-      render();
-      setSettled(isBack(target) ? 'back' : 'front');
-      scheduleResume();
-    } else {
-      render();
+    if (flipping && Math.abs(angle - flipTarget) < 0.05 && Math.abs(flipVelocity) < 2) {
+      angle = ((flipTarget % 360) + 360) % 360;
+      flipTarget = angle;
+      flipVelocity = 0;
+      flipping = false;
+      maybeSettle();
+    }
+    if (
+      motion === 'return' &&
+      Math.abs(offsetX) < 0.4 &&
+      Math.abs(offsetY) < 0.4 &&
+      Math.abs(offsetVelX) < 6 &&
+      Math.abs(offsetVelY) < 6 &&
+      Math.abs(sway) < 0.15 &&
+      Math.abs(swayVel) < 1.5
+    ) {
+      offsetX = offsetY = offsetVelX = offsetVelY = sway = swayVel = 0;
+      motion = 'idle';
+      maybeSettle();
     }
 
-    /* Keep running while floating (auto or idle) or any spring is awake;
-       in hand, pointermove renders directly. */
-    const awake =
-      mode === 'auto' ||
-      mode === 'spring' ||
-      mode === 'idle' ||
-      auxSprings.some((s) => !springAtRest(s));
-    if (awake && mode !== 'drag') raf = requestAnimationFrame(step);
+    render();
+    /* The idle sway keeps the loop alive while the badge is on screen;
+       in hand, pointermove renders and the loop eases the springs. */
+    raf = requestAnimationFrame(step);
   }
 
   function startLoop(): void {
@@ -216,49 +360,26 @@ export function initPass(): void {
     raf = 0;
   }
 
-  /* ---- Auto-rotation: pause on hover/focus, resume after a beat ---- */
-  function startAuto(): void {
-    if (reduced() || hovering || focused || grip) return;
-    if (mode !== 'idle') return;
-    mode = 'auto';
-    setMoving();
-    startLoop();
-  }
-
-  function scheduleResume(delay = RESUME_MS): void {
-    window.clearTimeout(resumeTimer);
-    if (reduced()) return;
-    resumeTimer = window.setTimeout(startAuto, delay);
-  }
-
-  function parkOnNearestFace(): void {
-    window.clearTimeout(resumeTimer);
-    if (mode === 'auto') settle(snap(angle), AUTO_SPEED);
-  }
-
   /* ---- FlipCard actions ---- */
-  function settle(to: number, releaseVelocity: number): void {
-    target = to;
-    velocity = releaseVelocity;
-    mode = 'spring';
-    setMoving();
-    setShown(isBack(to) ? 'back' : 'front');
-    startLoop();
-  }
-
-  function flip(): void {
-    window.clearTimeout(resumeTimer);
+  function flip(direction = 1): void {
+    interacted();
     if (reduced()) {
       angle = settledFace === 'front' ? 180 : 0;
-      target = angle;
-      velocity = 0;
-      mode = 'idle';
+      flipTarget = angle;
+      flipVelocity = 0;
+      flipping = false;
+      render();
       setSettled(settledFace === 'front' ? 'back' : 'front');
       return;
     }
-    /* The component flips from its target face, back toward the front. */
-    const base = mode === 'auto' ? snap(angle) : target;
-    settle(isBack(base) ? base - 180 : base + 180, 0);
+    /* The component flips from its target face, back toward the front;
+       arrow keys force the direction instead. */
+    const base = flipTarget;
+    flipTarget = direction === 0 ? (isBack(base) ? base - 180 : base + 180) : base + 180 * direction;
+    flipping = true;
+    setMoving();
+    setShown(isBack(flipTarget) ? 'back' : 'front');
+    startLoop();
   }
 
   function rest(): void {
@@ -269,38 +390,38 @@ export function initPass(): void {
     startLoop();
   }
 
-  /* ---- Pointer: click flips, horizontal drag turns by hand ---- */
+  /* ---- Pointer: drag carries, a press without movement flips ---- */
   interface Grip {
     id: number;
     x: number;
-    base: number;
+    y: number;
+    baseX: number;
+    baseY: number;
     moved: boolean;
     slop: number;
-    hist: { t: number; v: number }[];
+    hist: { t: number; x: number; y: number }[];
   }
   let grip: Grip | null = null;
 
   pass.addEventListener('pointerdown', (event) => {
-    /* Back-face controls keep their own clicks while the card rests there. */
+    /* Back-face controls keep their own clicks while the badge rests there. */
     if ((event.target as HTMLElement).closest('a, button')) return;
     if (event.button !== 0 || grip) return;
-    window.clearTimeout(resumeTimer);
+    interacted();
     try {
       pass.setPointerCapture(event.pointerId);
     } catch {
       /* capture is best-effort */
     }
-    /* Stop wherever the card is (auto-rotation included) and hold it. */
-    if (mode === 'auto') target = snap(angle);
-    mode = 'idle';
-    velocity = 0;
     grip = {
       id: event.pointerId,
       x: event.clientX,
-      base: angle,
+      y: event.clientY,
+      baseX: offsetX,
+      baseY: offsetY,
       moved: false,
       slop: event.pointerType === 'touch' ? SLOP.coarse : SLOP.fine,
-      hist: [],
+      hist: [{ t: performance.now(), x: offsetX, y: offsetY }],
     };
     if (!reduced()) lift.target = PRESS_SCALE;
     startLoop();
@@ -309,10 +430,17 @@ export function initPass(): void {
   pass.addEventListener('pointermove', (event) => {
     if (grip && grip.id === event.pointerId) {
       const dx = event.clientX - grip.x;
+      const dy = event.clientY - grip.y;
       if (!grip.moved) {
-        if (Math.abs(dx) < grip.slop || reduced()) return;
+        if (reduced()) return;
+        /* Touch: a mostly-vertical move is a scroll (pan-y takes it and
+           cancels us); horizontal/diagonal movement picks the badge up. */
+        if (event.pointerType === 'touch' && Math.abs(dy) > Math.abs(dx) * 1.2) return;
+        if (Math.hypot(dx, dy) < grip.slop) return;
         grip.moved = true;
-        mode = 'drag';
+        motion = 'carry';
+        offsetVelX = 0;
+        offsetVelY = 0;
         lift.target = HOVER_SCALE;
         tiltX.target = 0;
         tiltY.target = 0;
@@ -321,14 +449,20 @@ export function initPass(): void {
         pass.setAttribute('data-dragging', '');
         pass.dataset.cursor = 'drag';
       }
-      const span = Math.max(1, pass.getBoundingClientRect().width);
-      angle = grip.base + (dx / span) * 180; // 180deg per card width
-      setShown(isBack(angle) ? 'back' : 'front');
+      /* Carry within the hero's reach; the cord stretches with it. */
+      offsetX = clamp(grip.baseX + dx, geo.limitL, geo.limitR);
+      offsetY = clamp(grip.baseY + dy, -geo.cardTop * 0.55, geo.cardH * 0.55);
       const now = performance.now();
-      grip.hist.push({ t: now, v: angle });
+      grip.hist.push({ t: now, x: offsetX, y: offsetY });
       while (grip.hist.length > 2 && now - grip.hist[0].t > HISTORY_MS) grip.hist.shift();
-      render();
-      startLoop(); // aux springs (lift/tilt) keep easing while dragging
+      const first = grip.hist[0];
+      const last = grip.hist[grip.hist.length - 1];
+      if (last.t > first.t) {
+        offsetVelX = ((last.x - first.x) / (last.t - first.t)) * 1000;
+        offsetVelY = ((last.y - first.y) / (last.t - first.t)) * 1000;
+      }
+      render(); // cord follows the hand in the same frame
+      startLoop();
       return;
     }
 
@@ -360,25 +494,26 @@ export function initPass(): void {
     else if (!reduced()) lift.target = HOVER_SCALE;
 
     if (!held.moved) {
-      /* A press without movement flips (flipOnClick). */
-      if (!cancelled) flip();
-      else if (!reduced()) settle(target, 0);
-      scheduleResume(event.pointerType === 'touch' ? TOUCH_RESUME_MS : RESUME_MS);
+      /* A press without movement flips (flipOnClick); a cancelled press
+         (scroll took over) does nothing. */
+      if (!cancelled) flip(0);
       return;
     }
 
-    /* Flick: project the release velocity, land on the nearest face. */
-    let releaseVelocity = 0;
+    /* Throw: release velocity rides into the pendulum spring home. */
+    let throwX = 0;
+    let throwY = 0;
     const first = held.hist[0];
     const last = held.hist[held.hist.length - 1];
     if (!cancelled && first && last && last.t > first.t && performance.now() - last.t < 60) {
-      releaseVelocity = ((last.v - first.v) / (last.t - first.t)) * 1000;
+      throwX = clamp(((last.x - first.x) / (last.t - first.t)) * 1000, -MAX_THROW, MAX_THROW);
+      throwY = clamp(((last.y - first.y) / (last.t - first.t)) * 1000, -MAX_THROW, MAX_THROW);
     }
-    const to = cancelled
-      ? target
-      : clamp(snap(angle + releaseVelocity * FLING), snap(angle) - 180, snap(angle) + 180);
-    settle(to, releaseVelocity);
-    scheduleResume(event.pointerType === 'touch' ? TOUCH_RESUME_MS : RESUME_MS);
+    offsetVelX = throwX;
+    offsetVelY = throwY;
+    swayVel += throwX * 0.02;
+    motion = 'return';
+    startLoop();
   }
 
   pass.addEventListener('pointerup', (event) => release(event, false));
@@ -390,49 +525,57 @@ export function initPass(): void {
   pass.addEventListener('click', (event) => {
     if (event.detail !== 0) return;
     if ((event.target as HTMLElement).closest('a, button')) return;
-    flip();
+    flip(0);
   });
 
   pass.addEventListener('pointerenter', (event) => {
     if (event.pointerType === 'touch') return;
     hovering = true;
-    parkOnNearestFace();
     if (!reduced() && !grip) lift.target = HOVER_SCALE;
     startLoop();
   });
   pass.addEventListener('pointerleave', () => {
     hovering = false;
     if (!grip) rest();
-    scheduleResume();
   });
   pass.addEventListener('focusin', () => {
     focused = true;
-    parkOnNearestFace();
   });
   pass.addEventListener('focusout', (event) => {
     if (pass.contains(event.relatedTarget as Node)) return;
     focused = false;
-    scheduleResume();
   });
 
   /* ---- Keyboard ---- */
   pass.addEventListener('keydown', (event) => {
     if ((event.target as HTMLElement).closest('a, button')) return;
-    if (event.key !== 'Enter' && event.key !== ' ') return;
-    event.preventDefault();
-    if (!event.repeat) flip();
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      if (!event.repeat) flip(0);
+    } else if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+      event.preventDefault();
+      if (event.repeat) return;
+      const direction = event.key === 'ArrowRight' ? 1 : -1;
+      flip(direction);
+      if (!reduced() && motion === 'idle') {
+        /* The push also swings the badge on its cord. */
+        offsetVelX = 300 * direction;
+        swayVel += 10 * direction;
+        motion = 'return';
+        setMoving();
+        startLoop();
+      }
+    }
   });
 
   /* ---- Pause off screen, resume on return ---- */
   const observer = new IntersectionObserver(
     (entries) => {
       visible = entries.some((entry) => entry.isIntersecting);
-      if (visible) {
-        startLoop();
-        if (mode === 'idle') scheduleResume();
-      } else {
+      if (visible) startLoop();
+      else {
         stopLoop();
-        window.clearTimeout(resumeTimer);
+        window.clearTimeout(idleTimer);
       }
     },
     { threshold: 0.15 },
@@ -442,32 +585,43 @@ export function initPass(): void {
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) {
       stopLoop();
-      window.clearTimeout(resumeTimer);
+      window.clearTimeout(idleTimer);
     } else if (visible) {
       startLoop();
-      if (mode === 'idle') scheduleResume();
     }
   });
 
+  if (wrap && 'ResizeObserver' in window) {
+    new ResizeObserver(() => {
+      measure();
+      render();
+    }).observe(wrap);
+  }
+
   reducedMotionQuery.addEventListener('change', () => {
     stopLoop();
-    window.clearTimeout(resumeTimer);
+    window.clearTimeout(idleTimer);
     grip = null;
-    velocity = 0;
-    mode = 'idle';
+    flipping = false;
+    flipVelocity = 0;
+    motion = 'idle';
     angle = settledFace === 'back' ? 180 : 0;
-    target = angle;
-    floatAmp = 0;
+    flipTarget = angle;
+    offsetX = offsetY = offsetVelX = offsetVelY = sway = swayVel = idleAmp = 0;
     for (const s of auxSprings) {
       s.value = s.target = s === lift ? 1 : s === glareX || s === glareY ? 50 : 0;
       s.velocity = 0;
     }
+    measure();
     render();
     setSettled(settledFace);
-    scheduleResume();
+    startLoop();
+    scheduleNudge();
   });
 
+  measure();
   render();
   setSettled('front');
-  scheduleResume(700);
+  startLoop();
+  scheduleNudge();
 }

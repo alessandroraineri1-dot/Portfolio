@@ -17,7 +17,8 @@ const p = c.pages.about;
 <PageHead lang={lang} page="about" label={p.label} heading={p.heading} />
 
 <div class="sheet grid story guides guides--no-h">
-  <figure class="portrait">
+  <figure class="portrait" data-reveal>
+    <span class="marks" aria-hidden="true"><i>+</i><i>×</i><i>×</i><i>+</i></span>
     <Portrait lang={lang} />
     <Copy value={p.portrait.caption} lang={lang} as="figcaption" class="caption-note" />
   </figure>
@@ -26,7 +27,7 @@ const p = c.pages.about;
   </div>
 </div>
 
-<section class="sheet block" aria-labelledby="milestones">
+<section class="sheet block" aria-labelledby="milestones" data-reveal>
   <h2 id="milestones"><SectionLabel label={p.milestones.label} as="span" /></h2>
   <ol class="milestones">
     {
@@ -114,6 +115,7 @@ const p = c.pages.about;
     padding-bottom: var(--space-section);
   }
   .portrait {
+    position: relative;
     display: flex;
     flex-direction: column;
     gap: var(--space-3);

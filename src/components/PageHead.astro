@@ -1,5 +1,8 @@
 ---
-/** Top of a page: the sheet strip, the title and an opening line. */
+/** Top of a page: the sheet strip, the title and an opening line.
+ * Mood batch 2: title and intro resolve from a soft blur on load
+ * (BlurText, React Bits, ported to CSS); skipped when the heading is a
+ * shared-element view transition, so the morph stays clean. */
 import { type Lang } from '@/content';
 import { pages, type PageId } from '@/content/routes';
 import Copy from './Copy.astro';
@@ -22,8 +25,8 @@ const { lang, page, label, heading, intro, vtName } = Astro.props;
     <span>( <DecryptedText text={label} /> )</span>
   </div>
   <div class="grid guides guides--flush">
-    <Copy value={heading} lang={lang} as="h1" class="display t-h1 title" style={vtName ? `view-transition-name: ${vtName}` : undefined} />
-    {intro && <Copy value={intro} lang={lang} as="p" class="lead intro" />}
+    <Copy value={heading} lang={lang} as="h1" class:list={['display', 't-h1', 'title', { 'blur-in': !vtName }]} style={vtName ? `view-transition-name: ${vtName}` : undefined} />
+    {intro && <Copy value={intro} lang={lang} as="p" class="lead intro blur-in blur-in-late" />}
     <slot />
   </div>
 </header>
@@ -42,6 +45,29 @@ const { lang, page, label, heading, intro, vtName } = Astro.props;
   }
   .page-head :global(.intro) {
     max-width: 36ch;
+  }
+  .page-head :global(.blur-in) {
+    animation: head-blur-in var(--dur-reveal) var(--ease) both;
+  }
+  .page-head :global(.blur-in-late) {
+    animation-delay: 140ms;
+  }
+  @keyframes head-blur-in {
+    from {
+      filter: blur(var(--reveal-blur));
+      opacity: 0.3;
+      transform: translateY(0.6rem);
+    }
+    to {
+      filter: blur(0);
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .page-head :global(.blur-in) {
+      animation: none;
+    }
   }
   @media (min-width: 62rem) {
     .page-head .guides { --guide-a: 61.8%; } /* centre of empty col 8: title 1-7, intro 9-12 */
