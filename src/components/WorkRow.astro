@@ -154,6 +154,60 @@ const Heading = heading;
       color: var(--signal);
     }
   }
+  /* Desktop expansion: the hovered/focused project opens up gradually —
+     more air, a larger cover, a bigger name — while siblings recede
+     (the receding rule lives with the home rows). Padding is the one
+     layout property animated, slowly and symmetrically, so neighbours
+     glide instead of jumping; everything else is transform/opacity.
+     Touch keeps every row fully visible and tappable: no hover state. */
+  @media (min-width: 62rem) and (hover: hover) and (pointer: fine) {
+    .row {
+      transition:
+        padding-block var(--dur-row) var(--ease),
+        opacity var(--dur-row) var(--ease);
+    }
+    .thumb,
+    .name,
+    .side,
+    .row :global(.summary) {
+      transition:
+        transform var(--dur-row) var(--ease),
+        opacity var(--dur-row) var(--ease);
+    }
+    .name {
+      transform-origin: left center;
+    }
+    .row:hover,
+    .row:focus-within {
+      padding-block: var(--space-8);
+    }
+    .row:hover .thumb,
+    .row:focus-within .thumb {
+      transform: scale(var(--row-expand));
+      transform-origin: left top;
+    }
+    .row:hover .name,
+    .row:focus-within .name {
+      transform: scale(1.12);
+    }
+    .row:hover :global(.summary),
+    .row:focus-within :global(.summary) {
+      transform: translateY(var(--space-2));
+    }
+    .row:hover .side,
+    .row:focus-within .side {
+      transform: translateX(calc(var(--space-3) * -1));
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .row,
+    .thumb,
+    .name,
+    .side,
+    .row :global(.summary) {
+      transition: none;
+    }
+  }
   .name a {
     transition: color var(--dur-micro) var(--ease);
   }

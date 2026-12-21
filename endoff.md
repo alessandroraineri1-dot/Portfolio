@@ -29,7 +29,7 @@ Tono: professionale, strategico, curioso. Elegante, con il lato giocoso affidato
 | --- | --- | --- |
 | 1 | Design token, layout, header, footer, toggle EN/IT e chiaro/scuro, file di contenuto | Fatta e approvata |
 | 2 | Tutte le pagine con contenuti reali e segnaposto, SEO, immagini di condivisione | Fatta |
-| 3 | Interazioni (vedi sezione 6) | **In corso: fase 3A fatta e revisionata da Alessandro sul link Vercel; primo batch migliorie UI/UX fatto (pipeline sezione 6bis). Restano i punti 2, 4-9 della sezione 6.** |
+| 3 | Interazioni (vedi sezione 6) | **In corso: fase 3A fatta e revisionata da Alessandro sul link Vercel; batch migliorie UI/UX 1 e 2 fatti (pipeline sezione 6bis). Restano i punti 2, 4-6, 8-9 della sezione 6.** |
 | 4 | Verifica di ogni interazione nel browser, poi controlli di accessibilità e performance | Da fare |
 | Dopo | Deploy su Vercel e dominio personalizzato | Da fare, il dominio per ultimo |
 
@@ -169,6 +169,8 @@ Divisa per superficie su richiesta di Alessandro (21/12/2026), così ogni batch 
 - [x] Pass ridotto e centrato (token `--pass-width-mobile`): titolo, pass e invito stanno nella prima schermata a 390x844, intro subito sotto, niente overflow orizzontale.
 - [x] Ritmo hero più stretto (padding e row-gap ridotti), laccio più corto.
 - [x] Didascalia "( Giralo )" mantenuta visibile su touch: è l'equivalente dell'hover.
+- [x] Pass bianco/nero ad alto contrasto anche su mobile, titolo+pass+invito nella prima schermata (batch 2).
+- [x] Animazione metodo (pianta -> grafico -> flusso -> prodotto) leggibile in colonna singola (batch 2).
 - [ ] Revisione menu mobile e gerarchia CV/Menu in header.
 - [ ] Righe progetto mobile: anteprima sempre visibile e target comodi (collegato al punto 7, hover quote).
 - [ ] Verifica su schermi piccoli (360px) e grandi (430px), entrambe le lingue.
@@ -177,15 +179,19 @@ Divisa per superficie su richiesta di Alessandro (21/12/2026), così ogni batch 
 - [x] Hero con meno aria: padding verticale ridotto, pass più grande (token `--pass-width-desktop`) a bilanciare il titolo.
 - [x] Cursore contestuale su tutto il sito con etichette Flip/View/Copy (Drag pronto, da agganciare a un target trascinabile quando esisterà).
 - [x] Didascalia statica sotto il pass rimossa visivamente (resta per screen reader).
+- [x] Cursore a inversione (mix-blend-mode: difference): lettere sotto il disco leggibili in entrambi i temi; etichetta Download/Scarica sui CV header, footer e retro pass (batch 2).
+- [x] Righe progetto home espandibili in hover/focus con transizione graduale, sorelle attenuate; touch invariato (batch 2, copre in parte il punto 7).
+- [x] Hero: più respiro sotto header, titolo in basso a sinistra all'altezza del pass, pass in alto protagonista, più 3D (spessore, ombra, riflesso, inclinazione reattiva a riposo) e nero su bianco / bianco su nero (batch 2).
 - [ ] Transizione di pagina con elemento condiviso (punto 2).
 - [ ] Rail indice di sezione e fasi (punto 4).
-- [ ] Hover con linee di quota sulle righe progetto (punto 7).
+- [ ] Hover con linee di quota sulle righe progetto (punto 7, residuo: espansione già fatta nel batch 2).
 - [ ] Pulsanti magnetici CV/contatto (punto 8) e titolo hero reattivo allo scroll (punto 9).
 
 ### Comuni
 - [x] "5+ years / 5+ anni" allineato in home EN/IT (fatti confermati sezione 5).
 - [x] Ritratto segnaposto: disegno da cartiglio (griglia, quote clay, mirino, monogramma AR) al posto della sagoma generica, in attesa della foto professionale.
 - [x] Header: CV solido ed evidente, toggle lingua/tema più discreti, target touch invariati (44px).
+- [x] Animazione metodo "From physical space to digital product": SVG pianta -> grafico -> flusso -> prodotto, parte in viewport, pausa fuori schermo, reduced motion sul frame finale (batch 2).
 - [ ] Toggle tema con rivelazione circolare (punto 5) e toggle lingua senza salti (punto 6).
 - [ ] Contenuti segnaposto (53 per lingua): testi booking app, landing S&V, progetto personale, experiments, ritratto, disponibilità.
 - [ ] Fase 4: verifica browser completa, accessibilità, Lighthouse mobile.
@@ -257,5 +263,6 @@ Stack: **Astro** (sito statico) invece del Next.js suggerito dal brief, scelto p
 | 16/11/2026 | Claude | Fase 1: token, layout, header, footer, toggle, file di contenuto |
 | 16/11/2026 | Claude | Fase 2: tutte le pagine, Fraunces, risultati protetti, SEO e immagini di condivisione |
 | 21/12/2026 | Claude | Risultati confermati mostrati come numeri (booking app, landing S&V); creato questo file |
+| 21/12/2026 | Gigio | Batch UI/UX 2: cursore Download/Scarica sui CV e disco a inversione (lettere leggibili sotto), righe progetto home espandibili hover/focus, animazione metodo pianta->grafico->flusso->prodotto, hero desktop con titolo in basso e pass in alto più 3D nero/bianco. Check/build/contrasto verdi, 23/23 prove browser. Commit locale, push a cura del parent |
 | 21/12/2026 | Gigio | Batch UI/UX 1: 5+ anni allineato, pipeline Mobile/Desktop/Comuni (sezione 6bis), pass mobile ridotto/centrato, hero desktop con meno aria, cursore contestuale Flip/View/Copy, didascalia pass solo su touch, ritratto-disegno, header CV solido. Check/build/contrasto verdi, 14/14 prove browser. Commit locale, push a cura del parent via connettore |
 | 21/12/2026 | Gigio | Fase 3A: fondamenta motion (`src/scripts/motion.ts`), pass rotante completo (trascinamento, inerzia, molla, tastiera, reduced motion), CV PDF EN/IT in `public/cv/` con percorsi in `site.ts`. Check/build/contrasto verdi, prova browser desktop/mobile EN/IT chiaro/scuro. Commit locale, push in attesa di autorizzazione GitHub di Alessandro |

@@ -1,0 +1,262 @@
+---
+/**
+ * Method evolution (home, "From physical space to digital product"):
+ * a floor plan morphs into a chart, then a workflow, then a digital
+ * product — the design-thinking path drawn in the site's own language
+ * (clay for the physical layer, signal blue for the digital one).
+ * Pure SVG/CSS; the loop runs only while on screen (data-playing is
+ * toggled by an IntersectionObserver in src/scripts/site.ts) and
+ * reduced motion rests on the final product frame.
+ */
+import { getCopy, type Lang } from '@/content';
+interface Props {
+  lang: Lang;
+}
+const method = getCopy(Astro.props.lang).pages.home.method;
+---
+
+<figure class="evolution" data-evolution role="img" aria-label={method.evolutionLabel}>
+  <svg viewBox="0 0 640 360" aria-hidden="true" focusable="false">
+    <!-- 1 · Floor plan: rooms, a door swing, dimension ticks (clay) -->
+    <g class="frame frame-plan">
+      <rect class="plan-wall" x="150" y="60" width="340" height="240" />
+      <path class="plan-wall" d="M320 60v130M320 190h170M150 210h110" />
+      <path class="plan-door" d="M260 210a44 44 0 0 1 44-44M260 210v-44" />
+      <circle class="plan-dot" cx="235" cy="135" r="5" />
+      <circle class="plan-dot" cx="405" cy="125" r="5" />
+      <circle class="plan-dot" cx="405" cy="245" r="5" />
+      <path class="dim" d="M150 330h340M150 322v16M490 322v16M320 322v16" />
+      <path class="dim" d="M118 60v240M110 60h16M110 300h16" />
+    </g>
+
+    <!-- 2 · Chart: axes, bars and a rising line (signal) -->
+    <g class="frame frame-chart">
+      <path class="axis" d="M150 60v240h340" />
+      <path class="grid" d="M150 120h340M150 180h340M150 240h340" />
+      <rect class="bar" x="190" y="220" width="42" height="80" />
+      <rect class="bar" x="262" y="190" width="42" height="110" />
+      <rect class="bar" x="334" y="150" width="42" height="150" />
+      <rect class="bar" x="406" y="105" width="42" height="195" />
+      <path class="trend" d="M190 235 L283 200 L355 160 L448 95" />
+      <circle class="node" cx="190" cy="235" r="6" />
+      <circle class="node" cx="283" cy="200" r="6" />
+      <circle class="node" cx="355" cy="160" r="6" />
+      <circle class="node" cx="448" cy="95" r="6" />
+    </g>
+
+    <!-- 3 · Workflow: nodes and connectors -->
+    <g class="frame frame-flow">
+      <path class="link" d="M205 180h70M345 180h70M275 180c30-70 40-70 70-70M275 180c30 70 40 70 70 70M415 110c35 0 35 30 35 70M415 250c35 0 35-30 35-70" />
+      <rect class="flow-box" x="130" y="145" width="80" height="70" rx="6" />
+      <circle class="flow-node" cx="310" cy="180" r="34" />
+      <rect class="flow-box" x="345" y="78" width="70" height="64" rx="6" />
+      <rect class="flow-box" x="345" y="218" width="70" height="64" rx="6" />
+      <rect class="flow-box is-final" x="450" y="145" width="80" height="70" rx="6" />
+      <circle class="node" cx="170" cy="180" r="6" />
+      <circle class="node" cx="490" cy="180" r="6" />
+    </g>
+
+    <!-- 4 · Digital product: a UI screen -->
+    <g class="frame frame-product">
+      <rect class="screen" x="220" y="40" width="200" height="290" rx="14" />
+      <path class="screen-bar" d="M220 82h200" />
+      <circle class="node" cx="242" cy="61" r="5" />
+      <rect class="ui-line" x="242" y="104" width="120" height="14" rx="3" />
+      <rect class="ui-line is-quiet" x="242" y="130" width="156" height="10" rx="3" />
+      <rect class="ui-card" x="242" y="162" width="72" height="72" rx="6" />
+      <rect class="ui-card" x="326" y="162" width="72" height="72" rx="6" />
+      <rect class="ui-button" x="242" y="256" width="156" height="38" rx="6" />
+      <circle class="ui-check" cx="320" cy="275" r="9" />
+      <path class="ui-tick" d="M315 275l4 4 7-8" />
+    </g>
+  </svg>
+  <ol class="evolution-steps caption" aria-hidden="true">
+    {method.evolutionSteps.map((step, i) => <li style={`--step:${i}`}>{step}</li>)}
+  </ol>
+</figure>
+
+<style>
+  .evolution {
+    margin: 0;
+  }
+  .evolution svg {
+    width: 100%;
+    height: auto;
+  }
+  .frame {
+    opacity: 0;
+    transform-origin: 320px 180px;
+  }
+  /* Paused until the observer says it is on screen. */
+  .evolution[data-playing] .frame,
+  .evolution[data-playing] .evolution-steps li {
+    animation-play-state: running;
+  }
+  .frame,
+  .evolution-steps li {
+    animation: evolution-frame var(--dur-evolution) var(--ease) infinite;
+    animation-play-state: paused;
+  }
+  .frame-chart,
+  .evolution-steps li:nth-child(2) {
+    animation-delay: calc(var(--dur-evolution) / 4);
+  }
+  .frame-flow,
+  .evolution-steps li:nth-child(3) {
+    animation-delay: calc(var(--dur-evolution) / 2);
+  }
+  .frame-product,
+  .evolution-steps li:nth-child(4) {
+    animation-delay: calc(var(--dur-evolution) * 3 / 4);
+  }
+  @keyframes evolution-frame {
+    0% {
+      opacity: 0;
+      transform: scale(0.96) translateY(8px);
+    }
+    6%,
+    20% {
+      opacity: 1;
+      transform: scale(1) translateY(0);
+    }
+    26%,
+    100% {
+      opacity: 0;
+      transform: scale(1.03) translateY(-8px);
+    }
+  }
+  .evolution-steps {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-3);
+    padding-top: var(--space-3);
+    border-top: var(--line) solid var(--hairline);
+    color: var(--ink-2);
+  }
+  .evolution-steps li {
+    animation-name: evolution-step;
+    opacity: 0.45;
+  }
+  @keyframes evolution-step {
+    0%,
+    26%,
+    100% {
+      opacity: 0.45;
+      color: var(--ink-2);
+    }
+    6%,
+    20% {
+      opacity: 1;
+      color: var(--signal);
+    }
+  }
+
+  /* Drawing language: clay = physical, signal = digital. */
+  .plan-wall {
+    fill: none;
+    stroke: var(--clay);
+    stroke-width: 3;
+  }
+  .plan-door {
+    fill: none;
+    stroke: var(--clay);
+    stroke-width: 1.5;
+    stroke-dasharray: 4 4;
+  }
+  .plan-dot {
+    fill: var(--clay);
+  }
+  .dim {
+    fill: none;
+    stroke: var(--clay);
+    stroke-width: 1.25;
+  }
+  .axis {
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 2.5;
+  }
+  .grid {
+    stroke: var(--hairline);
+    stroke-width: 1.25;
+  }
+  .bar {
+    fill: color-mix(in srgb, var(--signal) 28%, transparent);
+    stroke: var(--signal);
+    stroke-width: 1.5;
+  }
+  .trend,
+  .link {
+    fill: none;
+    stroke: var(--signal);
+    stroke-width: 2.5;
+    stroke-linecap: round;
+  }
+  .node {
+    fill: var(--signal);
+  }
+  .flow-box {
+    fill: var(--paper-2);
+    stroke: var(--ink);
+    stroke-width: 2;
+  }
+  .flow-box.is-final {
+    stroke: var(--signal);
+  }
+  .flow-node {
+    fill: none;
+    stroke: var(--signal);
+    stroke-width: 2.5;
+    stroke-dasharray: 5 5;
+  }
+  .screen {
+    fill: var(--paper-2);
+    stroke: var(--ink);
+    stroke-width: 2.5;
+  }
+  .screen-bar {
+    stroke: var(--hairline);
+    stroke-width: 1.5;
+  }
+  .ui-line {
+    fill: var(--ink);
+  }
+  .ui-line.is-quiet {
+    fill: var(--ink-2);
+    opacity: 0.55;
+  }
+  .ui-card {
+    fill: var(--paper);
+    stroke: var(--hairline);
+    stroke-width: 1.5;
+  }
+  .ui-button {
+    fill: var(--signal);
+  }
+  .ui-check {
+    fill: none;
+    stroke: var(--on-signal);
+    stroke-width: 2;
+  }
+  .ui-tick {
+    fill: none;
+    stroke: var(--on-signal);
+    stroke-width: 2;
+    stroke-linecap: round;
+  }
+
+  /* Reduced motion: rest on the finished product, steps all legible. */
+  @media (prefers-reduced-motion: reduce) {
+    .frame,
+    .evolution-steps li {
+      animation: none;
+    }
+    .frame-product {
+      opacity: 1;
+      transform: none;
+    }
+    .evolution-steps li {
+      opacity: 1;
+    }
+  }
+</style>

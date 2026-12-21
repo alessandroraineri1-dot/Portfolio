@@ -124,3 +124,14 @@ initPass();
 
 /* ---- Contextual cursor (desktop fine-hover only) ----------------------------- */
 initCursor();
+
+/* ---- Method evolution: animate only while on screen ---------------------- */
+const evolution = document.querySelector<HTMLElement>('[data-evolution]');
+if (evolution) {
+  new IntersectionObserver(
+    (entries) => {
+      evolution.toggleAttribute('data-playing', entries.some((entry) => entry.isIntersecting));
+    },
+    { threshold: 0.25 },
+  ).observe(evolution);
+}

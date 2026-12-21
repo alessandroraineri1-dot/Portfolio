@@ -6,6 +6,7 @@ import Copy from '@/components/Copy.astro';
 import SectionLabel from '@/components/SectionLabel.astro';
 import WorkRow from '@/components/WorkRow.astro';
 import Pass from '@/components/Pass.astro';
+import MethodEvolution from '@/components/MethodEvolution.astro';
 
 interface Props {
   lang: Lang;
@@ -83,6 +84,7 @@ const stages = c.pages.bookingApp.stages.map((stage) => stage.name);
         }
       </ol>
     </div>
+    <MethodEvolution lang={lang} />
     <div class="hybrid">
       <h3 class="caption annotation">{home.method.hybridHeading}</h3>
       <Copy value={home.method.hybridBody} lang={lang} as="p" class="prose" />
@@ -240,6 +242,13 @@ const stages = c.pages.bookingApp.stages.map((stage) => stage.name);
   .rows {
     border-bottom: var(--line) solid var(--ink);
   }
+  /* While one project expands, the others step back. */
+  @media (min-width: 62rem) and (hover: hover) and (pointer: fine) {
+    .rows:has(:global(.row:hover)) :global(.row:not(:hover)),
+    .rows:has(:global(.row:focus-within)) :global(.row:not(:focus-within)) {
+      opacity: 0.45;
+    }
+  }
 
   .blue {
     padding-block: var(--space-section);
@@ -270,12 +279,20 @@ const stages = c.pages.bookingApp.stages.map((stage) => stage.name);
     }
   }
   @media (min-width: 62rem) {
-    /* Desktop: less air, pass carries more weight against the statement. */
+    /* Desktop: air under the header; the pass hangs high and proud as
+       the playable object, the statement starts lower-left, roughly at
+       the pass's height, like a book title under its cover object. */
     .top {
       grid-template-rows: auto auto;
       align-items: start;
       row-gap: var(--space-5);
-      padding-block: clamp(2rem, 3.5vw, 3.5rem) var(--space-6);
+      padding-block: clamp(4rem, 7vw, 7.5rem) var(--space-7);
+    }
+    .hero :global(.statement) {
+      margin-top: clamp(3.5rem, 6vw, 6.5rem);
+    }
+    .top :global(.pass-wrap) {
+      margin-top: calc(var(--space-7) * -1);
     }
     .hero {
       padding-bottom: var(--space-5);
@@ -303,6 +320,10 @@ const stages = c.pages.bookingApp.stages.map((stage) => stage.name);
     }
     .hybrid {
       grid-column: 8 / -1;
+    }
+    .method :global(.evolution) {
+      grid-column: 1 / span 6;
+      align-self: center;
     }
     .blue :global(.blue-heading) {
       grid-column: 1 / span 7;

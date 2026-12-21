@@ -75,7 +75,8 @@
       "flip": "Flip",
       "view": "View",
       "copy": "Copy",
-      "drag": "Drag"
+      "drag": "Drag",
+      "download": "Download"
     },
     "nextCase": "Next case",
     "allWork": "All work",
@@ -127,6 +128,13 @@
         "body": "It is the base I start from and the perimeter I work in: empathize, define, ideate, prototype, test and deliver. Every case on this site follows those five stages.",
         "hybridHeading": "From physical space to digital product",
         "hybridBody": "I studied Interior Design, then Strategic Design, then moved to digital products. Moving from physical spaces to digital products changed the medium but kept the same interest: how people navigate systems, and how design makes those systems work better.",
+        "evolutionLabel": "From a physical space to a digital product, in four steps",
+        "evolutionSteps": [
+          "Space",
+          "Chart",
+          "Flow",
+          "Product"
+        ],
         "stagesLabel": "The five stages"
       },
       "work": {

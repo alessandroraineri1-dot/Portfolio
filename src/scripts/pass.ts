@@ -12,7 +12,7 @@
  */
 import { clamp, prefersReducedMotion, readSpring, reducedMotionQuery } from './motion';
 
-type Mode = 'idle' | 'drag' | 'inertia' | 'spring' | 'nudge';
+type Mode = 'idle' | 'drag' | 'inertia' | 'spring' | 'nudge' | 'tilt';
 
 const DEG_PER_PX = 0.65; // drag sensitivity: a card-width swipe is most of a half turn
 const MAX_VELOCITY = 1900; // deg/s; with the friction below a hard flick stays under three turns
@@ -40,6 +40,12 @@ export function initPass(): void {
   let idleTimer: number | undefined;
   let nudgeStart = 0;
   let settledFace: 'front' | 'back' = 'front';
+  // Resting tilt: the card leans a few degrees toward the pointer while
+  // idle, like a physical object; it decays away the moment physics runs.
+  let tiltX = 0;
+  let tiltY = 0;
+  let tiltTargetX = 0;
+  let tiltTargetY = 0;
 
   const reduced = () => prefersReducedMotion();
 
@@ -47,7 +53,7 @@ export function initPass(): void {
   function render() {
     const rad = (angle * Math.PI) / 180;
     const facing = Math.abs(Math.cos(rad)); // 1 face-on, 0 edge-on
-    card!.style.transform = `rotateY(${angle.toFixed(2)}deg)`;
+    card!.style.transform = `rotateX(${tiltX.toFixed(2)}deg) rotateY(${(angle + tiltY).toFixed(2)}deg)`;
     // Sheen sweeps across while turning; shadow narrows edge-on.
     pass!.style.setProperty('--pass-sheen', (Math.sin(rad) ** 2 * 0.9).toFixed(3));
     pass!.style.setProperty('--pass-sheen-x', `${(-60 + 120 * ((angle % 180) / 180)).toFixed(1)}%`);
@@ -116,6 +122,17 @@ export function initPass(): void {
         return;
       }
       angle = target + Math.sin(t * Math.PI * 2) * 6 * (1 - t);
+    } else if (mode === 'tilt') {
+      tiltX += (tiltTargetX - tiltX) * 0.12;
+      tiltY += (tiltTargetY - tiltY) * 0.12;
+      render();
+      if (Math.abs(tiltTargetX - tiltX) < 0.05 && Math.abs(tiltTargetY - tiltY) < 0.05) {
+        tiltX = tiltTargetX;
+        tiltY = tiltTargetY;
+        mode = 'idle';
+        render();
+        return;
+      }
     } else {
       return; // idle or dragging: nothing to integrate
     }
@@ -156,6 +173,10 @@ export function initPass(): void {
   /* ---- Actions ---- */
   function flip(direction = 1) {
     interacted();
+    tiltTargetX = 0;
+    tiltTargetY = 0;
+    tiltX = 0;
+    tiltY = 0;
     if (reduced()) {
       angle = settledFace === 'front' ? 180 : 0;
       velocity = 0;
@@ -174,6 +195,10 @@ export function initPass(): void {
 
   function push(direction: number) {
     interacted();
+    tiltTargetX = 0;
+    tiltTargetY = 0;
+    tiltX = 0;
+    tiltY = 0;
     if (reduced()) return;
     velocity = clamp(velocity + 280 * direction, -MAX_VELOCITY, MAX_VELOCITY);
     mode = 'inertia';
@@ -194,6 +219,10 @@ export function initPass(): void {
     dragId = event.pointerId;
     lastX = event.clientX;
     samples = [{ x: event.clientX, t: performance.now() }];
+    tiltTargetX = 0;
+    tiltTargetY = 0;
+    tiltX = 0;
+    tiltY = 0;
     if (!reduced()) {
       mode = 'drag';
       velocity = 0;
@@ -255,6 +284,27 @@ export function initPass(): void {
   pass.addEventListener('dblclick', (event) => {
     if ((event.target as HTMLElement).closest('a, button')) return;
     flip(1);
+  });
+
+  /* ---- Resting tilt toward the pointer (fine hover, idle only) ---- */
+  const fineHover = window.matchMedia('(hover: hover) and (pointer: fine)');
+  pass.addEventListener('pointermove', (event) => {
+    if (dragId !== null || reduced() || !fineHover.matches) return;
+    if (mode !== 'idle' && mode !== 'tilt') return;
+    const rect = pass.getBoundingClientRect();
+    const nx = clamp((event.clientX - rect.left) / rect.width, 0, 1) - 0.5;
+    const ny = clamp((event.clientY - rect.top) / rect.height, 0, 1) - 0.5;
+    tiltTargetY = nx * 14; // ±7deg
+    tiltTargetX = ny * -10; // ±5deg
+    mode = 'tilt';
+    startLoop();
+  });
+  pass.addEventListener('pointerleave', () => {
+    if (mode !== 'idle' && mode !== 'tilt') return;
+    tiltTargetX = 0;
+    tiltTargetY = 0;
+    mode = 'tilt';
+    startLoop();
   });
 
   /* ---- Keyboard ---- */

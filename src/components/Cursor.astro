@@ -2,7 +2,7 @@
 /**
  * Contextual cursor (stage 3, item 3). A small signal-blue dot follows the
  * pointer across the whole site and grows into a labelled disc over targets
- * carrying data-cursor="flip|view|copy|drag". Desktop fine-hover only, and
+ * carrying data-cursor="flip|view|copy|drag|download". Desktop fine-hover only, and
  * never with prefers-reduced-motion; the native cursor stays over text and
  * inputs. Behaviour lives in src/scripts/cursor.ts; without scripts, or on
  * touch, nothing renders and nothing is lost (every label duplicates an
@@ -23,6 +23,7 @@ const labels = getCopy(Astro.props.lang).common.cursor;
   data-label-view={labels.view}
   data-label-copy={labels.copy}
   data-label-drag={labels.drag}
+  data-label-download={labels.download}
 >
   <span class="cursor-label" data-cursor-label></span>
 </div>
@@ -40,8 +41,12 @@ const labels = getCopy(Astro.props.lang).common.cursor;
     height: var(--cursor-label);
     margin: calc(var(--cursor-label) / -2) 0 0 calc(var(--cursor-label) / -2);
     border-radius: 50%;
-    background: var(--signal);
-    color: var(--on-signal);
+    /* Difference blend: the white disc inverts paper and ink alike, so
+       letters passing under it stay legible in both themes; the black
+       label inverts to the paper tone and reads on the inverted disc. */
+    background: var(--cursor-disc);
+    color: var(--cursor-label-ink);
+    mix-blend-mode: difference;
     pointer-events: none;
     opacity: 0;
     transform: translate3d(-100px, -100px, 0) scale(calc(var(--cursor-dot) / var(--cursor-label)));
@@ -55,6 +60,10 @@ const labels = getCopy(Astro.props.lang).common.cursor;
     text-transform: uppercase;
     opacity: 0;
     transition: opacity var(--dur-micro) var(--ease);
+  }
+  .cursor[data-kind='download'] .cursor-label {
+    font-size: 0.625rem;
+    letter-spacing: 0.04em;
   }
   /* Only fine-hover, motion-ok devices ever see it; the script adds
      [data-cursor-on] to <html> under the same conditions. */

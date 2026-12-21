@@ -1,13 +1,13 @@
 /**
  * Contextual cursor (stage 3, item 3 of endoff.md section 6).
  * A dot follows the pointer everywhere; over [data-cursor] targets it grows
- * into a labelled disc (Flip / View / Copy / Drag). Fine-hover devices only,
+ * into a labelled disc (Flip / View / Copy / Drag / Download). Fine-hover devices only,
  * never with prefers-reduced-motion, and the native cursor returns over
  * text and inputs. Only transform and opacity are animated.
  */
 import { prefersReducedMotion, reducedMotionQuery } from './motion';
 
-type CursorKind = 'flip' | 'view' | 'copy' | 'drag';
+type CursorKind = 'flip' | 'view' | 'copy' | 'drag' | 'download';
 
 const fineHover = window.matchMedia('(hover: hover) and (pointer: fine)');
 // Elements where the native cursor (and text selection) must stay in charge.
@@ -38,6 +38,7 @@ export function initCursor(): void {
     view: el.dataset.labelView ?? '',
     copy: el.dataset.labelCopy ?? '',
     drag: el.dataset.labelDrag ?? '',
+    download: el.dataset.labelDownload ?? '',
   };
 
   function render() {
@@ -61,9 +62,11 @@ export function initCursor(): void {
     if (next) {
       label!.textContent = labels[next];
       el!.dataset.state = 'label';
+      el!.dataset.kind = next;
       targetScale = 1;
     } else {
       el!.removeAttribute('data-state');
+      el!.removeAttribute('data-kind');
       targetScale = 0.12;
     }
     kick();

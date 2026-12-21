@@ -16,6 +16,8 @@
   --l-clay: #c8553d; /* "physical" layer, lines only: dimension marks */
   --l-clay-text: #ab432d; /* "physical" layer, text: annotations (clay, darkened to reach AA) */
   --l-hairline: rgb(21 20 18 / 0.15); /* rules between sections: ink at 15% */
+  --l-pass-face: #ffffff; /* the pass is an object: black on white in light */
+  --l-pass-ink: #000000;
 
   /* ---- Palette: dark values ------------------------------------------------- */
   --d-paper: #11100f;
@@ -27,6 +29,8 @@
   --d-clay: #e58a6f;
   --d-clay-text: #e58a6f;
   --d-hairline: rgb(241 237 230 / 0.18); /* ink at 18% */
+  --d-pass-face: #000000; /* white on black in dark */
+  --d-pass-ink: #ffffff;
 
   /* ---- Type ------------------------------------------------------------------ */
   --font-display: 'Fraunces', 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
@@ -88,7 +92,7 @@
   /* The spinning pass: perspective and material values (physics lives in scripts/pass.ts). */
   --pass-perspective: 70rem;
   --pass-sheen-opacity: 0.22;
-  --pass-edge: 4px;
+  --pass-edge: 7px; /* visible card thickness while turning */
   /* Pass size: compact and centred on mobile so title, pass and invite fit
      the first screen; larger on desktop to balance the hero type. */
   --pass-width-mobile: min(11.25rem, 50vw);
@@ -97,6 +101,14 @@
   --cursor-dot: 0.5rem;
   --cursor-label: 4.25rem;
   --cursor-follow: 0.22; /* lerp factor per frame, read by scripts/cursor.ts */
+  /* Difference-blend disc: white over paper/ink inverts both, so letters
+     under the disc stay legible in either theme; the label is black. */
+  --cursor-disc: #ffffff;
+  --cursor-label-ink: #000000;
+  /* Project rows expand on hover/focus (desktop); method evolution loop. */
+  --row-expand: 1.18; /* thumbnail scale while a project row is open */
+  --dur-row: 650ms;
+  --dur-evolution: 9s;
 
   --shadow-soft: 0 1px 1px rgb(21 20 18 / 0.04), 0 10px 30px -12px rgb(21 20 18 / 0.18);
 }
@@ -119,6 +131,8 @@
   --clay: var(--l-clay);
   --clay-text: var(--l-clay-text);
   --hairline: var(--l-hairline);
+  --pass-face: var(--l-pass-face);
+  --pass-ink: var(--l-pass-ink);
   color-scheme: light;
 }
 
@@ -135,6 +149,8 @@
   --clay: var(--d-clay);
   --clay-text: var(--d-clay-text);
   --hairline: var(--d-hairline);
+  --pass-face: var(--d-pass-face);
+  --pass-ink: var(--d-pass-ink);
   color-scheme: dark;
 }
 
@@ -149,6 +165,8 @@
     --clay: var(--d-clay);
     --clay-text: var(--d-clay-text);
     --hairline: var(--d-hairline);
+    --pass-face: var(--d-pass-face);
+    --pass-ink: var(--d-pass-ink);
     color-scheme: dark;
   }
   :root:not([data-theme='light']) [data-surface='invert'],
@@ -162,6 +180,8 @@
     --clay: var(--l-clay);
     --clay-text: var(--l-clay-text);
     --hairline: var(--l-hairline);
+    --pass-face: var(--l-pass-face);
+    --pass-ink: var(--l-pass-ink);
     color-scheme: light;
   }
 }

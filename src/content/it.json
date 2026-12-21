@@ -75,7 +75,8 @@
       "flip": "Giralo",
       "view": "Vedi",
       "copy": "Copia",
-      "drag": "Trascina"
+      "drag": "Trascina",
+      "download": "Scarica"
     },
     "nextCase": "Caso successivo",
     "allWork": "Tutti i progetti",
@@ -127,6 +128,13 @@
         "body": "È la base da cui parto e il perimetro in cui mi muovo: empathize, define, ideate, prototype, test e deliver. Ogni caso di questo sito segue queste cinque fasi.",
         "hybridHeading": "Dallo spazio fisico al prodotto digitale",
         "hybridBody": "Ho studiato Interior Design, poi Strategic Design, e da lì sono passato ai prodotti digitali. Passare dagli spazi fisici ai prodotti digitali ha cambiato il mezzo, non l'interesse: come le persone si orientano nei sistemi, e come il design li fa funzionare meglio.",
+        "evolutionLabel": "Dallo spazio fisico al prodotto digitale, in quattro passaggi",
+        "evolutionSteps": [
+          "Spazio",
+          "Grafico",
+          "Flusso",
+          "Prodotto"
+        ],
         "stagesLabel": "Le cinque fasi"
       },
       "work": {
