@@ -4,6 +4,7 @@ import { getCopy, isPlaceholder, type Lang } from '@/content';
 import { href, pages } from '@/content/routes';
 import { screenImage, type Project } from '@/content/projects';
 import Copy from './Copy.astro';
+import DecryptedText from './DecryptedText.astro';
 import Shot from './Shot.astro';
 import Slot from './Slot.astro';
 
@@ -21,7 +22,7 @@ const screens = 'screens' in p ? (p.screens as Record<string, { alt: string }>) 
 const Heading = heading;
 ---
 
-<article class="row" data-project={project.id} data-cursor="view">
+<article class="row" data-project={project.id} data-cursor="view" data-spotlight data-decrypt-hover>
   <div class="thumb" data-surface={cover ? 'dark' : undefined} style={`view-transition-name: cover-${project.id}`}>
     {
       cover && project.cover ? (
@@ -34,8 +35,8 @@ const Heading = heading;
 
   <div class="main">
     <p class="caption muted">
-      <span class="num">{number}</span>
-      <span class="annotation">{pages[project.id].sheet}</span>
+      <span class="num"><DecryptedText text={number} /></span>
+      <span class="annotation"><DecryptedText text={pages[project.id].sheet} /></span>
       {project.placeholder && <span class="placeholder-mark">{c.common.placeholderProject}</span>}
     </p>
     <Heading class="display t-h2 name" style={`view-transition-name: name-${project.id}`}>
@@ -278,6 +279,73 @@ const Heading = heading;
     transition: color var(--dur-micro) var(--ease);
   }
 
+  /* Spotlight Card (React Bits): soft light follows the pointer, catches
+     the row edge, reaches nearby rows (proximity opacity from
+     reactbits.ts). Behind the content, never over the text; expansion
+     and dimension lines keep working above it. */
+  .row {
+    isolation: isolate;
+  }
+  .row::before,
+  .row::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: var(--spot-opacity, 0);
+  }
+  .row::before {
+    z-index: -1;
+    background: radial-gradient(
+      var(--spotlight-size) circle at var(--spot-x, 50%) var(--spot-y, 50%),
+      var(--spotlight-color),
+      transparent 42%
+    );
+  }
+  .row::after {
+    z-index: 2;
+    background: radial-gradient(
+      calc(var(--spotlight-size) * 0.55) circle at var(--spot-x, 50%) var(--spot-y, 50%),
+      var(--spotlight-edge),
+      transparent 42%
+    );
+    -webkit-mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    mask-composite: exclude;
+    padding: var(--line);
+  }
+  /* Keyboard: a static centred light while the row is focused. */
+  .row:focus-within {
+    --spot-x: 50%;
+    --spot-y: 50%;
+    --spot-opacity: 0.55;
+  }
+  @media (hover: none) {
+    .row::before,
+    .row::after {
+      opacity: 0;
+    }
+    .row:focus-within::before,
+    .row:focus-within::after {
+      opacity: 0.4;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .row::before,
+    .row::after {
+      opacity: 0;
+    }
+    .row:focus-within::before,
+    .row:focus-within::after {
+      opacity: 0.4;
+    }
+  }
+
   @media (min-width: 48rem) {
     .row {
       grid-template-columns: repeat(12, minmax(0, 1fr));
@@ -300,3 +368,8 @@ const Heading = heading;
     }
   }
 </style>
+
+<script>
+  import { initSpotlight } from '@/scripts/reactbits';
+  initSpotlight();
+</script>

@@ -471,6 +471,33 @@ html.theme-vt::view-transition-old(root) {
 html.theme-vt::view-transition-new(root) {
   z-index: 2;
 }
+/* Theme painter: figure and wet edge are captured as their own
+   view-transition groups so they ride above the clipped new root.
+   site.ts animates the groups with composite:'add', adding the walk
+   distance on top of the UA transform that positions each group at
+   its captured rect (replacing it would lose that offset). */
+html.painter-vt .painter-figure {
+  view-transition-name: painter;
+}
+html.painter-vt .painter-edge {
+  view-transition-name: painter-edge;
+}
+html.painter-vt::view-transition-group(painter-edge) {
+  z-index: 3;
+}
+html.painter-vt::view-transition-group(painter) {
+  z-index: 4;
+}
+html.painter-vt::view-transition-old(painter),
+html.painter-vt::view-transition-old(painter-edge) {
+  animation: none;
+  opacity: 0;
+}
+html.painter-vt::view-transition-new(painter),
+html.painter-vt::view-transition-new(painter-edge) {
+  animation: none;
+  opacity: 1;
+}
 
 /* Language switch: the page dissolves out and back in, scroll kept (site.ts). */
 html.lang-leaving body {

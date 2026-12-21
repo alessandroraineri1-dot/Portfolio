@@ -3,6 +3,7 @@
 import { type Lang } from '@/content';
 import { pages, type PageId } from '@/content/routes';
 import Copy from './Copy.astro';
+import DecryptedText from './DecryptedText.astro';
 interface Props {
   lang: Lang;
   page: PageId;
@@ -17,8 +18,8 @@ const { lang, page, label, heading, intro, vtName } = Astro.props;
 
 <header class="page-head sheet">
   <div class="sheet-strip caption">
-    <span class="annotation">{pages[page].sheet}</span>
-    <span>( {label} )</span>
+    <span class="annotation"><DecryptedText text={pages[page].sheet} /></span>
+    <span>( <DecryptedText text={label} /> )</span>
   </div>
   <div class="grid guides guides--flush">
     <Copy value={heading} lang={lang} as="h1" class="display t-h1 title" style={vtName ? `view-transition-name: ${vtName}` : undefined} />

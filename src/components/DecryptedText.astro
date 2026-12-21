@@ -1,0 +1,52 @@
+---
+/**
+ * Decrypted Text (React Bits), ported to Astro: mono labels decode on
+ * entering the viewport and on hover. Screen readers read the real text
+ * via aria-label; animated glyphs are aria-hidden. Behaviour and
+ * parameters in src/scripts/reactbits.ts.
+ */
+interface Props {
+  text: string;
+  class?: string;
+  speed?: number;
+  sequential?: boolean;
+}
+const { text, class: className, speed = 50, sequential = true } = Astro.props;
+---
+
+<span
+  class:list={['decrypted', className]}
+  data-decrypted
+  data-text={text}
+  data-speed={speed}
+  data-sequential={String(sequential)}
+  aria-label={text}
+>
+  <span aria-hidden="true" data-decrypted-inner>{text}</span>
+</span>
+
+<script>
+  import { initDecryptedText } from '@/scripts/reactbits';
+  initDecryptedText();
+</script>
+
+<style is:global>
+  .decrypted {
+    white-space: nowrap;
+  }
+  .decrypted-char {
+    display: inline-block;
+    width: 1ch;
+    text-align: center;
+  }
+  .caption .decrypted-char {
+    margin-right: var(--tracking-caption);
+  }
+  .caption .decrypted-char:last-child {
+    margin-right: 0;
+  }
+  .decrypted-char.is-encrypted {
+    color: var(--clay-text);
+    opacity: 0.8;
+  }
+</style>

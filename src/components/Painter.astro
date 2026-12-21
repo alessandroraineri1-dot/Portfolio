@@ -1,0 +1,97 @@
+---
+/**
+ * Theme painter: on a light/dark switch the little streetwear painter
+ * walks in from the left pushing a long-handled roller and paints the
+ * screen into the new theme (both directions). The figure is a cut-out
+ * sprite rendered from the approved concept; swapping the character
+ * later (creature variant) only means replacing the two sprites.
+ * Behaviour lives in src/scripts/site.ts; without scripts, or with
+ * reduced motion, the theme simply switches instantly.
+ */
+// Sprites stored as base64 text so they ship with the text-only push route.
+import painterDarkB64 from '@/assets/painter/painter-dark.b64.txt?raw';
+import painterLightB64 from '@/assets/painter/painter-light.b64.txt?raw';
+const painterDark = `data:image/webp;base64,${painterDarkB64.replace(/\s/g, '')}`;
+const painterLight = `data:image/webp;base64,${painterLightB64.replace(/\s/g, '')}`;
+---
+
+<div class="painter" data-painter aria-hidden="true">
+  <div class="painter-paint" data-painter-paint></div>
+  <div class="painter-edge" data-painter-edge></div>
+  <div class="painter-figure" data-painter-figure>
+    <img
+      data-painter-img
+      data-src-dark={painterDark}
+      data-src-light={painterLight}
+      alt=""
+      width={706}
+      height={1007}
+      decoding="async"
+    />
+  </div>
+</div>
+
+<style>
+  .painter {
+    position: fixed;
+    inset: 0;
+    z-index: 95;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    overflow: hidden;
+    pointer-events: none;
+    visibility: hidden;
+  }
+  .painter[data-active] {
+    visibility: visible;
+  }
+  /* Fallback paint layer (browsers without view transitions): solid new
+     paper colour behind the roller, faded out once the theme has flipped
+     underneath it. In view-transition browsers the new root snapshot is
+     clipped instead and this layer stays transparent. */
+  .painter-paint {
+    position: absolute;
+    inset: 0;
+    background: var(--painter-paint, var(--paper));
+    clip-path: inset(0 100% 0 0);
+    opacity: 0;
+  }
+  /* Wet edge of the paint front, riding just under the roller. */
+  .painter-edge {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 0.375rem;
+    background: var(--painter-paint, var(--paper));
+    border-radius: 0 60% 45% 0 / 0 6% 9% 0;
+    box-shadow: 0.125rem 0 0.25rem rgb(21 20 18 / 0.15);
+    opacity: 0;
+    will-change: transform;
+  }
+  .painter-figure {
+    position: absolute;
+    left: 0;
+    bottom: env(safe-area-inset-bottom, 0px);
+    width: var(--painter-width);
+    aspect-ratio: 706 / 1007;
+    transform: translate3d(-110%, 0, 0);
+    will-change: transform;
+  }
+  .painter-figure img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    filter: drop-shadow(0 0.75rem 0.75rem rgb(21 20 18 / 0.25));
+  }
+  @media (max-width: 40rem) {
+    .painter-figure {
+      width: var(--painter-width-mobile);
+    }
+  }
+</style>

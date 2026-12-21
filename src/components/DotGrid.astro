@@ -1,0 +1,56 @@
+---
+/**
+ * Dot Grid (React Bits), ported to Astro on canvas: springy dots the
+ * cursor flicks through, click shockwaves, elastic return. The
+ * experiments variant splits the field into A/B variant halves; the hero
+ * variant is a faint field around the badge. Decorative only.
+ * Parameters in src/scripts/reactbits.ts.
+ */
+interface Props {
+  variant: 'experiments' | 'hero';
+  class?: string;
+}
+const { variant, class: className } = Astro.props;
+---
+
+<canvas
+  class:list={['dotgrid', `dotgrid-${variant}`, className]}
+  data-dotgrid
+  data-variant={variant}
+  aria-hidden="true"></canvas>
+
+<script>
+  import { initDotGrids } from '@/scripts/reactbits';
+  initDotGrids();
+</script>
+
+<style>
+  .dotgrid {
+    display: block;
+    pointer-events: none;
+  }
+  .dotgrid-experiments {
+    width: 100%;
+    height: 11rem;
+    border: var(--line) solid var(--hairline);
+    border-radius: var(--radius-2);
+  }
+  /* Faint field in the badge quadrant, below the sheet strip (header and
+     strip stay grid-free). Fades out toward the bottom like the static
+     field it replaces. */
+  .dotgrid-hero {
+    position: absolute;
+    top: calc(var(--space-3) * 2 + var(--text-caption) * 1.4 + var(--line));
+    right: 0;
+    width: 32%;
+    height: 72%;
+    mask-image: linear-gradient(to bottom, black 55%, transparent 96%);
+    -webkit-mask-image: linear-gradient(to bottom, black 55%, transparent 96%);
+  }
+  @media (max-width: 61.99rem) {
+    .dotgrid-hero {
+      width: 72%;
+      height: 62%;
+    }
+  }
+</style>

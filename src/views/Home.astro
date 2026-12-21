@@ -6,6 +6,8 @@ import Copy from '@/components/Copy.astro';
 import SectionLabel from '@/components/SectionLabel.astro';
 import WorkRow from '@/components/WorkRow.astro';
 import Pass from '@/components/Pass.astro';
+import DotGrid from '@/components/DotGrid.astro';
+import DecryptedText from '@/components/DecryptedText.astro';
 import MethodEvolution from '@/components/MethodEvolution.astro';
 
 interface Props {
@@ -27,11 +29,12 @@ const stages = c.pages.bookingApp.stages.map((stage) => stage.name);
 
 <section class="hero sheet" data-hero>
   <div class="sheet-strip caption">
-    <span class="annotation">{pages.home.sheet}</span>
-    <span>{c.identity.role}</span>
-    <span class="muted place">{c.identity.location}</span>
+    <span class="annotation"><DecryptedText text={pages.home.sheet} /></span>
+    <DecryptedText text={c.identity.role} />
+    <span class="muted place"><DecryptedText text={c.identity.location} /></span>
   </div>
 
+  <DotGrid variant="hero" />
   <div class="grid top guides guides--flush guides-hero">
     <div data-hero-title><Copy value={home.hero.statement} lang={lang} as="h1" class="display t-hero statement" /></div>
 
@@ -123,24 +126,8 @@ const stages = c.pages.bookingApp.stages.map((stage) => stage.name);
     position: relative;
     padding-bottom: var(--space-6);
   }
-  /* Dot field only in the badge quadrant (right area on desktop, behind
-     the pass on mobile): the grid describes this composition, it is not
-     a fixed sheet behind everything. Static, no parallax. It starts
-     below the sheet strip: header and strip stay grid-free (Alessandro,
-     21/12/2026). Strip height = its padding + caption line + border. */
-  .hero::before {
-    content: '';
-    position: absolute;
-    top: calc(var(--space-3) * 2 + var(--text-caption) * 1.4 + var(--line));
-    right: 0;
-    width: 30%;
-    height: 72%;
-    pointer-events: none;
-    background-image: radial-gradient(circle, var(--grid-dot) 1px, transparent 1.4px);
-    background-size: var(--grid-dot-gap) var(--grid-dot-gap);
-    mask-image: linear-gradient(to bottom, black 55%, transparent 96%);
-    -webkit-mask-image: linear-gradient(to bottom, black 55%, transparent 96%);
-  }
+  /* Dot Grid (React Bits) in the badge quadrant replaces the static
+     dot field: faint reactive dots around the badge, below the strip. */
   .hero > * {
     position: relative;
   }

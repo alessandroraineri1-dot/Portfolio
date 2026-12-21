@@ -4,6 +4,8 @@ import { getCopy, type Lang } from '@/content';
 import PageHead from '@/components/PageHead.astro';
 import Copy from '@/components/Copy.astro';
 import Protected from '@/components/Protected.astro';
+import DotGrid from '@/components/DotGrid.astro';
+import DecryptedText from '@/components/DecryptedText.astro';
 
 interface Props {
   lang: Lang;
@@ -12,20 +14,18 @@ const { lang } = Astro.props;
 const c = getCopy(lang);
 const p = c.pages.experiments;
 const [hypotheses, pipeline, volume, anatomy] = p.sections;
-// 20 marks for the "20+" tests per year. A count, not a result.
-const marks = Array.from({ length: 20 });
 ---
 
 <PageHead lang={lang} page="experiments" label={p.label} heading={p.heading} intro={p.intro} />
 
 <div class="sheet board guides">
   <section class="panel hypotheses" aria-labelledby="exp-1">
-    <h2 class="panel-title" id="exp-1"><span class="caption num">( 01 )</span><span class="display t-h3">{hypotheses.name}</span></h2>
+    <h2 class="panel-title" id="exp-1"><span class="caption num">( <DecryptedText text="01" /> )</span><span class="display t-h3">{hypotheses.name}</span></h2>
     <Copy value={hypotheses.body} lang={lang} as="p" class="prose" />
   </section>
 
   <section class="panel pipeline" aria-labelledby="exp-2">
-    <h2 class="panel-title" id="exp-2"><span class="caption num">( 02 )</span><span class="display t-h3">{pipeline.name}</span></h2>
+    <h2 class="panel-title" id="exp-2"><span class="caption num">( <DecryptedText text="02" /> )</span><span class="display t-h3">{pipeline.name}</span></h2>
     <Copy value={pipeline.body} lang={lang} as="p" class="prose" />
     <div class="table-wrap" role="region" aria-label={pipeline.name} tabindex="0">
       <table class="caption">
@@ -53,20 +53,17 @@ const marks = Array.from({ length: 20 });
   </section>
 
   <section class="panel volume" aria-labelledby="exp-3">
-    <h2 class="panel-title" id="exp-3"><span class="caption num">( 03 )</span><span class="display t-h3">{volume.name}</span></h2>
+    <h2 class="panel-title" id="exp-3"><span class="caption num">( <DecryptedText text="03" /> )</span><span class="display t-h3">{volume.name}</span></h2>
     <p class="big">
       <span class="display figure">{p.volumeValue}</span>
       <span class="caption">{p.volumeUnit}<br /><span class="muted">{p.brands}</span></span>
     </p>
-    <div class="marks" aria-hidden="true">
-      {marks.map(() => <i />)}
-      <span class="caption">+</span>
-    </div>
+    <DotGrid variant="experiments" />
     <p class="vh">{volume.body}</p>
   </section>
 
   <section class="panel anatomy" aria-labelledby="exp-4">
-    <h2 class="panel-title" id="exp-4"><span class="caption num">( 04 )</span><span class="display t-h3">{anatomy.name}</span></h2>
+    <h2 class="panel-title" id="exp-4"><span class="caption num">( <DecryptedText text="04" /> )</span><span class="display t-h3">{anatomy.name}</span></h2>
     <Copy value={anatomy.body} lang={lang} as="p" class="prose" />
     <ol class="steps caption">
       {
@@ -122,23 +119,6 @@ const marks = Array.from({ length: 20 });
     font-size: clamp(4.5rem, 3rem + 9vw, 9rem);
     line-height: 0.8;
   }
-  .marks {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 4px;
-  }
-  .marks i {
-    width: 0.625rem;
-    height: 1.5rem;
-    background: var(--signal);
-    border-radius: 1px;
-  }
-  .marks .caption {
-    margin-left: var(--space-1);
-    color: var(--signal);
-  }
-
   .table-wrap {
     overflow-x: auto;
   }

@@ -1,6 +1,7 @@
 ---
 /** Editorial section label: "( 01 ) Work". Without a number it reads "( Work )". */
 import type { HTMLTag } from 'astro/types';
+import DecryptedText from './DecryptedText.astro';
 interface Props {
   label: string;
   number?: string;
@@ -12,10 +13,10 @@ const { label, number, as: Tag = 'p' } = Astro.props;
 <Tag class="section-label caption">
   {number ? (
     <>
-      <span class="num">( {number} )</span>
-      <span>{label}</span>
+      <span class="num">( <DecryptedText text={number} /> )</span>
+      <DecryptedText text={label} />
     </>
   ) : (
-    <span>( {label} )</span>
+    <span>( <DecryptedText text={label} /> )</span>
   )}
 </Tag>

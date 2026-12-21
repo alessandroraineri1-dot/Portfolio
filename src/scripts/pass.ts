@@ -1,27 +1,74 @@
 /**
- * The spinning pass (endoff.md section 6).
+ * The badge as a FlipCard (React Bits component supplied by Alessandro,
+ * 21/12/2026), ported faithfully to this Astro site: no React, the same
+ * behaviour and parameters in vanilla TypeScript + rAF springs.
  *
- * A small requestAnimationFrame integrator, no 3D library.
- * The badge floats centred in a 3D wireframe box and auto-rotates
- * slowly; hover or keyboard focus parks it on the nearest readable
- * face, leaving resumes after a short pause. Dragging carries it with
- * the pointer; release springs it back to the box centre with a sway.
- * Flip stays on double click/tap, Enter/Space and arrow pushes.
- * No lanyard (removed on Alessandro's request, 21/12/2026).
+ * FlipCard parameters: axis y, perspective 1100px, flip on click (a press
+ * without movement), horizontal drag turns the card by hand (180deg per
+ * card width) and release springs to the nearest face carrying the flick
+ * velocity (spring stiffness 170, damping 20, slight overshoot), tilt on
+ * hover up to 12deg (spring 240/24, mass 0.6), cursor-following glare at
+ * 0.22 opacity, hover scale 1.03, press scale 0.985, soft shadow that
+ * narrows and lightens edge-on (spread/shade from |cos angle|), pointer
+ * slop 4px fine / 8px touch, touch-action pan-y, Enter/Space to flip,
+ * aria-pressed carries the face.
  *
- * Reduced motion: no inertia, no idle wiggle, faces crossfade.
- * The loop pauses while the card is off screen.
+ * Alessandro's earlier requests stay: the badge floats centred in a sober
+ * display case (pedestal, halo, hint of glass; no wireframe cage, no
+ * lanyard) and auto-rotates slowly on its own axis; hover or keyboard
+ * focus parks it on the nearest readable face, leaving resumes after a
+ * short pause (longer after touch). Back-face links stay clickable while
+ * the back rests; a click anywhere else flips.
+ *
+ * Reduced motion: faces crossfade; no tilt, drag rotation or auto-rotation.
+ * The loop pauses while the card is off screen or the tab is hidden.
  */
-import { clamp, prefersReducedMotion, readSpring, reducedMotionQuery } from './motion';
+import { clamp, prefersReducedMotion, reducedMotionQuery } from './motion';
 
-type Mode = 'idle' | 'auto' | 'carry' | 'return' | 'inertia' | 'spring' | 'tilt';
+type Mode = 'idle' | 'auto' | 'drag' | 'spring';
+type Face = 'front' | 'back';
 
-const MAX_VELOCITY = 1900; // deg/s; with the friction below a hard flick stays under three turns
-const FRICTION = 2.3; // 1/s exponential decay: a strong flick is slow after about a second
-const SPRING_HANDOVER = 150; // deg/s below which the spring takes over from inertia
 const AUTO_SPEED = 26; // deg/s: a face every ~7s while floating
 const RESUME_MS = 900; // pause before auto-rotation resumes after hover
 const TOUCH_RESUME_MS = 4500; // longer after touch, so the back can be read
+
+/* FlipCard constants, verbatim from the component. */
+const SLOP = { fine: 4, coarse: 8 };
+const FLIP_SPRING = { stiffness: 170, damping: 20, mass: 1 };
+const TILT_SPRING = { stiffness: 240, damping: 24, mass: 0.6 };
+const LIFT_SPRING = { stiffness: 320, damping: 26, mass: 1 };
+const TILT_MAX = 12; // deg
+const HOVER_SCALE = 1.03;
+const PRESS_SCALE = 0.985;
+const FLING = 0.16; // s of flick velocity projected past release
+const HISTORY_MS = 90;
+
+interface SpringValue {
+  value: number;
+  velocity: number;
+  target: number;
+  stiffness: number;
+  damping: number;
+  mass: number;
+}
+
+const springValue = (
+  value: number,
+  { stiffness, damping, mass }: { stiffness: number; damping: number; mass: number },
+): SpringValue => ({ value, velocity: 0, target: value, stiffness, damping, mass });
+
+/** One semi-implicit Euler step; sub-stepped by the caller. */
+function stepSpring(s: SpringValue, h: number): void {
+  const accel = (-s.stiffness * (s.value - s.target) - s.damping * s.velocity) / s.mass;
+  s.velocity += accel * h;
+  s.value += s.velocity * h;
+}
+
+const springAtRest = (s: SpringValue, eps = 0.001): boolean =>
+  Math.abs(s.value - s.target) < eps && Math.abs(s.velocity) < eps * 10;
+
+const snap = (deg: number): number => Math.round(deg / 180) * 180;
+const isBack = (deg: number): boolean => Math.abs(Math.round(deg / 180)) % 2 === 1;
 
 export function initPass(): void {
   const pass = document.querySelector<HTMLElement>('[data-pass]');
@@ -31,404 +78,336 @@ export function initPass(): void {
   if (!pass || !card || !front || !back) return;
 
   const status = document.querySelector<HTMLElement>('[data-pass-status]');
-  const spring = readSpring();
+  const fineHover = window.matchMedia('(hover: hover) and (pointer: fine)');
+  const reduced = (): boolean => prefersReducedMotion();
+
   let angle = 0; // degrees, unbounded; faces sit on multiples of 180
-  let velocity = 0; // deg/s
+  let velocity = 0; // deg/s, carried into the flip spring
   let target = 0; // spring destination, always a multiple of 180
   let mode: Mode = 'idle';
-  let raf = 0;
-  let lastTime = 0;
-  let visible = true;
-  let resumeTimer: number | undefined;
+  let settledFace: Face = 'front'; // face at rest, the only interactive one
   let hovering = false;
   let focused = false;
+  let visible = true;
+  let raf = 0;
+  let lastTime = 0;
+  let resumeTimer: number | undefined;
   let floatPhase = 0;
   let floatAmp = 0;
-  let dragId: number | null = null;
-  let settledFace: 'front' | 'back' = 'front';
-  // Resting tilt: the card leans a few degrees toward the pointer while
-  // idle, like a physical object; it decays away the moment physics runs.
-  let tiltX = 0;
-  let tiltY = 0;
-  let tiltTargetX = 0;
-  let tiltTargetY = 0;
-  // Carry drag: offset from home, its velocity, and pendulum sway (deg).
-  let offsetX = 0;
-  let offsetY = 0;
-  let offsetVelX = 0;
-  let offsetVelY = 0;
-  let sway = 0;
-  let swayVel = 0;
 
-  const reduced = () => prefersReducedMotion();
+  /* Tilt, lift, glare position and sheen: the component's own springs. */
+  const tiltX = springValue(0, TILT_SPRING);
+  const tiltY = springValue(0, TILT_SPRING);
+  const lift = springValue(1, LIFT_SPRING);
+  const sheen = springValue(0, LIFT_SPRING);
+  const glareX = springValue(50, TILT_SPRING);
+  const glareY = springValue(50, TILT_SPRING);
+  const auxSprings = [tiltX, tiltY, lift, sheen, glareX, glareY];
 
   /* ---- Rendering: transform and opacity only ---- */
-  function render() {
-    const rad = (angle * Math.PI) / 180;
-    const facing = Math.abs(Math.cos(rad)); // 1 face-on, 0 edge-on
-    const yaw = clamp(offsetVelX * 0.012, -16, 16);
+  function render(): void {
+    const facing = Math.abs(Math.cos((angle * Math.PI) / 180)); // 1 face-on, 0 edge-on
+    const floatY = Math.sin(floatPhase) * floatAmp;
     card!.style.transform =
-      `translate3d(${offsetX.toFixed(1)}px, ${(offsetY + Math.sin(floatPhase) * floatAmp).toFixed(1)}px, 0) ` +
-      `rotateZ(${sway.toFixed(2)}deg) rotateX(${tiltX.toFixed(2)}deg) ` +
-      `rotateY(${(angle + tiltY + yaw).toFixed(2)}deg)`;
-    pass!.style.setProperty('--pass-shadow-x', `${(offsetX * 0.55).toFixed(1)}px`);
-    // Sheen sweeps across while turning; shadow narrows edge-on.
-    pass!.style.setProperty('--pass-sheen', (Math.sin(rad) ** 2 * 0.9).toFixed(3));
-    pass!.style.setProperty('--pass-sheen-x', `${(-60 + 120 * ((angle % 180) / 180)).toFixed(1)}%`);
-    pass!.style.setProperty('--pass-shadow-scale', (0.25 + 0.75 * facing).toFixed(3));
+      `translate3d(0, ${floatY.toFixed(2)}px, 0) ` +
+      `perspective(var(--pass-perspective)) scale(${lift.value.toFixed(4)}) ` +
+      `rotateX(${tiltX.value.toFixed(2)}deg) rotateY(${(angle + tiltY.value).toFixed(2)}deg)`;
+    /* Shadow: spread and shade from the component (0.08 + 0.92f, 0.1 + 0.9f^2),
+       on top of its 0.45 base opacity. */
+    pass!.style.setProperty('--pass-shadow-scale', (0.08 + 0.92 * facing).toFixed(3));
+    pass!.style.setProperty(
+      '--pass-shadow-opacity',
+      (0.45 * (0.1 + 0.9 * facing * facing)).toFixed(3),
+    );
+    pass!.style.setProperty('--pass-edge-opacity', (1 - facing).toFixed(3));
+    pass!.style.setProperty('--pass-glare-x', `${glareX.value.toFixed(1)}%`);
+    pass!.style.setProperty('--pass-glare-y', `${glareY.value.toFixed(1)}%`);
+    pass!.style.setProperty('--pass-sheen', clamp(sheen.value, 0, 1).toFixed(3));
   }
 
-  /* Back controls are live only while the card rests on the back face. */
-  function setSettled(face: 'front' | 'back') {
+  /* ---- Face state: aria-pressed, inert, announcements ---- */
+  function setShown(face: Face): void {
+    pass!.setAttribute('aria-pressed', String(face === 'back'));
+  }
+
+  /* A face is interactive only while the card rests on it. */
+  function setSettled(face: Face): void {
     settledFace = face;
+    setShown(face);
     pass!.dataset.face = face;
     const onBack = face === 'back';
     back!.toggleAttribute('inert', !onBack);
     back!.setAttribute('aria-hidden', String(!onBack));
+    front!.toggleAttribute('inert', onBack);
     front!.setAttribute('aria-hidden', String(onBack));
     if (status) status.textContent = (onBack ? status.dataset.back : status.dataset.front) ?? '';
   }
 
-  function setMoving() {
-    // While turning, neither face is interactive or announced.
+  function setMoving(): void {
     back!.setAttribute('inert', '');
     back!.setAttribute('aria-hidden', 'true');
+    front!.setAttribute('inert', '');
     front!.setAttribute('aria-hidden', 'true');
     delete pass!.dataset.face;
   }
 
   /* ---- Loop ---- */
-  function step(now: number) {
+  function step(now: number): void {
     raf = 0;
-    if (!visible || document.hidden) return;
+    if (!visible || document.hidden || reduced()) return;
     const dt = clamp((now - lastTime) / 1000, 0, 1 / 30);
     lastTime = now;
-    if (mode !== 'auto') floatAmp += (0 - floatAmp) * Math.min(1, dt * 4);
+
+    /* Float: full while auto-rotating, a whisper while read, none in hand. */
+    const floatTarget = mode === 'auto' ? 7 : mode === 'idle' ? 2.5 : 0;
+    floatAmp += (floatTarget - floatAmp) * Math.min(1, dt * 3);
+    floatPhase += dt * 1.6;
 
     if (mode === 'auto') {
-      // Slow self-rotation while floating in the box.
       angle += AUTO_SPEED * dt;
-      floatPhase += dt * 1.6;
-      floatAmp += (7 - floatAmp) * Math.min(1, dt * 3);
-    } else if (mode === 'carry') {
-      // Pendulum: sway chases an angle set by offset and horizontal speed.
-      const swayTarget = clamp(offsetX * 0.035 - offsetVelX * 0.008, -15, 15);
-      swayVel += ((swayTarget - sway) * 90 - swayVel * 9) * dt;
-      sway += swayVel * dt;
-      render();
-    } else if (mode === 'return') {
-      // Spring home with a sway: under-damped on purpose, slight overshoot.
-      const steps = Math.max(1, Math.ceil(dt / (1 / 240)));
-      const h = dt / steps;
-      for (let i = 0; i < steps; i++) {
-        offsetVelX += (-95 * offsetX - 11 * offsetVelX) * h;
-        offsetVelY += (-95 * offsetY - 11 * offsetVelY) * h;
-        offsetX += offsetVelX * h;
-        offsetY += offsetVelY * h;
-        swayVel += (-70 * sway - 6.5 * swayVel) * h;
-        sway += swayVel * h;
-      }
-      render();
-      if (
-        Math.abs(offsetX) < 0.4 && Math.abs(offsetY) < 0.4 &&
-        Math.abs(offsetVelX) < 6 && Math.abs(offsetVelY) < 6 &&
-        Math.abs(sway) < 0.15 && Math.abs(swayVel) < 1.5
-      ) {
-        offsetX = offsetY = offsetVelX = offsetVelY = sway = swayVel = floatAmp = 0;
-        mode = 'idle';
-        render();
-        setSettled(settledFace);
-        scheduleResume();
-        return;
-      }
-    } else if (mode === 'inertia') {
-      angle += velocity * dt;
-      velocity *= Math.exp(-FRICTION * dt);
-      if (Math.abs(velocity) < SPRING_HANDOVER) {
-        target = Math.round(angle / 180) * 180;
-        mode = 'spring';
-      }
-    } else if (mode === 'spring') {
-      // Sub-step the spring so a dropped frame cannot make it explode.
-      const steps = Math.max(1, Math.ceil(dt / (1 / 240)));
-      const h = dt / steps;
-      for (let i = 0; i < steps; i++) {
-        const accel = (-spring.stiffness * (angle - target) - spring.damping * velocity) / spring.mass;
+      setShown(isBack(angle) ? 'back' : 'front');
+    }
+
+    /* Sub-step every spring so a dropped frame cannot make one explode. */
+    const steps = Math.max(1, Math.ceil(dt / (1 / 240)));
+    const h = dt / steps;
+    for (let i = 0; i < steps; i++) {
+      if (mode === 'spring') {
+        const accel =
+          (-FLIP_SPRING.stiffness * (angle - target) - FLIP_SPRING.damping * velocity) /
+          FLIP_SPRING.mass;
         velocity += accel * h;
         angle += velocity * h;
       }
-      if (Math.abs(angle - target) < 0.05 && Math.abs(velocity) < 2) {
-        angle = ((target % 360) + 360) % 360;
-        target = angle;
-        velocity = 0;
-        mode = 'idle';
-        render();
-        setSettled(((target / 180) % 2 + 2) % 2 === 1 ? 'back' : 'front');
-        scheduleResume();
-        return;
-      }
-    } else if (mode === 'tilt') {
-      tiltX += (tiltTargetX - tiltX) * 0.12;
-      tiltY += (tiltTargetY - tiltY) * 0.12;
-      render();
-      if (Math.abs(tiltTargetX - tiltX) < 0.05 && Math.abs(tiltTargetY - tiltY) < 0.05) {
-        tiltX = tiltTargetX;
-        tiltY = tiltTargetY;
-        mode = 'idle';
-        render();
-        return;
-      }
-    } else {
-      return; // idle or dragging: nothing to integrate
+      for (const s of auxSprings) stepSpring(s, h);
     }
 
-    render();
-    raf = requestAnimationFrame(step);
+    if (mode === 'spring' && Math.abs(angle - target) < 0.05 && Math.abs(velocity) < 2) {
+      angle = ((target % 360) + 360) % 360;
+      target = angle;
+      velocity = 0;
+      mode = 'idle';
+      render();
+      setSettled(isBack(target) ? 'back' : 'front');
+      scheduleResume();
+    } else {
+      render();
+    }
+
+    /* Keep running while floating (auto or idle) or any spring is awake;
+       in hand, pointermove renders directly. */
+    const awake =
+      mode === 'auto' ||
+      mode === 'spring' ||
+      mode === 'idle' ||
+      auxSprings.some((s) => !springAtRest(s));
+    if (awake && mode !== 'drag') raf = requestAnimationFrame(step);
   }
 
-  function startLoop() {
-    if (!raf && visible && !document.hidden) {
+  function startLoop(): void {
+    if (!raf && visible && !document.hidden && !reduced()) {
       lastTime = performance.now();
       raf = requestAnimationFrame(step);
     }
   }
 
-  function stopLoop() {
+  function stopLoop(): void {
     if (raf) cancelAnimationFrame(raf);
     raf = 0;
   }
 
   /* ---- Auto-rotation: pause on hover/focus, resume after a beat ---- */
-  function startAuto() {
-    if (reduced() || hovering || focused || dragId !== null) return;
+  function startAuto(): void {
+    if (reduced() || hovering || focused || grip) return;
     if (mode !== 'idle') return;
     mode = 'auto';
     setMoving();
     startLoop();
   }
 
-  function scheduleResume(delay = RESUME_MS) {
+  function scheduleResume(delay = RESUME_MS): void {
     window.clearTimeout(resumeTimer);
     if (reduced()) return;
     resumeTimer = window.setTimeout(startAuto, delay);
   }
 
-  function pauseAuto() {
+  function parkOnNearestFace(): void {
     window.clearTimeout(resumeTimer);
-    if (mode === 'auto') {
-      // Park on the nearest readable face.
-      target = Math.round(angle / 180) * 180;
-      velocity = AUTO_SPEED;
-      mode = 'spring';
-      startLoop();
-    }
+    if (mode === 'auto') settle(snap(angle), AUTO_SPEED);
   }
 
-  function interacted() {
-    window.clearTimeout(resumeTimer);
+  /* ---- FlipCard actions ---- */
+  function settle(to: number, releaseVelocity: number): void {
+    target = to;
+    velocity = releaseVelocity;
+    mode = 'spring';
+    setMoving();
+    setShown(isBack(to) ? 'back' : 'front');
+    startLoop();
   }
 
-  /* ---- Actions ---- */
-  function flip(direction = 1) {
-    interacted();
-    tiltTargetX = 0;
-    tiltTargetY = 0;
-    tiltX = 0;
-    tiltY = 0;
+  function flip(): void {
+    window.clearTimeout(resumeTimer);
     if (reduced()) {
       angle = settledFace === 'front' ? 180 : 0;
+      target = angle;
       velocity = 0;
       mode = 'idle';
       setSettled(settledFace === 'front' ? 'back' : 'front');
-      scheduleResume();
       return;
     }
-    const base = Math.round(angle / 180) * 180;
-    target = base + 180 * direction;
-    if (Math.abs(velocity) < 240) velocity = 240 * direction;
-    mode = 'spring';
-    setMoving();
+    /* The component flips from its target face, back toward the front. */
+    const base = mode === 'auto' ? snap(angle) : target;
+    settle(isBack(base) ? base - 180 : base + 180, 0);
+  }
+
+  function rest(): void {
+    tiltX.target = 0;
+    tiltY.target = 0;
+    sheen.target = 0;
+    lift.target = 1;
     startLoop();
   }
 
-  function push(direction: number) {
-    interacted();
-    tiltTargetX = 0;
-    tiltTargetY = 0;
-    tiltX = 0;
-    tiltY = 0;
-    if (reduced()) return;
-    velocity = clamp(velocity + 280 * direction, -MAX_VELOCITY, MAX_VELOCITY);
-    mode = 'inertia';
-    setMoving();
-    startLoop();
+  /* ---- Pointer: click flips, horizontal drag turns by hand ---- */
+  interface Grip {
+    id: number;
+    x: number;
+    base: number;
+    moved: boolean;
+    slop: number;
+    hist: { t: number; v: number }[];
   }
-
-  /* ---- Pointer drag: carry the badge, release and it swings home ---- */
-  let carrying = false;
-  let startPointerX = 0;
-  let startPointerY = 0;
-  let startOffsetX = 0;
-  let startOffsetY = 0;
-  let samples: { x: number; y: number; t: number }[] = [];
-  let suppressClick = false;
-  let lastTapAt = 0;
-  let tapFlipAt = 0;
-
-  function carryLimits() {
-    return {
-      x: Math.min(230, window.innerWidth * 0.36),
-      up: 90,
-      down: 190,
-    };
-  }
+  let grip: Grip | null = null;
 
   pass.addEventListener('pointerdown', (event) => {
-    // Back-face controls keep their own clicks while the card rests there.
+    /* Back-face controls keep their own clicks while the card rests there. */
     if ((event.target as HTMLElement).closest('a, button')) return;
-    if (event.button !== undefined && event.button !== 0) return;
-    interacted();
-    pauseAuto();
-    dragId = event.pointerId;
-    carrying = false;
-    startPointerX = event.clientX;
-    startPointerY = event.clientY;
-    startOffsetX = offsetX;
-    startOffsetY = offsetY;
-    samples = [{ x: event.clientX, y: event.clientY, t: performance.now() }];
-    tiltTargetX = 0;
-    tiltTargetY = 0;
-    tiltX = 0;
-    tiltY = 0;
-    pass.setPointerCapture(event.pointerId);
+    if (event.button !== 0 || grip) return;
+    window.clearTimeout(resumeTimer);
+    try {
+      pass.setPointerCapture(event.pointerId);
+    } catch {
+      /* capture is best-effort */
+    }
+    /* Stop wherever the card is (auto-rotation included) and hold it. */
+    if (mode === 'auto') target = snap(angle);
+    mode = 'idle';
+    velocity = 0;
+    grip = {
+      id: event.pointerId,
+      x: event.clientX,
+      base: angle,
+      moved: false,
+      slop: event.pointerType === 'touch' ? SLOP.coarse : SLOP.fine,
+      hist: [],
+    };
+    if (!reduced()) lift.target = PRESS_SCALE;
+    startLoop();
   });
 
   pass.addEventListener('pointermove', (event) => {
-    if (event.pointerId !== dragId) return;
-    const now = performance.now();
-    samples.push({ x: event.clientX, y: event.clientY, t: now });
-    samples = samples.filter((s) => now - s.t <= 120);
-    if (reduced()) return;
-
-    const dx = event.clientX - startPointerX;
-    const dy = event.clientY - startPointerY;
-    if (!carrying) {
-      // Threshold, and on touch mostly-vertical moves belong to scroll
-      // (touch-action: pan-y also hands those to the browser).
-      if (Math.hypot(dx, dy) < 7) return;
-      if (event.pointerType === 'touch' && Math.abs(dy) > Math.abs(dx) * 1.6) return;
-      carrying = true;
-      mode = 'carry';
-      velocity = 0;
-      setMoving();
-      pass.setAttribute('data-dragging', '');
-      pass.dataset.cursor = 'drag';
-      startLoop();
+    if (grip && grip.id === event.pointerId) {
+      const dx = event.clientX - grip.x;
+      if (!grip.moved) {
+        if (Math.abs(dx) < grip.slop || reduced()) return;
+        grip.moved = true;
+        mode = 'drag';
+        lift.target = HOVER_SCALE;
+        tiltX.target = 0;
+        tiltY.target = 0;
+        sheen.target = 0;
+        setMoving();
+        pass.setAttribute('data-dragging', '');
+        pass.dataset.cursor = 'drag';
+      }
+      const span = Math.max(1, pass.getBoundingClientRect().width);
+      angle = grip.base + (dx / span) * 180; // 180deg per card width
+      setShown(isBack(angle) ? 'back' : 'front');
+      const now = performance.now();
+      grip.hist.push({ t: now, v: angle });
+      while (grip.hist.length > 2 && now - grip.hist[0].t > HISTORY_MS) grip.hist.shift();
+      render();
+      startLoop(); // aux springs (lift/tilt) keep easing while dragging
+      return;
     }
 
-    const limits = carryLimits();
-    const nextX = clamp(startOffsetX + dx, -limits.x, limits.x);
-    const nextY = clamp(startOffsetY + dy, -limits.up, limits.down);
-    const first = samples[0];
-    const last = samples[samples.length - 1];
-    if (first && last && last.t > first.t) {
-      offsetVelX = ((last.x - first.x) * 1000) / (last.t - first.t);
-      offsetVelY = ((last.y - first.y) * 1000) / (last.t - first.t);
-    }
-    offsetX = nextX;
-    offsetY = nextY;
-    render();
+    /* Tilt + glare follow the cursor (fine hover only, never touch). */
+    if (reduced() || !fineHover.matches || event.pointerType === 'touch') return;
+    const rect = pass.getBoundingClientRect();
+    const px = clamp((event.clientX - rect.left) / rect.width, 0, 1);
+    const py = clamp((event.clientY - rect.top) / rect.height, 0, 1);
+    tiltX.target = (0.5 - py) * 2 * TILT_MAX;
+    tiltY.target = (px - 0.5) * 2 * TILT_MAX;
+    glareX.target = px * 100;
+    glareY.target = py * 100;
+    sheen.target = 1;
+    startLoop();
   });
 
-  function endDrag(event: PointerEvent) {
-    if (event.pointerId !== dragId) return;
-    dragId = null;
+  function release(event: PointerEvent, cancelled: boolean): void {
+    if (!grip || grip.id !== event.pointerId) return;
+    const held = grip;
+    grip = null;
+    try {
+      if (pass!.hasPointerCapture(event.pointerId)) pass!.releasePointerCapture(event.pointerId);
+    } catch {
+      /* already released */
+    }
     pass!.removeAttribute('data-dragging');
     pass!.dataset.cursor = 'flip';
+    if (event.pointerType === 'touch' || !hovering) rest();
+    else if (!reduced()) lift.target = HOVER_SCALE;
 
-    if (reduced()) {
-      // A clear horizontal swipe turns the card over, with a fade.
-      const first = samples[0];
-      const last = samples[samples.length - 1];
-      if (first && last && Math.abs(last.x - first.x) > 48) flip(last.x > first.x ? 1 : -1);
-      else scheduleResume();
-      samples = [];
+    if (!held.moved) {
+      /* A press without movement flips (flipOnClick). */
+      if (!cancelled) flip();
+      else if (!reduced()) settle(target, 0);
+      scheduleResume(event.pointerType === 'touch' ? TOUCH_RESUME_MS : RESUME_MS);
       return;
     }
 
-    if (!carrying) {
-      samples = [];
-      // Pointer capture swallows the native dblclick, so a double tap is
-      // detected here: two quick taps flip the card.
-      const now = performance.now();
-      if (now - lastTapAt < 400) {
-        lastTapAt = 0;
-        tapFlipAt = now;
-        flip(1);
-      } else {
-        lastTapAt = now;
-        scheduleResume(event.pointerType === 'touch' ? TOUCH_RESUME_MS : RESUME_MS);
-      }
-      return;
+    /* Flick: project the release velocity, land on the nearest face. */
+    let releaseVelocity = 0;
+    const first = held.hist[0];
+    const last = held.hist[held.hist.length - 1];
+    if (!cancelled && first && last && last.t > first.t && performance.now() - last.t < 60) {
+      releaseVelocity = ((last.v - first.v) / (last.t - first.t)) * 1000;
     }
-    carrying = false;
-    suppressClick = true;
-    // Release velocity feeds the swing home; cap it so it stays playful.
-    offsetVelX = clamp(offsetVelX, -900, 900);
-    offsetVelY = clamp(offsetVelY, -700, 700);
-    swayVel += clamp(-offsetVelX * 0.045, -55, 55);
-    samples = [];
-    mode = 'return';
-    startLoop();
+    const to = cancelled
+      ? target
+      : clamp(snap(angle + releaseVelocity * FLING), snap(angle) - 180, snap(angle) + 180);
+    settle(to, releaseVelocity);
+    scheduleResume(event.pointerType === 'touch' ? TOUCH_RESUME_MS : RESUME_MS);
   }
 
-  pass.addEventListener('pointerup', endDrag);
-  pass.addEventListener('pointercancel', endDrag);
-  // A carry must not turn into a click on whatever sits under the badge.
+  pass.addEventListener('pointerup', (event) => release(event, false));
+  pass.addEventListener('pointercancel', (event) => release(event, true));
+  pass.addEventListener('lostpointercapture', (event) => release(event, true));
+
+  /* Keyboard-synthesised clicks (detail 0) flip; pointer clicks already
+     flipped on pointerup, and link clicks are never ours to take. */
   pass.addEventListener('click', (event) => {
-    if (!suppressClick) return;
-    suppressClick = false;
-    event.preventDefault();
-    event.stopPropagation();
-  }, true);
-
-  pass.addEventListener('dblclick', (event) => {
+    if (event.detail !== 0) return;
     if ((event.target as HTMLElement).closest('a, button')) return;
-    if (performance.now() - tapFlipAt < 900) return; // already flipped by tap detection
-    flip(1);
+    flip();
   });
 
-  /* ---- Resting tilt toward the pointer (fine hover, idle only) ---- */
-  const fineHover = window.matchMedia('(hover: hover) and (pointer: fine)');
-  pass.addEventListener('pointermove', (event) => {
-    if (dragId !== null || reduced() || !fineHover.matches || !hovering) return;
-    if (mode !== 'idle' && mode !== 'tilt') return;
-    const rect = pass.getBoundingClientRect();
-    const nx = clamp((event.clientX - rect.left) / rect.width, 0, 1) - 0.5;
-    const ny = clamp((event.clientY - rect.top) / rect.height, 0, 1) - 0.5;
-    tiltTargetY = nx * 14; // ±7deg
-    tiltTargetX = ny * -10; // ±5deg
-    mode = 'tilt';
-    startLoop();
-  });
   pass.addEventListener('pointerenter', (event) => {
-    if (event.pointerType !== 'mouse' && event.pointerType !== 'pen') return;
+    if (event.pointerType === 'touch') return;
     hovering = true;
-    pauseAuto();
+    parkOnNearestFace();
+    if (!reduced() && !grip) lift.target = HOVER_SCALE;
+    startLoop();
   });
   pass.addEventListener('pointerleave', () => {
     hovering = false;
-    tiltTargetX = 0;
-    tiltTargetY = 0;
-    if (mode === 'idle' || mode === 'tilt') {
-      mode = 'tilt';
-      startLoop();
-    }
+    if (!grip) rest();
     scheduleResume();
   });
   pass.addEventListener('focusin', () => {
     focused = true;
-    pauseAuto();
+    parkOnNearestFace();
   });
   pass.addEventListener('focusout', (event) => {
     if (pass.contains(event.relatedTarget as Node)) return;
@@ -439,16 +418,9 @@ export function initPass(): void {
   /* ---- Keyboard ---- */
   pass.addEventListener('keydown', (event) => {
     if ((event.target as HTMLElement).closest('a, button')) return;
-    if (event.key === 'Enter' || event.key === ' ') {
-      event.preventDefault();
-      flip(1);
-    } else if (event.key === 'ArrowRight') {
-      event.preventDefault();
-      push(1);
-    } else if (event.key === 'ArrowLeft') {
-      event.preventDefault();
-      push(-1);
-    }
+    if (event.key !== 'Enter' && event.key !== ' ') return;
+    event.preventDefault();
+    if (!event.repeat) flip();
   });
 
   /* ---- Pause off screen, resume on return ---- */
@@ -456,8 +428,8 @@ export function initPass(): void {
     (entries) => {
       visible = entries.some((entry) => entry.isIntersecting);
       if (visible) {
-        if (mode === 'inertia' || mode === 'spring' || mode === 'auto' || mode === 'return' || mode === 'carry') startLoop();
-        else scheduleResume();
+        startLoop();
+        if (mode === 'idle') scheduleResume();
       } else {
         stopLoop();
         window.clearTimeout(resumeTimer);
@@ -472,17 +444,24 @@ export function initPass(): void {
       stopLoop();
       window.clearTimeout(resumeTimer);
     } else if (visible) {
-      if (mode === 'inertia' || mode === 'spring' || mode === 'auto' || mode === 'return' || mode === 'carry') startLoop();
-      else scheduleResume();
+      startLoop();
+      if (mode === 'idle') scheduleResume();
     }
   });
 
   reducedMotionQuery.addEventListener('change', () => {
     stopLoop();
+    window.clearTimeout(resumeTimer);
+    grip = null;
     velocity = 0;
     mode = 'idle';
     angle = settledFace === 'back' ? 180 : 0;
-    offsetX = offsetY = offsetVelX = offsetVelY = sway = swayVel = floatAmp = 0;
+    target = angle;
+    floatAmp = 0;
+    for (const s of auxSprings) {
+      s.value = s.target = s === lift ? 1 : s === glareX || s === glareY ? 50 : 0;
+      s.velocity = 0;
+    }
     render();
     setSettled(settledFace);
     scheduleResume();
