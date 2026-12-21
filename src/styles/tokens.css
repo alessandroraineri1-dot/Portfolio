@@ -57,7 +57,7 @@
   /* ---- Space and grid -------------------------------------------------------- */
   --columns: 12;
   --gutter: clamp(0.75rem, 0.4rem + 1.6vw, 1.75rem);
-  --margin: clamp(1.25rem, 0.2rem + 5vw, 6.5rem); /* wide page margins */
+  --margin: clamp(1.5625rem, 0.2rem + 5vw, 6.5rem); /* wide page margins */
   --sheet-max: 110rem;
 
   --space-1: 0.25rem;
@@ -121,6 +121,11 @@
      from --ink per surface, so both themes stay discreet. No parallax:
      removed on Alessandro's feedback, it weighed on navigation. */
   --grid-dot-gap: 1.75rem; /* hero badge-quadrant dot-field spacing */
+  /* Gridfix (Alessandro, 21/12/2026): no guide line may cross text.
+     Every guide keeps at least this much clear space from content:
+     outer guides sit one gutter outside the content column, internal
+     guides sit in the empty column/gutter of the real split. */
+  --grid-gutter: clamp(1.5rem, 1.25rem + 0.6vw, 2.25rem); /* 24-36px */
 
   --shadow-soft: 0 1px 1px rgb(21 20 18 / 0.04), 0 10px 30px -12px rgb(21 20 18 / 0.18);
 }

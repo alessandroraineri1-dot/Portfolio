@@ -25,14 +25,14 @@ const index = [
 const stages = c.pages.bookingApp.stages.map((stage) => stage.name);
 ---
 
-<section class="hero sheet guides" data-hero>
+<section class="hero sheet" data-hero>
   <div class="sheet-strip caption">
     <span class="annotation">{pages.home.sheet}</span>
     <span>{c.identity.role}</span>
     <span class="muted place">{c.identity.location}</span>
   </div>
 
-  <div class="grid top">
+  <div class="grid top guides guides--flush guides-hero">
     <div data-hero-title><Copy value={home.hero.statement} lang={lang} as="h1" class="display t-hero statement" /></div>
 
     <Pass lang={lang} />
@@ -67,9 +67,9 @@ const stages = c.pages.bookingApp.stages.map((stage) => stage.name);
   </nav>
 </section>
 
-<section class="section sheet guides guides-method" id="method" aria-label={home.method.label} tabindex="-1">
+<section class="section sheet" id="method" aria-label={home.method.label} tabindex="-1">
   <SectionLabel number="01" label={home.method.label} />
-  <div class="grid method">
+  <div class="grid method guides guides--flush guides-method">
     <Copy value={home.method.heading} lang={lang} as="h2" class="serif-em method-heading" />
     <div class="method-body">
       <Copy value={home.method.body} lang={lang} as="p" class="prose" />
@@ -105,9 +105,9 @@ const stages = c.pages.bookingApp.stages.map((stage) => stage.name);
 
 <!-- The one full-bleed signal-blue moment. -->
 <section class="blue" id="experiments" data-surface="signal" aria-label={home.experiments.label} tabindex="-1">
-  <div class="sheet guides guides-blue">
+  <div class="sheet">
     <SectionLabel number="03" label={home.experiments.label} />
-    <div class="grid blue-grid">
+    <div class="grid blue-grid guides guides--flush guides-blue">
       <Copy value={home.experiments.heading} lang={lang} as="h2" class="display t-h1 blue-heading" />
       <div class="blue-body">
         <Copy value={home.experiments.body} lang={lang} as="p" class="lead" />
@@ -373,11 +373,11 @@ const stages = c.pages.bookingApp.stages.map((stage) => stage.name);
     /* Guides follow the composition: statement left (cols 1-9), badge
        right (cols 10-12); method text right, evolution left; blue
        heading left, body right. */
-    .hero { --guide-a: 75%; }
-    .guides-method { --guide-a: 58.333%; }
-    .guides-blue { --guide-a: 66.666%; }
+    .guides-hero { --guide-a: 69.7%; } /* centre of empty col 9: statement 1-8, badge 10-12 */
+    .guides-method { --guide-a: 53.9%; } /* centre of empty col 7 */
+    .guides-blue { --guide-a: 61.8%; } /* centre of empty col 8 */
     .top > [data-hero-title] {
-      grid-column: 1 / span 9;
+      grid-column: 1 / span 8;
       grid-row: 1;
     }
     .top :global(.pass-wrap) {

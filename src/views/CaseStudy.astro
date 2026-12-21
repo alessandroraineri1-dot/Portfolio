@@ -36,7 +36,7 @@ const stages = p.stages.map((stage, i) => ({
 ---
 
 <article>
-  <header class="case-head sheet guides">
+  <header class="case-head sheet">
     <div class="sheet-strip caption">
       <span class="annotation">{pages[page].sheet}</span>
       <span>
@@ -45,7 +45,7 @@ const stages = p.stages.map((stage, i) => ({
       </span>
     </div>
 
-    <div class="grid head-grid">
+    <div class="grid head-grid guides guides--flush">
       <div class="head-text">
         <Copy value={p.name} lang={lang} as="h1" class="display t-hero" style={`view-transition-name: name-${page}`} />
         <Copy value={p.summary} lang={lang} as="p" class="lead" />
@@ -114,7 +114,7 @@ const stages = p.stages.map((stage, i) => ({
   </div>
 
   <section class="outcome" data-surface="invert" aria-labelledby="outcome-title">
-    <div class="sheet grid outcome-grid guides">
+    <div class="sheet grid outcome-grid guides guides--no-h">
       <div class="outcome-text">
         <h2 class="section-label caption" id="outcome-title"><span>( {p.outcome.label} )</span></h2>
         <Copy value={p.outcome.body} lang={lang} as="p" class="serif-em outcome-body" />
@@ -304,9 +304,9 @@ const stages = p.stages.map((stage, i) => ({
   }
 
   @media (min-width: 62rem) {
-    .case-head { --guide-a: 66.666%; }
-    .body { --guide-a: 25%; }
-    .outcome-grid { --guide-a: 50%; --guide-b: 83.333%; }
+    .head-grid { --guide-a: 61.8%; } /* centre of empty col 8: text 1-7, cover 9-12; meta below stays guide-free */
+    .body { --guide-a: 30.3%; } /* centre of empty col 4: rail 1-3, stages 5-12 */
+    .outcome-grid { --guide-a: 46%; } /* centre of empty col 6: text 1-5, results 7-10, visual 11-12 */
     .head-text {
       grid-column: 1 / span 7;
     }
@@ -328,7 +328,7 @@ const stages = p.stages.map((stage, i) => ({
       gap: 0;
     }
     .stages {
-      grid-column: 4 / -1;
+      grid-column: 5 / -1;
     }
     .stage {
       scroll-margin-top: var(--space-6);

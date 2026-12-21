@@ -64,9 +64,14 @@ main {
  * No fixed 12x12 sheet behind everything: each section draws only the
  * guides of its own composition (outer edges of the content column, the
  * real split between its areas, section boundaries), scrolling with the
- * page. Views set --guide-a / --guide-b to their actual column split;
- * internal guides appear on desktop, where the split exists. Pure CSS
- * gradients on the section itself, pointer-events none. */
+ * page. Views set --guide-a / --guide-b to the centre of the empty
+ * column/gutter of their actual split (percentages of the guide box,
+ * which extends one --grid-gutter beyond the content on each side),
+ * and only on the sub-area where that split exists, so a guide never
+ * runs through full-width text below it. Outer guides sit exactly
+ * --grid-gutter (24-36px) clear of the content. Internal guides appear
+ * on desktop, where the split exists. Pure CSS gradients on the
+ * section itself, pointer-events none. */
 :root,
 [data-surface] {
   --grid-line: color-mix(in srgb, var(--ink) 10%, transparent);
@@ -79,14 +84,14 @@ main {
 .guides::before {
   content: '';
   position: absolute;
-  inset: 0;
+  inset: 0 calc(var(--guide-inset, var(--margin)) - var(--grid-gutter) - 1px);
   z-index: 0;
   pointer-events: none;
   background-image:
     linear-gradient(to right, var(--grid-line-strong) 1px, transparent 1px),
     linear-gradient(to right, var(--grid-line-strong) 1px, transparent 1px),
-    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px),
-    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+    linear-gradient(to bottom, var(--grid-h, var(--grid-line)) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-h, var(--grid-line)) 1px, transparent 1px);
   background-size: 1px 100%, 1px 100%, 100% 1px, 100% 1px;
   background-position: 0 0, 100% 0, 0 0, 0 100%;
   background-repeat: no-repeat;
@@ -98,8 +103,8 @@ main {
       linear-gradient(to right, var(--grid-line-strong) 1px, transparent 1px),
       linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
       linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
-      linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px),
-      linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+      linear-gradient(to bottom, var(--grid-h, var(--grid-line)) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--grid-h, var(--grid-line)) 1px, transparent 1px);
     background-size: 1px 100%, 1px 100%, 1px 100%, 1px 100%, 100% 1px, 100% 1px;
     background-position:
       0 0,
@@ -113,6 +118,22 @@ main {
 .guides > * {
   position: relative;
   z-index: 1;
+}
+/* Guides on an inner grid (already inside the sheet margins): the guide
+   box extends one gutter beyond the grid instead of the page margin. */
+.guides--flush {
+  --guide-inset: 0px;
+}
+/* No horizontal guides where content starts flush at the area's edge. */
+.guides--no-h {
+  --grid-h: transparent;
+}
+/* Mobile: no horizontal guides. Section tops sit close to sticky rails
+   and chips there, and a boundary line would run through them. */
+@media (max-width: 61.99rem) {
+  .guides {
+    --grid-h: transparent;
+  }
 }
 h1,
 h2,

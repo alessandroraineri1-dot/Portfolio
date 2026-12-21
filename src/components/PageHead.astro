@@ -15,12 +15,12 @@ interface Props {
 const { lang, page, label, heading, intro, vtName } = Astro.props;
 ---
 
-<header class="page-head sheet guides">
+<header class="page-head sheet">
   <div class="sheet-strip caption">
     <span class="annotation">{pages[page].sheet}</span>
     <span>( {label} )</span>
   </div>
-  <div class="grid">
+  <div class="grid guides guides--flush">
     <Copy value={heading} lang={lang} as="h1" class="display t-h1 title" style={vtName ? `view-transition-name: ${vtName}` : undefined} />
     {intro && <Copy value={intro} lang={lang} as="p" class="lead intro" />}
     <slot />
@@ -43,7 +43,7 @@ const { lang, page, label, heading, intro, vtName } = Astro.props;
     max-width: 36ch;
   }
   @media (min-width: 62rem) {
-    .page-head { --guide-a: 66.666%; }
+    .page-head .guides { --guide-a: 61.8%; } /* centre of empty col 8: title 1-7, intro 9-12 */
     .page-head :global(.title) {
       grid-column: 1 / span 7;
     }

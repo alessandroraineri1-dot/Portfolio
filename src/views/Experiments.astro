@@ -210,8 +210,25 @@ const marks = Array.from({ length: 20 });
     border: var(--line) solid var(--signal);
   }
 
+  /* Mobile: the pipeline table must stay inside its panel, clear of the
+     outer guide by the grid gutter. */
+  @media (max-width: 47.99rem) {
+    table {
+      table-layout: fixed;
+    }
+    th,
+    td {
+      padding-right: var(--space-2);
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+    .redact {
+      max-width: 100%;
+    }
+  }
+
   @media (min-width: 62rem) {
-    .board { --guide-a: 41.666%; }
+    .board { --guide-a: 42%; } /* gutter between panels 1-5 and 6-12; panel padding keeps text clear */
     .board {
       grid-template-columns: repeat(12, minmax(0, 1fr));
     }
