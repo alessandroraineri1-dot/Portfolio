@@ -3,8 +3,9 @@
  * The badge as a FlipCard (React Bits, supplied by Alessandro 21/12/2026),
  * ported to Astro + vanilla springs: click flips, horizontal drag turns it
  * by hand, tilt and glare follow the cursor (parameters in pass.ts).
- * It floats centred in a sober display case and auto-rotates slowly;
- * hover or keyboard focus parks it on the nearest readable face.
+ * It floats centred over the hero Dot Grid, with no frame or display
+ * case, and auto-rotates slowly; hover or keyboard focus parks it on
+ * the nearest readable face.
  * Front: architectural title block. Back: digital ticket with email copy,
  * CV downloads and LinkedIn. The same contact details also exist as plain
  * text in the footer, so nothing is reachable only through the card.
@@ -29,14 +30,6 @@ const f = c.footer;
 ---
 
 <div class="pass-wrap">
-  <!-- Sober display case: halo, pedestal and a hint of glass in front.
-       Decorative only; the badge floats and auto-rotates at its centre. -->
-  <div class="pass-vitrine" aria-hidden="true">
-    <div class="vitrine-glow"></div>
-    <div class="vitrine-pedestal"></div>
-    <div class="vitrine-glass"></div>
-  </div>
-
   <div
     class="pass"
     data-pass
@@ -147,74 +140,21 @@ const f = c.footer;
 <style>
   .pass-wrap {
     position: relative;
-    width: var(--pass-width-mobile);
+    /* The wrapper is exactly the badge footprint: no frame, pedestal,
+       halo or glass around it, only the hero Dot Grid behind it. The
+       0.82 factor preserves the badge's previous rendered size now that
+       the former display-case width is gone. */
+    width: calc(var(--pass-width-mobile) * 0.82);
     justify-self: center;
-  }
-
-  /* ---- Display case: halo, pedestal, hint of glass (no cage) ---- */
-  .pass-wrap {
-    aspect-ratio: 1 / 1.44;
     display: grid;
     place-items: center;
-  }
-  .pass-vitrine {
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-  }
-  .vitrine-glow {
-    position: absolute;
-    inset: 4% -6% 10%;
-    background: radial-gradient(
-      ellipse 62% 46% at 50% 42%,
-      color-mix(in srgb, var(--signal) 13%, transparent),
-      color-mix(in srgb, var(--clay) 6%, transparent) 55%,
-      transparent 78%
-    );
-  }
-  .vitrine-pedestal {
-    position: absolute;
-    left: 3%;
-    right: 3%;
-    bottom: 0.25rem;
-    height: 2.25rem;
-    clip-path: polygon(7% 0, 93% 0, 100% 100%, 0 100%);
-    background: linear-gradient(
-      to bottom,
-      color-mix(in srgb, var(--ink) 26%, var(--paper)),
-      color-mix(in srgb, var(--ink) 12%, var(--paper))
-    );
-  }
-  .vitrine-pedestal::before {
-    content: '';
-    position: absolute;
-    left: 7%;
-    right: 7%;
-    top: 0;
-    height: var(--line);
-    background: color-mix(in srgb, var(--clay) 65%, transparent);
-  }
-  .vitrine-glass {
-    position: absolute;
-    inset: 0 1.5% 6.5%;
-    z-index: 3;
-    border: var(--line) solid color-mix(in srgb, var(--ink) 16%, transparent);
-    border-radius: 1.75rem 1.75rem 1.1rem 1.1rem;
-    background: linear-gradient(
-      115deg,
-      color-mix(in srgb, var(--paper) 14%, transparent),
-      transparent 30%,
-      transparent 74%,
-      color-mix(in srgb, var(--paper) 7%, transparent)
-    );
-    box-shadow: inset 0 var(--line) 0 color-mix(in srgb, var(--paper) 35%, transparent);
   }
 
   /* ---- Card ---- */
   .pass {
     position: relative;
     z-index: 2;
-    width: 82%;
+    width: 100%;
     aspect-ratio: 4 / 6.6;
     border-radius: var(--pass-radius);
     touch-action: pan-y;
@@ -538,7 +478,7 @@ const f = c.footer;
   }
 
   @media (max-width: 61.99rem) {
-    .pass-wrap { margin-bottom: var(--space-6); aspect-ratio: 1 / 1.78; } /* room for the touch caption */
+    .pass-wrap { margin-bottom: var(--space-6); } /* room for the touch caption */
     .pass { aspect-ratio: 4 / 7.9; }
     .pass-face {
       gap: var(--space-1);
@@ -580,8 +520,8 @@ const f = c.footer;
       width: 46%;
     }
     .pass-wrap {
-      width: 100%;
-      max-width: var(--pass-width-desktop);
+      width: 82%;
+      max-width: calc(var(--pass-width-desktop) * 0.82);
       justify-self: center;
     }
   }

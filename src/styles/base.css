@@ -487,6 +487,7 @@ html.painter-vt::view-transition-group(painter-edge) {
 }
 html.painter-vt::view-transition-group(painter) {
   z-index: 4;
+  transform-origin: 50% 100%; /* walking lean pivots at the feet */
 }
 html.painter-vt::view-transition-old(painter),
 html.painter-vt::view-transition-old(painter-edge) {

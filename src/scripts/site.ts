@@ -35,13 +35,20 @@ function setTheme(theme: Theme, remember: boolean) {
    new root snapshot, figure and wet edge captured as their own groups).
    Without it, a solid paint layer in the incoming paper colour does the
    covering and fades out once the theme has flipped underneath.
-   Reduced motion: instant switch, no character. */
+   The crossing is deliberately unhurried: the figure advances in small
+   step impulses with a walking bob and alternating lean, while a slower
+   vertical stroke moves figure, roller and wet paint front up and down
+   together (the sprite is a single cut-out, so the roller stroke is
+   simulated by the whole figure plus the wavy paint edge, never by
+   deforming the character). Reduced motion: instant switch. */
 const painter = document.querySelector<HTMLElement>('[data-painter]');
 const painterFigure = document.querySelector<HTMLElement>('[data-painter-figure]');
 const painterImg = document.querySelector<HTMLImageElement>('[data-painter-img]');
 const painterPaint = document.querySelector<HTMLElement>('[data-painter-paint]');
 const painterEdge = document.querySelector<HTMLElement>('[data-painter-edge]');
 let painterBusy = false;
+let painterQueued = false; /* one extra toggle clicked mid-crossing */
+let painterTarget: Theme | null = null;
 
 /* Warm both sprites in idle time so the first switch never waits on them;
    they stay out of the critical path (no src in the markup). */
@@ -57,17 +64,23 @@ if (painterImg && !prefersReducedMotion()) {
 }
 
 async function paintTheme(next: Theme) {
-  if (painterBusy) return;
+  if (painterBusy) {
+    /* Repeated clicks are not lost or stacked: they toggle one queued
+       crossing back, so an even number cancels out. */
+    painterQueued = !painterQueued;
+    return;
+  }
   if (!painter || !painterFigure || !painterImg || !painterPaint || !painterEdge || prefersReducedMotion()) {
     setTheme(next, true);
     return;
   }
   painterBusy = true;
+  painterTarget = next;
   themeButtons.forEach((button) => button.setAttribute('aria-disabled', 'true'));
   try {
     const mobile = window.matchMedia('(max-width: 40rem)').matches;
-    const duration = mobile ? 1300 : 1500; /* --dur-painter(-mobile) */
-    const easing = 'cubic-bezier(0.37, 0, 0.63, 1)'; /* walking pace */
+    const duration = mobile ? 2150 : 2400; /* --dur-painter(-mobile) */
+    const easing = 'linear'; /* pace, steps and strokes are baked into the keyframes */
     const sprite = next === 'dark' ? painterImg.dataset.srcDark : painterImg.dataset.srcLight;
     if (sprite && painterImg.getAttribute('src') !== sprite) painterImg.src = sprite;
     painter.style.setProperty('--painter-paint', next === 'dark' ? 'var(--d-paper)' : 'var(--l-paper)');
@@ -84,37 +97,95 @@ async function paintTheme(next: Theme) {
     const paintedX = window.innerWidth - front; /* roller reaches the right edge */
     const exitX = window.innerWidth + 8;
     const clipEnd = 0.84; /* theme fully painted; character walks off after */
-    const walk: Keyframe[] = [
-      { transform: `translate3d(${startX}px, 0, 0)`, offset: 0 },
-      { transform: `translate3d(${paintedX}px, 0, 0)`, offset: clipEnd },
-      { transform: `translate3d(${exitX}px, 0, 0)`, offset: 1 },
-    ];
-    const edgeWalk: Keyframe[] = [
-      { transform: `translate3d(${startX + front - 5}px, 0, 0)`, opacity: 1, offset: 0 },
-      { transform: `translate3d(${window.innerWidth - 5}px, 0, 0)`, opacity: 1, offset: clipEnd },
-      { transform: `translate3d(${exitX + front - 5}px, 0, 0)`, opacity: 0, offset: 1 },
-    ];
-    const clip: Keyframe[] = [
-      { clipPath: `inset(0 ${window.innerWidth - startX - front}px 0 0)`, offset: 0 },
-      { clipPath: 'inset(0 0px 0 0)', offset: clipEnd },
-      { clipPath: 'inset(0 0px 0 0)', offset: 1 },
-    ];
-    const bob: Keyframe[] = [
-      { transform: 'translateY(0) rotate(-0.6deg)' },
-      { transform: 'translateY(-0.5rem) rotate(0.8deg)' },
-    ];
-    const bobTiming: KeyframeAnimationOptions = {
-      duration: 240,
-      iterations: Math.ceil(duration / 240),
-      direction: 'alternate',
-      easing: 'ease-in-out',
+
+    /* Gait and roller-stroke timing. A step every ~350ms (bob + lean +
+       advance impulse), a full up/down roller stroke every ~780ms. */
+    const stepMs = mobile ? 330 : 350;
+    const strokeMs = mobile ? 720 : 780;
+    const paintSteps = (duration * clipEnd) / stepMs;
+    const exitSteps = (duration * (1 - clipEnd)) / stepMs;
+
+    /* Advance as the integral of a positive speed that pulses once per
+       step, so the figure surges with each footfall instead of gliding
+       in a straight line, yet never moves backwards. */
+    const stepProgress = (t: number, steps: number): number => {
+      const samples = 240;
+      let total = 0;
+      let partial = 0;
+      for (let i = 0; i < samples; i++) {
+        const u = (i + 0.5) / samples;
+        const speed =
+          (0.38 + 0.62 * Math.sin(Math.PI * u)) *
+          (1 + 0.42 * Math.cos(2 * Math.PI * steps * u));
+        total += speed;
+        if (u <= t) partial += speed;
+      }
+      return t <= 0 ? 0 : t >= 1 ? 1 : partial / total;
     };
+    const xAt = (offset: number): number =>
+      offset <= clipEnd
+        ? startX + (paintedX - startX) * stepProgress(offset / clipEnd, paintSteps)
+        : paintedX +
+          (exitX - paintedX) * stepProgress((offset - clipEnd) / (1 - clipEnd), exitSteps);
+    /* Vertical motion: small walking bob at step rhythm plus the larger,
+       slower roller stroke. Both ease in over the first steps. */
+    const rollerYAt = (offset: number): number => {
+      const elapsed = offset * duration;
+      const envelope = Math.min(1, elapsed / 220);
+      return Math.sin((2 * Math.PI * elapsed) / strokeMs) * (mobile ? 9 : 12) * envelope;
+    };
+    const yAt = (offset: number): number => {
+      const elapsed = offset * duration;
+      const envelope = Math.min(1, elapsed / 220);
+      const bob = -Math.abs(Math.sin((Math.PI * elapsed) / stepMs)) * (mobile ? 5 : 7);
+      return bob * envelope + rollerYAt(offset);
+    };
+    const rotateAt = (offset: number): number => {
+      const elapsed = offset * duration;
+      const envelope = Math.min(1, elapsed / 220);
+      const lean = Math.sin((Math.PI * elapsed) / stepMs) * (mobile ? 1.2 : 1.6);
+      const strokeLean = Math.sin((2 * Math.PI * elapsed) / strokeMs) * 0.35;
+      return (lean + strokeLean) * envelope;
+    };
+    /* Wavy wet front: the paint edge undulates vertically and the wave
+       travels with the roller stroke, so the front reads as painted by
+       a roller moving up and down, not wiped by a straight blade. */
+    const clipAt = (offset: number): string => {
+      if (offset >= clipEnd) return 'polygon(0 0, 100% 0, 100% 100%, 0 100%)';
+      const frontX = xAt(offset) + front;
+      const elapsed = offset * duration;
+      const amp = 8 * Math.min(1, Math.max(0, (window.innerWidth - frontX) / 90));
+      const points: string[] = ['0 0'];
+      for (let i = 0; i <= 12; i++) {
+        const y = i / 12;
+        const wave = amp * Math.sin(2 * Math.PI * (y / 0.24 + elapsed / strokeMs));
+        points.push(`${Math.max(0, frontX - 5 + wave).toFixed(1)}px ${(y * 100).toFixed(1)}%`);
+      }
+      points.push('0 100%');
+      return `polygon(${points.join(', ')})`;
+    };
+
+    const SAMPLES = 96;
+    const offsets = Array.from({ length: SAMPLES + 1 }, (_, i) => i / SAMPLES);
+    const walk: Keyframe[] = offsets.map((offset) => ({
+      transform: `translate3d(${xAt(offset).toFixed(1)}px, ${yAt(offset).toFixed(1)}px, 0) rotate(${rotateAt(offset).toFixed(2)}deg)`,
+      offset,
+    }));
+    const edgeWalk: Keyframe[] = offsets.map((offset) => ({
+      transform: `translate3d(${(xAt(offset) + front - 10).toFixed(1)}px, ${(rollerYAt(offset) * 0.9).toFixed(1)}px, 0)`,
+      opacity: offset <= clipEnd ? 1 : 1 - (offset - clipEnd) / (1 - clipEnd),
+      offset,
+    }));
+    const clip: Keyframe[] = offsets.map((offset) => ({
+      clipPath: clipAt(offset),
+      offset,
+    }));
 
     const doc = document as Document & {
       startViewTransition?: (update: () => void) => { ready: Promise<void>; finished: Promise<void> };
     };
     painterFigure.style.transform = `translate3d(${startX}px, 0, 0)`;
-    painterEdge.style.transform = `translate3d(${startX + front - 5}px, 0, 0)`;
+    painterEdge.style.transform = `translate3d(${startX + front - 10}px, 0, 0)`;
     painterEdge.style.opacity = '1';
 
     if (doc.startViewTransition) {
@@ -123,32 +194,33 @@ async function paintTheme(next: Theme) {
       await transition.ready.catch(() => {});
       /* Groups sit at their captured rect via the UA transform; adding
          the travelled distance on top (composite:'add') keeps the
-         figure glued to the paint front. */
-      const travel = (xs: number[], fade = false): Keyframe[] =>
-        xs.map((x, i) => ({
-          transform: `translate3d(${x - xs[0]}px, 0, 0)`,
-          ...(fade ? { opacity: i === 2 ? 0 : 1 } : {}),
-          offset: [0, clipEnd, 1][i],
-        }));
+         figure glued to the paint front. The sampled keyframes carry
+         the step impulses, walking bob/lean and roller stroke. */
+      const figureTravel: Keyframe[] = offsets.map((offset) => ({
+        transform: `translate3d(${(xAt(offset) - startX).toFixed(1)}px, ${yAt(offset).toFixed(1)}px, 0) rotate(${rotateAt(offset).toFixed(2)}deg)`,
+        offset,
+      }));
+      const edgeTravel: Keyframe[] = offsets.map((offset) => ({
+        transform: `translate3d(${(xAt(offset) - startX).toFixed(1)}px, ${(rollerYAt(offset) * 0.9).toFixed(1)}px, 0)`,
+        opacity: offset <= clipEnd ? 1 : 1 - (offset - clipEnd) / (1 - clipEnd),
+        offset,
+      }));
       const animations = [
-        /* 60ms behind the roller, so the paint front never leads it. */
-        root.animate(clip, { duration, delay: 60, easing, fill: 'both', pseudoElement: '::view-transition-new(root)' }),
-        root.animate(travel([startX, paintedX, exitX]), {
+        root.animate(clip, { duration, easing, fill: 'both', pseudoElement: '::view-transition-new(root)' }),
+        root.animate(figureTravel, {
           duration,
           easing,
           fill: 'both',
           composite: 'add',
           pseudoElement: '::view-transition-group(painter)',
         }),
-        root.animate(travel([startX + front - 5, window.innerWidth - 5, exitX + front - 5], true), {
+        root.animate(edgeTravel, {
           duration,
-          delay: 60,
           easing,
           fill: 'both',
           composite: 'add',
           pseudoElement: '::view-transition-group(painter-edge)',
         }),
-        root.animate(bob, { ...bobTiming, pseudoElement: '::view-transition-new(painter)' }),
       ];
       await Promise.allSettled([transition.finished, ...animations.map((a) => a.finished)]);
       /* Fill-forwards animations on the pseudo elements would otherwise
@@ -169,12 +241,14 @@ async function paintTheme(next: Theme) {
       painterEdge.style.opacity = '1';
       const animations = [
         painterPaint.animate(
-          clip.map((frame, i) => ({ ...frame, opacity: i === 2 ? 0 : 1 })),
-          { duration, delay: 60, easing, fill: 'both' },
+          clip.map((frame) => ({
+            ...frame,
+            opacity: (frame.offset ?? 0) >= 1 ? 0 : 1,
+          })),
+          { duration, easing, fill: 'both' },
         ),
         painterFigure.animate(walk, { duration, easing, fill: 'both' }),
-        painterEdge.animate(edgeWalk, { duration, delay: 60, easing, fill: 'both' }),
-        painterImg.animate(bob, bobTiming),
+        painterEdge.animate(edgeWalk, { duration, easing, fill: 'both' }),
       ];
       window.setTimeout(() => setTheme(next, true), duration * clipEnd);
       await Promise.allSettled(animations.map((a) => a.finished));
@@ -194,6 +268,11 @@ async function paintTheme(next: Theme) {
     painterEdge.style.opacity = '0';
     themeButtons.forEach((button) => button.removeAttribute('aria-disabled'));
     painterBusy = false;
+    const queued = painterQueued;
+    const target = painterTarget;
+    painterQueued = false;
+    painterTarget = null;
+    if (queued && target) void paintTheme(target === 'dark' ? 'light' : 'dark');
   }
 }
 

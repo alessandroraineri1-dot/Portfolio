@@ -13,9 +13,9 @@
  * slop 4px fine / 8px touch, touch-action pan-y, Enter/Space to flip,
  * aria-pressed carries the face.
  *
- * Alessandro's earlier requests stay: the badge floats centred in a sober
- * display case (pedestal, halo, hint of glass; no wireframe cage, no
- * lanyard) and auto-rotates slowly on its own axis; hover or keyboard
+ * Alessandro's earlier requests stay: the badge floats centred over the
+ * hero Dot Grid, with no frame, display case or lanyard around it, and
+ * auto-rotates slowly on its own axis; hover or keyboard
  * focus parks it on the nearest readable face, leaving resumes after a
  * short pause (longer after touch). Back-face links stay clickable while
  * the back rests; a click anywhere else flips.

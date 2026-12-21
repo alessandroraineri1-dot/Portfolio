@@ -91,8 +91,8 @@
   --dur-reduced-fade: 160ms;
   /* The badge is a FlipCard (React Bits, Alessandro 21/12/2026) ported to
      Astro: perspective 1100px, radius 22px, glare 0.22, flip spring
-     170/20 (physics constants live in scripts/pass.ts). It floats in a
-     sober display case: pedestal, halo, hint of glass. */
+     170/20 (physics constants live in scripts/pass.ts). It floats over
+     the hero Dot Grid with no frame or display case around it. */
   --pass-perspective: 1100px;
   --pass-radius: 22px;
   --pass-glare-opacity: 0.22;
@@ -100,7 +100,7 @@
   /* Pass size: compact and centred on mobile so title, pass and invite fit
      the first screen; larger on desktop to balance the hero type. */
   --pass-width-mobile: min(13.5rem, 62vw);
-  --pass-width-desktop: 20rem; /* case width; badge is 82% of it, centred */
+  --pass-width-desktop: 20rem; /* former case width; badge renders at 82% of it, centred */
   /* Contextual cursor (desktop, fine hover only). */
   --cursor-dot: 0.5rem;
   --cursor-label: 4.25rem;
@@ -117,10 +117,11 @@
   --magnetic-max: 12px; /* furthest a magnetic button leans toward the cursor */
   --magnetic-radius: 96px; /* cursor distance where the lean starts */
   /* Theme painter (Alessandro, 21/12/2026): the streetwear character who
-     paints the screen into the new theme. One crossing, both directions;
-     the roller colour follows the incoming theme (sprites in assets/painter). */
-  --dur-painter: 1500ms;
-  --dur-painter-mobile: 1300ms;
+     paints the screen into the new theme. One slow crossing with walking
+     steps and vertical roller strokes, both directions; the roller colour
+     follows the incoming theme (sprites in assets/painter). */
+  --dur-painter: 2400ms;
+  --dur-painter-mobile: 2150ms;
   /* Sized down on Alessandro's feedback (21/12/2026): the first cut read
      out of scale against the hero type. */
   --painter-width: clamp(8.5rem, 17vw, 14rem);
