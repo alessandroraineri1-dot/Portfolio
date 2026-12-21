@@ -1,8 +1,10 @@
 ---
 /**
- * The case study template (mood batch 2, editorial tech landing): the
- * cover sits blurred at the top and pulls into focus while scrolling,
- * framed by registration marks and side micro-data; then the project
+ * The case study template (mood batch 2, editorial tech landing): a
+ * full-width blurred band crosses the whole header section with the
+ * cover centred through it (frosted above the band line, sharp below),
+ * pulling into focus while scrolling; registration marks and micro-data
+ * sit on both sides, then the project
  * detail sheet, the five design-thinking stages with a sticky numbered
  * index, outcome with protected results, and a link to the next case.
  * The cover keeps its shared-element view transition from the Work row.
@@ -53,6 +55,8 @@ const stages = p.stages.map((stage, i) => ({
     <div class="grid head-grid guides guides--flush">
       <div class="head-text">
         <Copy value={p.name} lang={lang} as="h1" class="display t-hero" style={`view-transition-name: name-${page}`} />
+      </div>
+      <div class="head-intro">
         <div data-reveal>
           <Copy value={p.summary} lang={lang} as="p" class="lead" />
         </div>
@@ -60,23 +64,45 @@ const stages = p.stages.map((stage, i) => ({
           {p.tags.map((tag) => <span>{tag.replace(/^TODO:\s*/, '')}</span>)}
         </p>
       </div>
+    </div>
+
+    {
+      /* Full-width blur band across the whole header section (reference:
+         frosted top band, object crossing it sharp below, marks and
+         micro-data on both sides). --focus from interactions.ts melts
+         the frost while scrolling. */
+    }
+    <div class="head-stage" data-blur-focus>
+      <div class="blur-band" aria-hidden="true">
+        {
+          cover && project.cover && (
+            <Shot image={cover} alt="" loading="eager" sizes="100vw" class="band-backdrop" />
+          )
+        }
+      </div>
       <figure class="cover-wrap">
-        <span class="marks" aria-hidden="true"><i>+</i><i>×</i><i>×</i><i>+</i></span>
-        <div class="cover" data-surface={cover ? 'dark' : undefined} data-blur-focus style={`view-transition-name: cover-${page}`}>
+        <div class="cover" data-surface={cover ? 'dark' : undefined} style={`view-transition-name: cover-${page}`}>
           {
             cover && project.cover ? (
-              <Shot image={cover} alt={screens[project.cover].alt} loading="eager" sizes="(min-width: 62rem) 24rem, 70vw" />
+              <Shot image={cover} alt={screens[project.cover].alt} loading="eager" sizes="(min-width: 62rem) 24rem, 68vw" />
             ) : (
               <Slot lang={lang} ratio="4 / 5" />
             )
           }
         </div>
-        <figcaption class="cover-micro caption" aria-hidden="true">
-          <span><DecryptedText text={pages[page].sheet} /></span>
-          <span>{p.label}</span>
-          <span>45.4642° N</span>
-        </figcaption>
       </figure>
+      <div class="frost" aria-hidden="true"></div>
+      <div class="band-marks caption" aria-hidden="true">
+        <span>+</span><span>×</span><span>+</span><span>×</span><span>+</span><span>×</span><span>+</span><span>×</span>
+      </div>
+      <p class="band-micro band-micro--left caption" aria-hidden="true">
+        <span><DecryptedText text={pages[page].sheet} /></span>
+        <span>{p.label}</span>
+      </p>
+      <p class="band-micro band-micro--right caption" aria-hidden="true">
+        <span>45.4642° N</span>
+        <span>9.1900° E</span>
+      </p>
     </div>
 
     <dl class="meta" data-reveal>
@@ -163,17 +189,17 @@ const stages = p.stages.map((stage, i) => ({
     padding-bottom: var(--space-7);
   }
   .head-grid {
-    row-gap: var(--space-6);
-    padding-block: clamp(2rem, 5vw, 5rem) var(--space-7);
+    row-gap: var(--space-5);
+    padding-block: clamp(2rem, 5vw, 4rem) var(--space-6);
     align-items: end;
   }
-  .head-text {
+  .head-intro {
     display: flex;
     flex-direction: column;
     gap: var(--space-5);
   }
-  .head-text :global(.lead) {
-    max-width: 32ch;
+  .head-intro :global(.lead) {
+    max-width: 34ch;
   }
   .head-tags {
     display: flex;
@@ -185,52 +211,135 @@ const stages = p.stages.map((stage, i) => ({
     content: '+ ';
     color: var(--clay-text);
   }
-  /* Editorial cover: blurred at the top of the landing, in focus after
-     the first stretch of scroll (--focus from interactions.ts). The
-     gradient foot blends it into the sheet like a printed plate. */
-  .cover-wrap {
+  /* Editorial header stage: the blur band spans the whole header
+     section edge to edge (full-bleed to the sheet edges, content keeps
+     the page margins). The cover is centred through the band: frosted
+     above the band line by the .frost layer (backdrop blur driven by
+     --focus from interactions.ts), sharp below it, like the reference.
+     A blurred copy of the cover fills the band so the layer reads
+     across the full width, not only behind the cover. */
+  .head-stage {
     position: relative;
+    margin-inline: calc(var(--margin) * -1);
+    height: clamp(30rem, 72vw, 40rem);
+    margin-bottom: var(--space-7);
+  }
+  .blur-band {
+    position: absolute;
+    inset: 0 0 auto;
+    height: 58%;
+    overflow: clip;
+    border-block: var(--line) solid var(--hairline);
+    background: color-mix(in srgb, var(--ink) 4%, var(--paper));
+  }
+  .blur-band :global(.band-backdrop) {
+    position: absolute;
+    inset: 0;
+  }
+  .blur-band :global(.band-backdrop img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 30%;
+    border: 0;
+    border-radius: 0;
+    filter: blur(calc(var(--cover-blur) + 10px)) saturate(0.8);
+    transform: scale(1.12);
+    opacity: calc(0.42 - var(--focus, 0) * 0.24);
+  }
+  .blur-band::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      to bottom,
+      color-mix(in srgb, var(--paper) 72%, transparent),
+      color-mix(in srgb, var(--paper) 38%, transparent) 70%,
+      color-mix(in srgb, var(--paper) 62%, transparent)
+    );
+  }
+  .cover-wrap {
+    position: absolute;
+    z-index: 1;
+    top: var(--space-6);
+    left: 50%;
+    transform: translateX(-50%);
     margin: 0;
-    width: min(100%, 24rem);
-    justify-self: start;
+    width: min(68vw, 21rem);
   }
   .cover {
     position: relative;
     overflow: clip;
     border-radius: var(--radius-3);
+    box-shadow: 0 1.5rem 3rem rgb(21 20 18 / 0.18);
   }
   .cover[data-surface] {
     padding: var(--space-3);
   }
-  .cover :global(img),
-  .cover :global(figure) {
-    filter: blur(calc((1 - var(--focus, 0)) * var(--cover-blur))) saturate(calc(0.75 + var(--focus, 0) * 0.25));
-    transform: scale(calc(1.06 - var(--focus, 0) * 0.06));
-  }
-  .cover::after {
-    content: '';
+  /* Frosted layer over the top of the stage, full section width: this
+     is the blur Alessandro asked to extend across the whole header. */
+  .frost {
     position: absolute;
-    inset: auto 0 0;
-    height: 38%;
-    background: linear-gradient(to bottom, transparent, color-mix(in srgb, var(--paper) 55%, transparent));
-    opacity: calc(1 - var(--focus, 0));
+    z-index: 2;
+    inset: 0 0 auto;
+    height: 58%;
     pointer-events: none;
+    background: color-mix(in srgb, var(--paper) calc((1 - var(--focus, 0)) * 34%), transparent);
+    backdrop-filter: blur(calc((1 - var(--focus, 0)) * var(--cover-blur))) saturate(calc(0.82 + var(--focus, 0) * 0.18));
+    -webkit-backdrop-filter: blur(calc((1 - var(--focus, 0)) * var(--cover-blur))) saturate(calc(0.82 + var(--focus, 0) * 0.18));
+    border-bottom: var(--line) solid color-mix(in srgb, var(--ink) calc((1 - var(--focus, 0)) * 22%), transparent);
   }
-  .cover-micro {
+  .band-marks {
+    position: absolute;
+    z-index: 3;
+    top: var(--space-5);
+    inset-inline: var(--margin);
     display: flex;
     justify-content: space-between;
-    gap: var(--space-3);
-    padding-top: var(--space-3);
     color: var(--ink-2);
+    pointer-events: none;
+  }
+  .band-micro {
+    position: absolute;
+    z-index: 3;
+    bottom: calc(42% + var(--space-5));
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    color: var(--ink-2);
+    pointer-events: none;
+  }
+  .band-micro--left {
+    left: var(--margin);
+  }
+  .band-micro--right {
+    right: var(--margin);
+    text-align: right;
+    align-items: flex-end;
+  }
+  @media (max-width: 61.99rem) {
+    /* Mobile: micro-data sits at the top corners of the band, clear of
+       the centred cover, which starts lower. */
+    .head-stage {
+      height: 35rem;
+    }
+    .cover-wrap {
+      top: 7.5rem;
+      width: min(64vw, 17rem);
+    }
+    .band-micro {
+      bottom: auto;
+      top: 3.25rem;
+    }
   }
   @media (prefers-reduced-motion: reduce) {
-    .cover :global(img),
-    .cover :global(figure) {
+    .frost {
+      display: none;
+    }
+    .blur-band :global(.band-backdrop img) {
       filter: none;
       transform: none;
-    }
-    .cover::after {
-      display: none;
+      opacity: 0.16;
     }
   }
   /* Project detail sheet: numbered spec cells under the editorial head. */
@@ -384,29 +493,20 @@ const stages = p.stages.map((stage, i) => ({
   }
 
   @media (min-width: 62rem) {
-    .head-grid { --guide-a: 61.8%; } /* centre of empty col 8: text 1-7, cover 9-12; meta below stays guide-free */
+    .head-grid { --guide-a: 61.8%; } /* centre of empty col 8: title 1-7, intro 9-12; band/meta below stay guide-free */
     .body { --guide-a: 30.3%; } /* centre of empty col 4: rail 1-3, stages 5-12 */
     .outcome-grid { --guide-a: 46%; } /* centre of empty col 6: text 1-5, results 7-10, visual 11-12 */
     .head-text {
       grid-column: 1 / span 7;
     }
-    .cover-wrap {
+    .head-intro {
       grid-column: 9 / -1;
-      justify-self: end;
-      width: 100%;
     }
-    /* Side micro-data runs vertically along the cover, clear of the
-       guide by the grid gutter. */
-    .cover-micro {
-      position: absolute;
-      top: 0;
-      bottom: var(--space-6);
-      left: calc(var(--grid-gutter) * -1);
-      flex-direction: column;
-      justify-content: space-between;
-      padding-top: 0;
-      writing-mode: vertical-rl;
-      transform: rotate(180deg);
+    .head-stage {
+      height: 42rem;
+    }
+    .cover-wrap {
+      width: 24rem;
     }
     .rail {
       grid-column: 1 / span 3;
