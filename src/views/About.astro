@@ -16,7 +16,7 @@ const p = c.pages.about;
 
 <PageHead lang={lang} page="about" label={p.label} heading={p.heading} />
 
-<div class="sheet grid story">
+<div class="sheet grid story guides">
   <figure class="portrait">
     <Portrait lang={lang} />
     <Copy value={p.portrait.caption} lang={lang} as="figcaption" class="caption-note" />
@@ -221,6 +221,7 @@ const p = c.pages.about;
     }
   }
   @media (min-width: 62rem) {
+    .story { --guide-a: 41.666%; }
     .portrait {
       grid-column: 1 / span 4;
       width: 100%;

@@ -60,78 +60,59 @@ body {
 main {
   flex: 1;
 }
-/* ---- Traced layout grid (mood batch 1) ---------------------------------------
- * The 12-column sheet is drawn on the page itself: column lines, an 8rem
- * row rhythm and margin guides, fixed behind the content on every page.
- * Reading pages keep it faint; the hero draws its own stronger layer.
- * Pure CSS gradients, pointer-events none, text contrast untouched. */
+/* ---- Layout-aware guides (mood batch 1b) --------------------------------------
+ * No fixed 12x12 sheet behind everything: each section draws only the
+ * guides of its own composition (outer edges of the content column, the
+ * real split between its areas, section boundaries), scrolling with the
+ * page. Views set --guide-a / --guide-b to their actual column split;
+ * internal guides appear on desktop, where the split exists. Pure CSS
+ * gradients on the section itself, pointer-events none. */
 :root,
 [data-surface] {
-  --grid-line: color-mix(in srgb, var(--ink) 6%, transparent);
-  --grid-line-strong: color-mix(in srgb, var(--ink) 11%, transparent);
+  --grid-line: color-mix(in srgb, var(--ink) 10%, transparent);
+  --grid-line-strong: color-mix(in srgb, var(--ink) 18%, transparent);
   --grid-dot: color-mix(in srgb, var(--ink) 16%, transparent);
 }
-body::before {
+.guides {
+  position: relative;
+}
+.guides::before {
   content: '';
-  position: fixed;
+  position: absolute;
   inset: 0;
   z-index: 0;
   pointer-events: none;
   background-image:
     linear-gradient(to right, var(--grid-line-strong) 1px, transparent 1px),
     linear-gradient(to right, var(--grid-line-strong) 1px, transparent 1px),
-    repeating-linear-gradient(to right, var(--grid-line) 0 1px, transparent 1px calc(100% / var(--columns))),
-    repeating-linear-gradient(to bottom, var(--grid-line) 0 1px, transparent 1px var(--grid-row));
-  background-size:
-    1px 100%,
-    1px 100%,
-    100% 100%,
-    100% 100%;
-  background-position:
-    var(--margin) 0,
-    calc(100% - var(--margin)) 0,
-    0 0,
-    0 0;
-  background-repeat: no-repeat, no-repeat, repeat, repeat;
-}
-body > header,
-body > main,
-body > footer {
-  position: relative;
-  z-index: 1;
-}
-/* Margin coordinates: Milan, written up the sheet edges like a drawing. */
-.grid-frame {
-  position: fixed;
-  inset: 0;
-  z-index: 2;
-  pointer-events: none;
-  display: none;
-}
-.grid-frame span {
-  position: absolute;
-  top: 50%;
-  font-family: var(--font-mono);
-  font-size: 0.625rem;
-  letter-spacing: 0.22em;
-  color: var(--ink-2);
-  opacity: 0.75;
-  white-space: nowrap;
-}
-.grid-frame .gf-left {
-  left: calc(var(--margin) / 2);
-  transform: translate(-50%, -50%) rotate(180deg);
-  writing-mode: vertical-rl;
-}
-.grid-frame .gf-right {
-  right: calc(var(--margin) / 2);
-  transform: translate(50%, -50%);
-  writing-mode: vertical-rl;
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+  background-size: 1px 100%, 1px 100%, 100% 1px, 100% 1px;
+  background-position: 0 0, 100% 0, 0 0, 0 100%;
+  background-repeat: no-repeat;
 }
 @media (min-width: 62rem) {
-  .grid-frame {
-    display: block;
+  .guides::before {
+    background-image:
+      linear-gradient(to right, var(--grid-line-strong) 1px, transparent 1px),
+      linear-gradient(to right, var(--grid-line-strong) 1px, transparent 1px),
+      linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+      linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+    background-size: 1px 100%, 1px 100%, 1px 100%, 1px 100%, 100% 1px, 100% 1px;
+    background-position:
+      0 0,
+      100% 0,
+      var(--guide-a, -10%) 0,
+      var(--guide-b, -10%) 0,
+      0 0,
+      0 100%;
   }
+}
+.guides > * {
+  position: relative;
+  z-index: 1;
 }
 h1,
 h2,

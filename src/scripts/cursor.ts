@@ -3,7 +3,9 @@
  * A dot follows the pointer everywhere; over [data-cursor] targets it grows
  * into a labelled disc (Flip / View / Copy / Drag / Download). Fine-hover devices only,
  * never with prefers-reduced-motion, and the native cursor returns over
- * text and inputs. Only transform and opacity are animated.
+ * text and inputs. Position is set directly on pointermove (no lerp:
+ * a 0.22/frame follow lagged ~5 frames behind the hand and read as a
+ * slow cursor); only the disc scale eases, in rAF. Transform only.
  */
 import { prefersReducedMotion, reducedMotionQuery } from './motion';
 
@@ -20,15 +22,12 @@ export function initCursor(): void {
   if (!el || !label) return;
 
   const root = document.documentElement;
-  const follow =
-    Number.parseFloat(getComputedStyle(root).getPropertyValue('--cursor-follow')) || 0.22;
 
   let enabled = false;
   let raf = 0;
-  let targetX = -100;
-  let targetY = -100;
   let x = -100;
   let y = -100;
+  let lastTarget: Element | null = null;
   let scale = 0.12;
   let targetScale = 0.12;
   let kind: CursorKind | null = null;
@@ -41,16 +40,19 @@ export function initCursor(): void {
     download: el.dataset.labelDownload ?? '',
   };
 
+  function place() {
+    el!.style.transform = `translate3d(${x}px, ${y}px, 0) scale(${scale.toFixed(3)})`;
+  }
+  // Only the scale eases; position never waits for a frame.
   function render() {
-    x += (targetX - x) * follow;
-    y += (targetY - y) * follow;
-    scale += (targetScale - scale) * 0.18;
-    el!.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) scale(${scale.toFixed(3)})`;
-    if (Math.abs(targetX - x) > 0.1 || Math.abs(targetY - y) > 0.1 || Math.abs(targetScale - scale) > 0.001) {
-      raf = requestAnimationFrame(render);
-    } else {
+    scale += (targetScale - scale) * 0.35;
+    if (Math.abs(targetScale - scale) <= 0.001) {
+      scale = targetScale;
       raf = 0;
+    } else {
+      raf = requestAnimationFrame(render);
     }
+    place();
   }
   function kick() {
     if (!raf) raf = requestAnimationFrame(render);
@@ -74,21 +76,20 @@ export function initCursor(): void {
 
   function onMove(event: PointerEvent) {
     if (event.pointerType !== 'mouse' && event.pointerType !== 'pen') return;
-    targetX = event.clientX;
-    targetY = event.clientY;
-    if (x < -50) {
-      x = targetX;
-      y = targetY;
-    }
+    x = event.clientX;
+    y = event.clientY;
+    place();
     const target = event.target instanceof Element ? event.target : null;
+    if (target === lastTarget) return;
+    lastTarget = target;
     const hit = target?.closest<HTMLElement>('[data-cursor]');
     const overText = !hit && !!target?.closest(TEXT_SELECTOR);
     root.toggleAttribute('data-cursor-visible', !overText);
     setKind((hit?.dataset.cursor as CursorKind | undefined) ?? null);
-    kick();
   }
 
   function onLeave() {
+    lastTarget = null;
     root.removeAttribute('data-cursor-visible');
     setKind(null);
   }

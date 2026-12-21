@@ -15,7 +15,7 @@ interface Props {
 const { lang, page, label, heading, intro, vtName } = Astro.props;
 ---
 
-<header class="page-head sheet">
+<header class="page-head sheet guides">
   <div class="sheet-strip caption">
     <span class="annotation">{pages[page].sheet}</span>
     <span>( {label} )</span>
@@ -43,6 +43,7 @@ const { lang, page, label, heading, intro, vtName } = Astro.props;
     max-width: 36ch;
   }
   @media (min-width: 62rem) {
+    .page-head { --guide-a: 66.666%; }
     .page-head :global(.title) {
       grid-column: 1 / span 7;
     }

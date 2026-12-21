@@ -156,40 +156,7 @@ function initHeroTitle() {
   update();
 }
 
-/* ---- Hero parallax: grid, title and badge drift at different depths ---- */
-function initHeroParallax() {
-  const hero = document.querySelector<HTMLElement>('[data-hero]');
-  if (!hero || !fineHover.matches || !desktop.matches || prefersReducedMotion()) return;
-  let tx = 0;
-  let ty = 0;
-  let x = 0;
-  let y = 0;
-  let raf = 0;
-  const step = () => {
-    x += (tx - x) * 0.08;
-    y += (ty - y) * 0.08;
-    hero.style.setProperty('--hero-px', x.toFixed(3));
-    hero.style.setProperty('--hero-py', y.toFixed(3));
-    raf = Math.abs(tx - x) > 0.001 || Math.abs(ty - y) > 0.001 ? requestAnimationFrame(step) : 0;
-  };
-  const kick = () => {
-    if (!raf) raf = requestAnimationFrame(step);
-  };
-  hero.addEventListener('pointermove', (event) => {
-    const rect = hero.getBoundingClientRect();
-    tx = clamp(((event.clientX - rect.left) / rect.width) * 2 - 1, -1, 1);
-    ty = clamp(((event.clientY - rect.top) / rect.height) * 2 - 1, -1, 1);
-    kick();
-  });
-  hero.addEventListener('pointerleave', () => {
-    tx = 0;
-    ty = 0;
-    kick();
-  });
-}
-
 export function initInteractions() {
-  initHeroParallax();
   document.querySelectorAll<HTMLElement>('[data-index], [data-stage-index]').forEach(initRail);
   initMagnetic();
   initHeroTitle();

@@ -101,7 +101,6 @@
   /* Contextual cursor (desktop, fine hover only). */
   --cursor-dot: 0.5rem;
   --cursor-label: 4.25rem;
-  --cursor-follow: 0.22; /* lerp factor per frame, read by scripts/cursor.ts */
   /* Difference-blend disc: white over paper/ink inverts both, so letters
      under the disc stay legible in either theme; the label is black. */
   --cursor-disc: #ffffff;
@@ -118,13 +117,10 @@
   --hero-weight-from: 340; /* Fraunces variable weight, at rest */
   --hero-weight-to: 540; /* ...and after scrolling through the hero */
 
-  /* Mood batch 1: traced layout grid, hero parallax. Grid ink derives
-     from --ink per surface (see base.css), so both themes stay discreet. */
-  --grid-row: 8rem; /* horizontal rule rhythm of the traced grid */
-  --grid-dot-gap: 1.75rem; /* hero dot-field spacing */
-  --parallax-grid: 10px; /* hero background layer travel */
-  --parallax-title: 5px;
-  --parallax-pass: 7px;
+  /* Mood batch 1b: layout-aware guides (see base.css). Grid ink derives
+     from --ink per surface, so both themes stay discreet. No parallax:
+     removed on Alessandro's feedback, it weighed on navigation. */
+  --grid-dot-gap: 1.75rem; /* hero badge-quadrant dot-field spacing */
 
   --shadow-soft: 0 1px 1px rgb(21 20 18 / 0.04), 0 10px 30px -12px rgb(21 20 18 / 0.18);
 }

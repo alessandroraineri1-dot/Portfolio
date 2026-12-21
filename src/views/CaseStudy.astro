@@ -36,7 +36,7 @@ const stages = p.stages.map((stage, i) => ({
 ---
 
 <article>
-  <header class="case-head sheet">
+  <header class="case-head sheet guides">
     <div class="sheet-strip caption">
       <span class="annotation">{pages[page].sheet}</span>
       <span>
@@ -73,7 +73,7 @@ const stages = p.stages.map((stage, i) => ({
     </dl>
   </header>
 
-  <div class="sheet grid body">
+  <div class="sheet grid body guides">
     <nav class="rail" aria-label={c.common.stages} data-stage-index>
       <ol>
         {
@@ -114,7 +114,7 @@ const stages = p.stages.map((stage, i) => ({
   </div>
 
   <section class="outcome" data-surface="invert" aria-labelledby="outcome-title">
-    <div class="sheet grid outcome-grid">
+    <div class="sheet grid outcome-grid guides">
       <div class="outcome-text">
         <h2 class="section-label caption" id="outcome-title"><span>( {p.outcome.label} )</span></h2>
         <Copy value={p.outcome.body} lang={lang} as="p" class="serif-em outcome-body" />
@@ -304,6 +304,9 @@ const stages = p.stages.map((stage, i) => ({
   }
 
   @media (min-width: 62rem) {
+    .case-head { --guide-a: 66.666%; }
+    .body { --guide-a: 25%; }
+    .outcome-grid { --guide-a: 50%; --guide-b: 83.333%; }
     .head-text {
       grid-column: 1 / span 7;
     }

@@ -51,7 +51,7 @@ const labels = getCopy(Astro.props.lang).common.cursor;
     opacity: 0;
     transform: translate3d(-100px, -100px, 0) scale(calc(var(--cursor-dot) / var(--cursor-label)));
     transition: opacity var(--dur-micro) var(--ease);
-    will-change: transform, opacity;
+    will-change: transform;
   }
   .cursor-label {
     font-family: var(--font-mono);

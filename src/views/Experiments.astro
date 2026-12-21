@@ -18,7 +18,7 @@ const marks = Array.from({ length: 20 });
 
 <PageHead lang={lang} page="experiments" label={p.label} heading={p.heading} intro={p.intro} />
 
-<div class="sheet board">
+<div class="sheet board guides">
   <section class="panel hypotheses" aria-labelledby="exp-1">
     <h2 class="panel-title" id="exp-1"><span class="caption num">( 01 )</span><span class="display t-h3">{hypotheses.name}</span></h2>
     <Copy value={hypotheses.body} lang={lang} as="p" class="prose" />
@@ -211,6 +211,7 @@ const marks = Array.from({ length: 20 });
   }
 
   @media (min-width: 62rem) {
+    .board { --guide-a: 41.666%; }
     .board {
       grid-template-columns: repeat(12, minmax(0, 1fr));
     }

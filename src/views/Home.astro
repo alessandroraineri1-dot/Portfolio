@@ -25,7 +25,7 @@ const index = [
 const stages = c.pages.bookingApp.stages.map((stage) => stage.name);
 ---
 
-<section class="hero sheet" data-hero>
+<section class="hero sheet guides" data-hero>
   <div class="sheet-strip caption">
     <span class="annotation">{pages.home.sheet}</span>
     <span>{c.identity.role}</span>
@@ -67,7 +67,7 @@ const stages = c.pages.bookingApp.stages.map((stage) => stage.name);
   </nav>
 </section>
 
-<section class="section sheet" id="method" aria-label={home.method.label} tabindex="-1">
+<section class="section sheet guides guides-method" id="method" aria-label={home.method.label} tabindex="-1">
   <SectionLabel number="01" label={home.method.label} />
   <div class="grid method">
     <Copy value={home.method.heading} lang={lang} as="h2" class="serif-em method-heading" />
@@ -92,7 +92,7 @@ const stages = c.pages.bookingApp.stages.map((stage) => stage.name);
   </div>
 </section>
 
-<section class="section sheet" id="work" aria-label={home.work.label} tabindex="-1">
+<section class="section sheet guides" id="work" aria-label={home.work.label} tabindex="-1">
   <SectionLabel number="02" label={home.work.label} />
   <div class="work-head">
     <Copy value={home.work.heading} lang={lang} as="h2" class="display t-h1" />
@@ -105,7 +105,7 @@ const stages = c.pages.bookingApp.stages.map((stage) => stage.name);
 
 <!-- The one full-bleed signal-blue moment. -->
 <section class="blue" id="experiments" data-surface="signal" aria-label={home.experiments.label} tabindex="-1">
-  <div class="sheet">
+  <div class="sheet guides guides-blue">
     <SectionLabel number="03" label={home.experiments.label} />
     <div class="grid blue-grid">
       <Copy value={home.experiments.heading} lang={lang} as="h2" class="display t-h1 blue-heading" />
@@ -123,35 +123,24 @@ const stages = c.pages.bookingApp.stages.map((stage) => stage.name);
     position: relative;
     padding-bottom: var(--space-6);
   }
-  /* Stronger traced layer in the hero: dot field + column lines that
-     drift against the type (parallax vars set by interactions.ts). */
+  /* Dot field only in the badge quadrant (right area on desktop, behind
+     the pass on mobile): the grid describes this composition, it is not
+     a fixed sheet behind everything. Static, no parallax. */
   .hero::before {
     content: '';
     position: absolute;
-    inset: 0;
+    top: 0;
+    right: 0;
+    width: 30%;
+    height: 72%;
     pointer-events: none;
-    background-image:
-      radial-gradient(circle, var(--grid-dot) 1px, transparent 1.4px),
-      repeating-linear-gradient(to right, var(--grid-line-strong) 0 1px, transparent 1px calc(100% / var(--columns)));
-    background-size:
-      var(--grid-dot-gap) var(--grid-dot-gap),
-      100% 100%;
-    background-position:
-      calc(var(--hero-px, 0) * var(--parallax-grid)) calc(var(--hero-py, 0) * var(--parallax-grid)),
-      0 0;
+    background-image: radial-gradient(circle, var(--grid-dot) 1px, transparent 1.4px);
+    background-size: var(--grid-dot-gap) var(--grid-dot-gap);
     mask-image: linear-gradient(to bottom, black 55%, transparent 96%);
     -webkit-mask-image: linear-gradient(to bottom, black 55%, transparent 96%);
   }
   .hero > * {
     position: relative;
-  }
-  @media (min-width: 62rem) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-    .hero :global(.statement) {
-      transform: translate(
-        calc(var(--hero-px, 0) * var(--parallax-title) * -1),
-        calc(var(--hero-py, 0) * var(--parallax-title) * -1)
-      );
-    }
   }
   .place {
     display: none;
@@ -381,6 +370,12 @@ const stages = c.pages.bookingApp.stages.map((stage) => stage.name);
     .index {
       margin-top: var(--space-5);
     }
+    /* Guides follow the composition: statement left (cols 1-9), badge
+       right (cols 10-12); method text right, evolution left; blue
+       heading left, body right. */
+    .hero { --guide-a: 75%; }
+    .guides-method { --guide-a: 58.333%; }
+    .guides-blue { --guide-a: 66.666%; }
     .top > [data-hero-title] {
       grid-column: 1 / span 9;
       grid-row: 1;
