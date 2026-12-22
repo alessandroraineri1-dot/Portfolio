@@ -1,6 +1,6 @@
 ---
 import { getCopy, type Lang } from '@/content';
-import { projects } from '@/content/projects';
+import { publishedProjects } from '@/content/projects';
 import PageHead from '@/components/PageHead.astro';
 import WorkRow from '@/components/WorkRow.astro';
 interface Props {
@@ -12,7 +12,7 @@ const p = getCopy(lang).pages.work;
 
 <PageHead lang={lang} page="work" label={p.label} heading={p.heading} intro={p.intro} />
 <section class="sheet rows guides" aria-label={p.label}>
-  {projects.map((project, i) => <WorkRow lang={lang} project={project} number={String(i + 1).padStart(2, '0')} heading="h2" />)}
+  {publishedProjects.map((project, i) => <WorkRow lang={lang} project={project} number={String(i + 1).padStart(2, '0')} heading="h2" />)}
 </section>
 
 <style>

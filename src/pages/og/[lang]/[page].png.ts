@@ -8,7 +8,7 @@ import { createRequire } from 'node:module';
 import satori from 'satori';
 import sharp from 'sharp';
 import { getCopy, languages, type Lang } from '@/content';
-import { pageIds, pages, type PageId } from '@/content/routes';
+import { publishedPageIds, pages, type PageId } from '@/content/routes';
 import { shareTitle } from '@/lib/seo';
 
 const require = createRequire(import.meta.url);
@@ -30,7 +30,7 @@ type Node = { type: string; props: Record<string, unknown> };
 const el = (type: string, style: Record<string, unknown>, children?: unknown): Node => ({ type, props: { style, children } });
 
 export function getStaticPaths() {
-  return languages.flatMap((lang) => pageIds.map((page) => ({ params: { lang, page } })));
+  return languages.flatMap((lang) => publishedPageIds.map((page) => ({ params: { lang, page } })));
 }
 
 export const GET: APIRoute = async ({ params }) => {

@@ -4,7 +4,7 @@
  * English at the root (/work/), Italian under /it (/it/work/).
  */
 import { languages, getCopy, type Lang } from '@/content';
-import { pages, pageIds, type PageId } from '@/content/routes';
+import { pages, publishedPageIds, type PageId } from '@/content/routes';
 import { shareDescription } from '@/lib/seo';
 import Base from '@/layouts/Base.astro';
 import Home from '@/views/Home.astro';
@@ -16,7 +16,7 @@ import About from '@/views/About.astro';
 
 export function getStaticPaths() {
   return languages.flatMap((lang) =>
-    pageIds.map((page) => {
+    publishedPageIds.map((page) => {
       const path = [lang === 'it' ? 'it' : '', pages[page].path].filter(Boolean).join('/');
       return { params: { path: path || undefined }, props: { lang, page } };
     }),

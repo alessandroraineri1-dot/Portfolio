@@ -1,10 +1,12 @@
 ---
 /**
- * Contextual cursor (stage 3, item 3). A small signal-blue dot follows the
- * pointer across the whole site and grows into a labelled disc over targets
- * carrying data-cursor="flip|view|copy|drag|download". Desktop fine-hover only, and
- * never with prefers-reduced-motion; the native cursor stays over text and
- * inputs. Behaviour lives in src/scripts/cursor.ts; without scripts, or on
+ * Contextual cursor (stage 3, item 3). A ring follows the pointer across
+ * the whole site and grows into a labelled disc over targets carrying
+ * data-cursor="flip|view|copy|drag|download". Desktop fine-hover only, and
+ * never with prefers-reduced-motion. The native cursor is never hidden
+ * (feedback 22/12/2026: with cursor:none the pointer vanished over text,
+ * where the custom disc also hid, and the 8px difference dot was hard to
+ * follow on mid-tones); the ring/disc frames the native arrow instead. Behaviour lives in src/scripts/cursor.ts; without scripts, or on
  * touch, nothing renders and nothing is lost (every label duplicates an
  * action that is already visible or announced).
  */
@@ -41,19 +43,41 @@ const labels = getCopy(Astro.props.lang).common.cursor;
     height: var(--cursor-label);
     margin: calc(var(--cursor-label) / -2) 0 0 calc(var(--cursor-label) / -2);
     border-radius: 50%;
-    /* Difference blend: the white disc inverts paper and ink alike, so
-       letters passing under it stay legible in both themes; the black
-       label inverts to the paper tone and reads on the inverted disc. */
-    background: var(--cursor-disc);
+    /* Idle: a hollow ring around the native arrow, always visible.
+       Difference blend inverts paper and ink alike; the border is drawn
+       thick because the idle scale shrinks it back to ~2px. */
+    background: transparent;
+    border: 4px solid var(--cursor-disc);
+    box-sizing: border-box;
     color: var(--cursor-label-ink);
     mix-blend-mode: difference;
     pointer-events: none;
     opacity: 0;
-    transform: translate3d(-100px, -100px, 0) scale(calc(var(--cursor-dot) / var(--cursor-label)));
+    transform: translate3d(-100px, -100px, 0) scale(calc(var(--cursor-ring) / var(--cursor-label)));
     transition: opacity var(--dur-micro) var(--ease);
     will-change: transform;
   }
+  /* Centre dot: marks the exact pointer position inside the ring. */
+  .cursor::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 6px;
+    height: 6px;
+    margin: -3px 0 0 -3px;
+    border-radius: 50%;
+    background: var(--cursor-disc);
+  }
+  .cursor[data-state='label'] {
+    background: var(--cursor-disc);
+  }
+  .cursor[data-state='label']::after {
+    opacity: 0;
+  }
   .cursor-label {
+    /* Offset below centre so the native arrow tip stays uncovered. */
+    transform: translateY(0.85rem);
     font-family: var(--font-mono);
     font-size: var(--text-caption);
     letter-spacing: var(--tracking-caption);
@@ -77,18 +101,7 @@ const labels = getCopy(Astro.props.lang).common.cursor;
     :global(html[data-cursor-on]) .cursor[data-state='label'] .cursor-label {
       opacity: 1;
     }
-    /* The custom cursor replaces the native one, except over text and inputs. */
-    :global(html[data-cursor-on] body),
-    :global(html[data-cursor-on] a),
-    :global(html[data-cursor-on] button),
-    :global(html[data-cursor-on] [data-cursor]) {
-      cursor: none;
-    }
-    :global(html[data-cursor-on] input),
-    :global(html[data-cursor-on] textarea),
-    :global(html[data-cursor-on] select),
-    :global(html[data-cursor-on] [contenteditable]) {
-      cursor: auto;
-    }
+    /* The native cursor is never hidden: the ring frames it, so the
+       pointer stays findable over text, photos and mid-tone sections. */
   }
 </style>

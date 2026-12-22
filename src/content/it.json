@@ -142,7 +142,7 @@
       },
       "work": {
         "label": "Progetti",
-        "heading": "Tre progetti *selezionati*"
+        "heading": "Due progetti *selezionati*"
       },
       "experiments": {
         "label": "Esperimenti",
@@ -158,7 +158,7 @@
       "title": "Progetti",
       "label": "Progetti",
       "heading": "Progetti",
-      "intro": "Tre progetti, raccontati con leggerezza. La versione approfondita si fa a voce."
+      "intro": "Due progetti, raccontati con leggerezza. La versione approfondita si fa a voce."
     },
     "bookingApp": {
       "title": "Booking app",
@@ -196,17 +196,17 @@
       "stages": [
         {
           "name": "Empathize",
-          "body": "TODO: Chi usa l'app e cosa hai imparato su di loro. Come prenotavano gli spazi prima, e cosa li ostacolava? 60-90 parole.",
+          "body": "L'app serve a chi prenota gli spazi aziendali in oltre 30 sedi ed edifici in 12 paesi: il design doveva funzionare per molti edifici e abitudini, non per un solo ufficio. I bisogni quotidiani sono concreti: trovare e prenotare un posto, tornare alla postazione preferita, invitare ospiti e tenere la prenotazione a portata di mano in un wallet pass.",
           "visualPrompt": "TODO: Aggiungi una o due immagini, per esempio appunti di ricerca, una sintesi delle interviste o una journey map."
         },
         {
           "name": "Define",
-          "body": "TODO: Il problem statement in una o due frasi, poi i vincoli entro cui hai lavorato (piattaforme, edifici, policy, tempi). 60-90 parole.",
+          "body": "Un'unica app interna per prenotare gli spazi aziendali, su iOS e Android, rilasciata a livello globale su Apple App Store e Google Play. Il vincolo era la scala: la stessa esperienza doveva reggere in oltre 30 sedi in 12 paesi, dalla scelta del posto agli inviti agli ospiti, senza diventare un prodotto diverso in ogni edificio.",
           "visualPrompt": "TODO: Aggiungi una o due immagini, per esempio il problem statement come scheda o una mappa dei vincoli."
         },
         {
           "name": "Ideate",
-          "body": "TODO: Le alternative esplorate e perché ne è stata scelta una. 60-90 parole.",
+          "body": "Il design ruota attorno al gesto ripetuto: le postazioni preferite possono prenotare automaticamente il primo giorno libero, così una settimana tipo non riparte da una mappa vuota. Attorno a questo nucleo stanno la scelta del posto sulla mappa del piano, gli inviti agli ospiti e il wallet pass, ogni funzione progettata end to end.",
           "visualPrompt": "TODO: Aggiungi una o due immagini, per esempio i primi flussi, schizzi o direzioni scartate."
         },
         {
@@ -276,13 +276,13 @@
       "items": [
         {
           "name": "Redesign della homepage",
-          "intent": "TODO: Una riga su cosa doveva fare questa pagina.",
+          "intent": "Ridisegnare la homepage di Salmoiraghi & Viganò.",
           "altDesktop": "TODO: Descrivi la schermata desktop quando sarà disponibile.",
           "altMobile": "TODO: Descrivi la schermata mobile quando sarà disponibile."
         },
         {
-          "name": "TODO: Nome della prima landing page.",
-          "intent": "TODO: Una riga su cosa doveva fare questa pagina.",
+          "name": "Landing page wearable",
+          "intent": "Una landing page dedicata alla gamma wearable.",
           "altDesktop": "TODO: Descrivi la schermata desktop quando sarà disponibile.",
           "altMobile": "TODO: Descrivi la schermata mobile quando sarà disponibile."
         },
@@ -297,7 +297,7 @@
       "mobile": "Mobile",
       "outcome": {
         "label": "Risultato",
-        "body": "TODO: Una o due frasi su cosa è andato online.",
+        "body": "La homepage ridisegnata e le landing page sono andate online per Salmoiraghi & Viganò: +23% di conversion rate rispetto alla Cyber Week precedente e +100% di vendite wearable dalla landing page dedicata.",
         "metrics": [],
         "figures": [
           {
@@ -406,7 +406,7 @@
         },
         {
           "name": "Anatomia di un test",
-          "body": "TODO: Racconta un test in quattro o cinque passaggi brevi, dall'ipotesi alla decisione, senza numeri."
+          "body": "Un test nasce come ipotesi discussa con il business ed entra nella lista di candidati del semestre che definisce la pipeline. Si progettano le varianti, il test gira, si leggono i risultati e si prende una decisione. Seguo così oltre 20 test l'anno per Oakley e Oakley SI; le cifre restano protette e si condividono a voce."
         }
       ],
       "pipeline": {
@@ -419,7 +419,7 @@
           "In corso",
           "Chiuso"
         ],
-        "note": "TODO: Conferma le fasi della pipeline che usi davvero. I quattro stati qui sono un esempio generico."
+        "note": "Ogni semestre parte da una lista di candidati concordata con il business; la pipeline accompagna quei test da candidato a decisione."
       },
       "anatomy": {
         "steps": [
@@ -429,7 +429,7 @@
           "Lettura",
           "Decisione"
         ],
-        "note": "TODO: Conferma i passaggi di un test e aggiungi una riga per ciascuno."
+        "note": "Ipotesi, varianti, esecuzione, lettura, decisione: gli stessi cinque passaggi per ogni test, qualunque sia la pagina."
       },
       "metrics": [
         "Uplift",

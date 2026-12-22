@@ -1,11 +1,11 @@
 import type { APIRoute } from 'astro';
 import { languages } from '@/content';
-import { href, pageIds } from '@/content/routes';
+import { href, publishedPageIds } from '@/content/routes';
 
 /** Every page in both languages, each pointing at its translation. */
 export const GET: APIRoute = ({ site }) => {
   const abs = (path: string) => new URL(path, site).href;
-  const urls = pageIds
+  const urls = publishedPageIds
     .flatMap((page) =>
       languages.map(
         (lang) => `  <url>

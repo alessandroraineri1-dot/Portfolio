@@ -106,7 +106,7 @@
   --pass-width-mobile: min(13.5rem, 62vw);
   --pass-width-desktop: 20rem; /* former case width; badge renders at 82% of it, centred */
   /* Contextual cursor (desktop, fine hover only). */
-  --cursor-dot: 0.5rem;
+  --cursor-ring: 1.875rem; /* idle ring around the native arrow (~30px) */
   --cursor-label: 4.25rem;
   /* Difference-blend disc: white over paper/ink inverts both, so letters
      under the disc stay legible in either theme; the label is black. */

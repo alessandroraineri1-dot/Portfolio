@@ -1,9 +1,10 @@
 /**
  * Contextual cursor (stage 3, item 3 of endoff.md section 6).
- * A dot follows the pointer everywhere; over [data-cursor] targets it grows
- * into a labelled disc (Flip / View / Copy / Drag / Download). Fine-hover devices only,
- * never with prefers-reduced-motion, and the native cursor returns over
- * text and inputs. Position is set directly on pointermove (no lerp:
+ * A ring follows the pointer everywhere; over [data-cursor] targets it grows
+ * into a labelled disc (Flip / View / Copy / Drag / Download), and over text
+ * it shrinks to a small ring. Fine-hover devices only, never with
+ * prefers-reduced-motion, and the native cursor is never hidden (it used to
+ * vanish over text: cursor:none plus a hidden disc). Position is direct:
  * a 0.22/frame follow lagged ~5 frames behind the hand and read as a
  * slow cursor); only the disc scale eases, in rAF. Transform only.
  */
@@ -28,8 +29,11 @@ export function initCursor(): void {
   let x = -100;
   let y = -100;
   let lastTarget: Element | null = null;
-  let scale = 0.12;
-  let targetScale = 0.12;
+  // Idle ring ~30px of the 68px disc; over text ~18px; label disc full size.
+  const IDLE_SCALE = 0.44;
+  const TEXT_SCALE = 0.27;
+  let scale = IDLE_SCALE;
+  let targetScale = IDLE_SCALE;
   let kind: CursorKind | null = null;
 
   const labels: Record<CursorKind, string> = {
@@ -69,7 +73,7 @@ export function initCursor(): void {
     } else {
       el!.removeAttribute('data-state');
       el!.removeAttribute('data-kind');
-      targetScale = 0.12;
+      targetScale = IDLE_SCALE;
     }
     kick();
   }
@@ -79,13 +83,27 @@ export function initCursor(): void {
     x = event.clientX;
     y = event.clientY;
     place();
-    const target = event.target instanceof Element ? event.target : null;
+    updateTarget(event.target instanceof Element ? event.target : null);
+  }
+
+  function updateTarget(target: Element | null) {
     if (target === lastTarget) return;
     lastTarget = target;
     const hit = target?.closest<HTMLElement>('[data-cursor]');
     const overText = !hit && !!target?.closest(TEXT_SELECTOR);
-    root.toggleAttribute('data-cursor-visible', !overText);
+    // Never hide: over text the ring only shrinks around the native I-beam.
+    root.setAttribute('data-cursor-visible', '');
     setKind((hit?.dataset.cursor as CursorKind | undefined) ?? null);
+    if (!hit) {
+      targetScale = overText ? TEXT_SCALE : IDLE_SCALE;
+      kick();
+    }
+  }
+
+  function onScroll() {
+    if (!root.hasAttribute('data-cursor-visible')) return;
+    lastTarget = null;
+    updateTarget(document.elementFromPoint(x, y));
   }
 
   function onLeave() {
@@ -101,9 +119,11 @@ export function initCursor(): void {
     root.toggleAttribute('data-cursor-on', enabled);
     if (enabled) {
       window.addEventListener('pointermove', onMove, { passive: true });
+      window.addEventListener('scroll', onScroll, { passive: true });
       document.documentElement.addEventListener('pointerleave', onLeave);
     } else {
       window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('scroll', onScroll);
       document.documentElement.removeEventListener('pointerleave', onLeave);
       onLeave();
       if (raf) cancelAnimationFrame(raf);

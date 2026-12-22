@@ -142,7 +142,7 @@
       },
       "work": {
         "label": "Work",
-        "heading": "Three *selected* projects"
+        "heading": "Two *selected* projects"
       },
       "experiments": {
         "label": "Experiments",
@@ -158,7 +158,7 @@
       "title": "Work",
       "label": "Work",
       "heading": "Work",
-      "intro": "Three projects, explained lightly. The deeper version happens in conversation."
+      "intro": "Two projects, explained lightly. The deeper version happens in conversation."
     },
     "bookingApp": {
       "title": "Booking app",
@@ -196,17 +196,17 @@
       "stages": [
         {
           "name": "Empathize",
-          "body": "TODO: Who uses the app and what you learned about them. How did people book spaces before, and what got in their way? 60 to 90 words.",
+          "body": "The app serves people booking company spaces across 30+ sites and buildings in 12 countries, so the design had to work for many buildings and habits, not one office. The everyday needs are concrete: find and book a seat, return to a favorite workstation, invite guests and keep the booking at hand in a wallet pass.",
           "visualPrompt": "TODO: Add one or two visuals, for example research notes, an interview synthesis or a journey map."
         },
         {
           "name": "Define",
-          "body": "TODO: The problem statement in one or two sentences, then the constraints you worked within (platforms, buildings, policies, timing). 60 to 90 words.",
+          "body": "One internal app to book company spaces, on iOS and Android, released globally on the Apple App Store and Google Play. The constraint was scale: the same experience had to hold across 30+ sites in 12 countries, from seat selection to guest invitations, without becoming a different product in every building.",
           "visualPrompt": "TODO: Add one or two visuals, for example the problem statement as a card or a map of the constraints."
         },
         {
           "name": "Ideate",
-          "body": "TODO: The options you explored and why one was chosen. 60 to 90 words.",
+          "body": "The design centres on the repeat gesture: favorite workstations can book the first free day automatically, so a regular week does not start from an empty map. Around that core sit seat selection on the floor map, guest invitations and a wallet pass, each feature designed end to end.",
           "visualPrompt": "TODO: Add one or two visuals, for example early flows, sketches or discarded directions."
         },
         {
@@ -276,13 +276,13 @@
       "items": [
         {
           "name": "Homepage redesign",
-          "intent": "TODO: One line on what this page was meant to do.",
+          "intent": "Redesign the Salmoiraghi & Viganò homepage.",
           "altDesktop": "TODO: Describe the desktop screen once it is supplied.",
           "altMobile": "TODO: Describe the mobile screen once it is supplied."
         },
         {
-          "name": "TODO: Name of the first landing page.",
-          "intent": "TODO: One line on what this page was meant to do.",
+          "name": "Wearables landing page",
+          "intent": "A dedicated landing page for the wearables range.",
           "altDesktop": "TODO: Describe the desktop screen once it is supplied.",
           "altMobile": "TODO: Describe the mobile screen once it is supplied."
         },
@@ -297,7 +297,7 @@
       "mobile": "Mobile",
       "outcome": {
         "label": "Outcome",
-        "body": "TODO: One or two sentences on what went live.",
+        "body": "The redesigned homepage and landing pages went live for Salmoiraghi & Viganò: +23% conversion rate against the previous Cyber Week, and +100% wearable sales from the dedicated wearables landing page.",
         "metrics": [],
         "figures": [
           {
@@ -406,7 +406,7 @@
         },
         {
           "name": "Anatomy of one test",
-          "body": "TODO: Walk through one test in four or five short steps, from the hypothesis to the decision, without numbers."
+          "body": "A test starts as a hypothesis discussed with the business and enters the semester candidate list that sets the pipeline. The variants are designed, the test runs, the results are read and a decision is taken. I follow 20+ tests a year this way for Oakley and Oakley SI; the figures stay protected and are shared in conversation."
         }
       ],
       "pipeline": {
@@ -419,7 +419,7 @@
           "Running",
           "Closed"
         ],
-        "note": "TODO: Confirm the pipeline stages you actually use. The four status names here are a generic example."
+        "note": "Each semester starts from a candidate list agreed with the business; the pipeline carries those tests from candidate to decision."
       },
       "anatomy": {
         "steps": [
@@ -429,7 +429,7 @@
           "Reading",
           "Decision"
         ],
-        "note": "TODO: Confirm the steps of one test and add one line for each."
+        "note": "Hypothesis, variants, run, reading, decision: the same five steps for every test, whatever the page."
       },
       "metrics": [
         "Uplift",

@@ -17,6 +17,17 @@ export const pages = {
 export type PageId = keyof typeof pages;
 export const pageIds = Object.keys(pages) as PageId[];
 
+/**
+ * Pages kept in the content files but not published: no route, no sitemap
+ * entry, no sharing image, no links. The personal project is hidden while
+ * it is still lorem ipsum (decision 22/12/2026); remove it from this list
+ * and flip `published` in projects.ts when the real content exists.
+ */
+export const hiddenPages: PageId[] = ['personalProject'];
+
+/** Pages that actually build and can be linked. */
+export const publishedPageIds = pageIds.filter((page) => !hiddenPages.includes(page));
+
 /** Header links, in order. Contact points to the contact block at the foot of every page. */
 export const navigation = [
   { id: 'work', page: 'work' },

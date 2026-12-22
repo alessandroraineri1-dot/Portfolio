@@ -15,6 +15,8 @@ export type Project = {
   template: 'case' | 'gallery';
   /** true when the whole project is placeholder content */
   placeholder: boolean;
+  /** false hides the project everywhere (lists, next case, route) until it is real */
+  published: boolean;
   /** Folder inside src/assets */
   assets: string | null;
   /** Screens by key. The key is also the key of the alt text and caption in pages.<id>.screens */
@@ -32,6 +34,7 @@ export const projects: Project[] = [
     id: 'bookingApp',
     template: 'case',
     placeholder: false,
+    published: true,
     assets: 'booking-app',
     // PLACEHOLDER quality: these five files are low-resolution screenshots (about 350 to 400 px wide).
     // Replace them with full-resolution exports before publishing.
@@ -52,6 +55,7 @@ export const projects: Project[] = [
     id: 'landingPages',
     template: 'gallery',
     placeholder: false,
+    published: true,
     // PLACEHOLDER: screens to be supplied (desktop and mobile for each page).
     assets: null,
     screens: {},
@@ -64,6 +68,7 @@ export const projects: Project[] = [
     template: 'case',
     // PLACEHOLDER: the whole project is lorem ipsum and grey image slots.
     placeholder: true,
+    published: false,
     assets: null,
     screens: {},
     cover: null,
@@ -76,9 +81,12 @@ export function getProject(id: ProjectId): Project {
   return projects.find((project) => project.id === id)!;
 }
 
+/** Projects shown on the site; hidden ones stay in content until they are real. */
+export const publishedProjects = projects.filter((project) => project.published);
+
 export function nextProject(id: ProjectId): Project {
-  const index = projects.findIndex((project) => project.id === id);
-  return projects[(index + 1) % projects.length];
+  const index = publishedProjects.findIndex((project) => project.id === id);
+  return publishedProjects[(index + 1) % publishedProjects.length];
 }
 
 const files = import.meta.glob<{ default: ImageMetadata }>('/src/assets/**/*.{png,jpg,jpeg,webp,avif}', { eager: true });

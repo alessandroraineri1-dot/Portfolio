@@ -1,7 +1,7 @@
 ---
 import { getCopy, type Lang } from '@/content';
 import { href, pages } from '@/content/routes';
-import { projects } from '@/content/projects';
+import { publishedProjects } from '@/content/projects';
 import Copy from '@/components/Copy.astro';
 import SectionLabel from '@/components/SectionLabel.astro';
 import WorkRow from '@/components/WorkRow.astro';
@@ -102,7 +102,7 @@ const stages = c.pages.bookingApp.stages.map((stage) => stage.name);
     <a class="link caption" href={href(lang, 'work')}>{c.common.allWork} →</a>
   </div>
   <div class="rows">
-    {projects.map((project, i) => <WorkRow lang={lang} project={project} number={String(i + 1).padStart(2, '0')} />)}
+    {publishedProjects.map((project, i) => <WorkRow lang={lang} project={project} number={String(i + 1).padStart(2, '0')} />)}
   </div>
 </section>
 
