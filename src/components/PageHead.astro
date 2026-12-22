@@ -33,11 +33,11 @@ const { lang, page, label, heading, intro, vtName } = Astro.props;
 
 <style>
   .page-head {
-    padding-bottom: var(--space-8);
+    padding-bottom: var(--space-7);
   }
   .grid {
     row-gap: var(--space-5);
-    padding-top: clamp(2.5rem, 6vw, 6rem);
+    padding-block: clamp(2.5rem, 6vw, 6rem) var(--space-6);
     align-items: end;
   }
   .page-head :global(.title) {

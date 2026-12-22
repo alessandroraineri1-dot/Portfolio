@@ -22,6 +22,22 @@ const [hypotheses, pipeline, volume, anatomy] = p.sections;
   <section class="panel hypotheses" data-reveal aria-labelledby="exp-1">
     <h2 class="panel-title" id="exp-1"><span class="caption num">( <DecryptedText text="01" /> )</span><span class="display t-h3">{hypotheses.name}</span></h2>
     <Copy value={hypotheses.body} lang={lang} as="p" class="prose" />
+    <figure class="ab">
+      <svg viewBox="0 0 360 190" role="img" aria-label={p.hypothesisDrawing.alt}>
+        {[0, 1].map((v) => (
+          <g transform={`translate(${v * 190} 0)`}>
+            <rect class="page" x="1" y="1" width="168" height="188" rx="6" />
+            <path class="bar" d="M1 22h168" />
+            <path class="quiet" d="M16 12h26M118 12h12M138 12h12" />
+            <rect class="block" x="16" y={v ? 78 : 36} width="138" height="52" rx="3" />
+            <path class="quiet" d={v ? 'M16 146h120M16 158h84' : 'M16 104h120M16 116h84'} />
+            <rect class="cta" x="16" y={v ? 38 : 142} width="64" height="24" rx="3" />
+            <text x="152" y="180">{v ? 'B' : 'A'}</text>
+          </g>
+        ))}
+      </svg>
+      <figcaption class="caption annotation">{p.hypothesisDrawing.caption}</figcaption>
+    </figure>
   </section>
 
   <section class="panel pipeline" data-reveal aria-labelledby="exp-2">
@@ -42,7 +58,7 @@ const [hypotheses, pipeline, volume, anatomy] = p.sections;
               <tr>
                 <td><span class="redact short" aria-hidden="true" /><span class="vh">{p.redacted}</span></td>
                 <td><span class={`redact w${i % 3}`} aria-hidden="true" /><span class="vh">{p.redacted}</span></td>
-                <td><span class="chip is-placeholder">{status}</span></td>
+                <td><span class="chip">{status}</span></td>
               </tr>
             ))
           }
@@ -71,7 +87,7 @@ const [hypotheses, pipeline, volume, anatomy] = p.sections;
           <li>
             <span class="node" aria-hidden="true" />
             <span class="num">{String(i + 1).padStart(2, '0')}</span>
-            <span class="is-placeholder step">{step}</span>
+            <span class="step">{step}</span>
           </li>
         ))
       }
@@ -130,6 +146,41 @@ const [hypotheses, pipeline, volume, anatomy] = p.sections;
     font-size: var(--text-small);
   }
 
+  .ab {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    margin-top: auto;
+  }
+  .ab svg {
+    width: 100%;
+    height: auto;
+  }
+  .ab .page {
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 1.5;
+  }
+  .ab :is(.bar, .quiet) {
+    stroke: var(--ink-2);
+    stroke-width: 1;
+  }
+  .ab .quiet {
+    stroke-width: 3;
+    opacity: 0.45;
+  }
+  .ab .block {
+    fill: color-mix(in srgb, var(--ink) 12%, transparent);
+  }
+  .ab .cta {
+    fill: var(--signal);
+  }
+  .ab text {
+    font: 14px var(--font-mono);
+    fill: var(--ink-2);
+    text-anchor: middle;
+  }
+
   .big {
     display: flex;
     align-items: flex-end;
@@ -181,7 +232,7 @@ const [hypotheses, pipeline, volume, anatomy] = p.sections;
   .step {
     display: inline-block;
     padding: 0.2rem 0.5rem;
-    border: var(--line) dashed var(--clay);
+    border: var(--line) solid var(--hairline);
     border-radius: var(--radius-1);
   }
 
@@ -225,6 +276,14 @@ const [hypotheses, pipeline, volume, anatomy] = p.sections;
     }
     .redact {
       max-width: 100%;
+    }
+    /* Status words stay whole on a phone. */
+    th:last-child {
+      width: 44%;
+    }
+    .chip {
+      white-space: nowrap;
+      letter-spacing: 0;
     }
   }
 

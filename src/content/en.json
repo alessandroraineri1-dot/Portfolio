@@ -104,7 +104,8 @@
         "passTicket": "Digital ticket",
         "passContact": "Contact details",
         "passCoordsLabel": "Milan coordinates",
-        "passCoords": "45.4642° N / 9.1900° E"
+        "passCoords": "45.4642° N / 9.1900° E",
+        "passFlip": "Turn the pass over"
       },
       "facts": [
         {
@@ -127,7 +128,7 @@
       "method": {
         "label": "Method",
         "heading": "Design thinking is my method *and* my perimeter.",
-        "body": "It is the base I start from and the perimeter I work in: empathize, define, ideate, prototype, test and deliver. Every case on this site follows those five stages.",
+        "body": "It is the base I start from and the perimeter I work in: empathize, define, ideate, prototype, test and deliver. The booking app case walks through all five stages.",
         "hybridHeading": "From physical space to digital product",
         "hybridBody": "I studied Interior Design, then Strategic Design, then moved to digital products. Moving from physical spaces to digital products changed the medium but kept the same interest: how people navigate systems, and how design makes those systems work better.",
         "evolutionLabel": "From a physical space to a digital product, in five exploded layers",
@@ -137,7 +138,13 @@
           "Flow",
           "Product"
         ],
-        "evolutionLayers": ["Space plan", "Grid", "Data", "Flow", "Interface"],
+        "evolutionLayers": [
+          "Space plan",
+          "Grid",
+          "Data",
+          "Flow",
+          "Interface"
+        ],
         "stagesLabel": "The five stages"
       },
       "work": {
@@ -197,17 +204,17 @@
         {
           "name": "Empathize",
           "body": "The app serves people booking company spaces across 30+ sites and buildings in 12 countries, so the design had to work for many buildings and habits, not one office. The everyday needs are concrete: find and book a seat, return to a favorite workstation, invite guests and keep the booking at hand in a wallet pass.",
-          "visualPrompt": "TODO: Add one or two visuals, for example research notes, an interview synthesis or a journey map."
+          "visualPrompt": ""
         },
         {
           "name": "Define",
           "body": "One internal app to book company spaces, on iOS and Android, released globally on the Apple App Store and Google Play. The constraint was scale: the same experience had to hold across 30+ sites in 12 countries, from seat selection to guest invitations, without becoming a different product in every building.",
-          "visualPrompt": "TODO: Add one or two visuals, for example the problem statement as a card or a map of the constraints."
+          "visualPrompt": ""
         },
         {
           "name": "Ideate",
           "body": "The design centres on the repeat gesture: favorite workstations can book the first free day automatically, so a regular week does not start from an empty map. Around that core sit seat selection on the floor map, guest invitations and a wallet pass, each feature designed end to end.",
-          "visualPrompt": "TODO: Add one or two visuals, for example early flows, sketches or discarded directions."
+          "visualPrompt": ""
         },
         {
           "name": "Prototype",
@@ -217,7 +224,7 @@
         {
           "name": "Test and deliver",
           "body": "Each release went through design QA, enhancement tickets and UAT sessions. For the feedback that arrived after the beta, I built a ticketing platform with AI-assisted vibe coding and a Supabase back-end. It collects feedback from multiple users in one place and tracks enhancements, and it was used in practice.",
-          "visualPrompt": "TODO: Add a screen of the ticketing platform, if it can be shown."
+          "visualPrompt": ""
         }
       ],
       "screens": {
@@ -260,7 +267,58 @@
             "label": "Daily users"
           }
         ]
-      }
+      },
+      "drawings": [
+        {
+          "alt": "Floor plan of an office. A line enters from the door and passes four numbered points, one for each everyday need.",
+          "caption": "Four everyday needs, and the feature that answers each one.",
+          "items": [
+            "Find a seat: seat selection on the floor map",
+            "Go back to the usual place: favorite workstations",
+            "Bring someone: guest invitations",
+            "Keep the booking at hand: wallet pass"
+          ],
+          "days": []
+        },
+        {
+          "alt": "One phone connected by lines to twelve different buildings standing on the same ground line.",
+          "caption": "One product, drawn once. Each building stands for a country.",
+          "items": [
+            "1 app, on iOS and Android",
+            "30+ sites and buildings",
+            "12 countries"
+          ],
+          "days": []
+        },
+        {
+          "alt": "A working week. The saved seat is taken on the first two days and free on the third, which the app books automatically.",
+          "caption": "First Free Day, drawn as a rule.",
+          "items": [
+            "A favorite workstation is saved",
+            "The app looks for the first day it is free",
+            "That day is booked automatically"
+          ],
+          "days": [
+            "Mon",
+            "Tue",
+            "Wed",
+            "Thu",
+            "Fri"
+          ]
+        },
+        {
+          "alt": "A loop with five numbered stops, from handoff to release, that returns through the ticketing platform.",
+          "caption": "The release loop. After the beta, feedback re-entered through the ticketing platform.",
+          "items": [
+            "Handoff to developers",
+            "Implementation review and design QA",
+            "UAT sessions",
+            "Release",
+            "Ticketing platform: feedback becomes enhancements"
+          ],
+          "days": []
+        }
+      ]
     },
     "landingPages": {
       "title": "Landing pages for Salmoiraghi & Viganò",
@@ -272,25 +330,37 @@
         "Landing pages"
       ],
       "year": "TODO: Year or period of the work.",
-      "intro": "Homepage redesign and landing pages for Salmoiraghi & Viganò, shown in full on desktop and mobile.",
+      "intro": "Homepage redesign and landing pages for Salmoiraghi & Viganò, and the results they contributed to.",
       "items": [
         {
           "name": "Homepage redesign",
           "intent": "Redesign the Salmoiraghi & Viganò homepage.",
           "altDesktop": "TODO: Describe the desktop screen once it is supplied.",
-          "altMobile": "TODO: Describe the mobile screen once it is supplied."
+          "altMobile": "TODO: Describe the mobile screen once it is supplied.",
+          "result": {
+            "value": "+23%",
+            "label": "Conversion rate, against the previous year's Cyber Week"
+          }
         },
         {
           "name": "Wearables landing page",
           "intent": "A dedicated landing page for the wearables range.",
           "altDesktop": "TODO: Describe the desktop screen once it is supplied.",
-          "altMobile": "TODO: Describe the mobile screen once it is supplied."
+          "altMobile": "TODO: Describe the mobile screen once it is supplied.",
+          "result": {
+            "value": "+100%",
+            "label": "Wearables sales, from the dedicated landing page"
+          }
         },
         {
           "name": "TODO: Name of the second landing page.",
           "intent": "TODO: One line on what this page was meant to do.",
           "altDesktop": "TODO: Describe the desktop screen once it is supplied.",
-          "altMobile": "TODO: Describe the mobile screen once it is supplied."
+          "altMobile": "TODO: Describe the mobile screen once it is supplied.",
+          "result": {
+            "value": "TODO: Result, if there is one.",
+            "label": "TODO: What it measures."
+          }
         }
       ],
       "desktop": "Desktop",
@@ -439,7 +509,11 @@
       "brands": "Oakley and Oakley SI",
       "volumeValue": "20+",
       "volumeUnit": "A/B tests per year",
-      "redacted": "Redacted"
+      "redacted": "Redacted",
+      "hypothesisDrawing": {
+        "alt": "Two versions of the same page, A and B. Only one block changes place between them.",
+        "caption": "One change at a time"
+      }
     },
     "about": {
       "title": "About",
@@ -451,7 +525,7 @@
         "Design thinking is my base and the perimeter I work in."
       ],
       "portrait": {
-        "alt": "Portrait placeholder: a neutral silhouette. A professional photo of Alessandro Raineri will replace it.",
+        "alt": "A drawing in place of a portrait: the initials AR under a survey target.",
         "caption": "TODO: Portrait to be supplied. Swap the file in src/assets/portrait and set portrait.placeholder to false in site.ts.",
         "label": "Portrait"
       },
@@ -462,6 +536,11 @@
             "period": "2016 to 2019",
             "title": "Bachelor's Degree in Interior Design",
             "place": "Politecnico di Milano"
+          },
+          {
+            "period": "Before the Master",
+            "title": "Designer, architecture studio",
+            "place": "Italy"
           },
           {
             "period": "2021 to 2022",

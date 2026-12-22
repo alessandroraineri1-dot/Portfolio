@@ -1,0 +1,57 @@
+---
+/**
+ * Theme switch: a section line crosses the sheet and cuts it into the new
+ * theme, like section A-A on an architectural drawing. It travels right
+ * toward dark and left toward light. Motion lives in src/scripts/theme.ts;
+ * without view transitions, or with reduced motion, the theme just switches.
+ */
+---
+
+<div class="cut" data-cut aria-hidden="true">
+  <span class="cut-mark caption">A</span>
+  <span class="cut-line"></span>
+  <span class="cut-mark caption">A</span>
+</div>
+
+<style>
+  .cut {
+    position: fixed;
+    z-index: 95;
+    top: 0;
+    left: 0;
+    width: 4rem;
+    height: 100%;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    padding-block: var(--space-3);
+    pointer-events: none;
+  }
+  .cut[data-active] {
+    display: flex;
+    view-transition-name: section-cut;
+  }
+  /* The long-dash, dot rhythm drafters use for a cutting plane. */
+  .cut-line {
+    flex: 1;
+    width: 2px;
+    background: repeating-linear-gradient(
+      to bottom,
+      var(--l-clay) 0 28px,
+      transparent 28px 34px,
+      var(--l-clay) 34px 38px,
+      transparent 38px 44px
+    );
+  }
+  .cut-mark {
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 50%;
+    background: var(--l-clay-text);
+    color: var(--l-paper);
+    font-weight: 500;
+    letter-spacing: 0;
+  }
+</style>

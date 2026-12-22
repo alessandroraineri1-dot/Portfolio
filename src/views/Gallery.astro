@@ -1,11 +1,13 @@
 ---
-/** Gallery template: each page shown in full with a desktop and a mobile frame and one line of intent. */
-import { getCopy, isPlaceholder, stripPlaceholder, type Lang } from '@/content';
+/**
+ * Gallery template: one line of intent per page, with its confirmed result.
+ * Desktop and mobile frames appear in drafts until the real screens are supplied.
+ */
+import { getCopy, isPlaceholder, isShown, stripPlaceholder, type Lang } from '@/content';
+import { site } from '@/content/site';
 import PageHead from '@/components/PageHead.astro';
 import Copy from '@/components/Copy.astro';
 import Slot from '@/components/Slot.astro';
-import Protected from '@/components/Protected.astro';
-import Figures from '@/components/Figures.astro';
 import NextCase from '@/components/NextCase.astro';
 
 interface Props {
@@ -21,14 +23,21 @@ const p = c.pages.landingPages;
 
   <div class="sheet items guides">
     {
-      p.items.map((item, i) => (
+      p.items.filter((item) => isShown(item.name)).map((item, i) => (
         <section class="item grid" aria-label={stripPlaceholder(item.name)}>
           <div class="item-text">
             <p class="caption num">( {String(i + 1).padStart(2, '0')} )</p>
             <Copy value={item.name} lang={lang} as="h2" class="display t-h2" />
             <Copy value={item.intent} lang={lang} as="p" class="prose" />
           </div>
-          <div class="frames" data-reveal>
+          {!isPlaceholder(item.result.value) && (
+            <div class="result" data-surface="invert" data-reveal>
+              <span class="marks" aria-hidden="true"><i>+</i><i>×</i><i>×</i><i>+</i></span>
+              <p class="display result-value">{item.result.value}</p>
+              <p class="result-label">{item.result.label}</p>
+            </div>
+          )}
+          {site.showDrafts && <div class="frames" data-reveal>
             <div class="frame desktop">
               <span class="marks" aria-hidden="true"><i>+</i><i>×</i><i>×</i><i>+</i></span>
               <div class="chrome" aria-hidden="true"><i /><i /><i /><span class="caption">{p.desktop}</span></div>
@@ -38,24 +47,11 @@ const p = c.pages.landingPages;
               <div class="chrome" aria-hidden="true"><i /><span class="caption">{p.mobile}</span></div>
               <Slot lang={lang} ratio="9 / 17" prompt={isPlaceholder(item.altMobile) ? `${p.mobile}. ${c.common.visualSlot}` : undefined} />
             </div>
-          </div>
+          </div>}
         </section>
       ))
     }
   </div>
-
-  <section class="outcome" data-surface="invert" aria-labelledby="outcome-title" data-reveal>
-    <div class="sheet grid outcome-grid">
-      <div class="outcome-text">
-        <h2 class="section-label caption" id="outcome-title"><span>( {p.outcome.label} )</span></h2>
-        <Copy value={p.outcome.body} lang={lang} as="p" class="lead" />
-      </div>
-      <div class="outcome-results">
-        {p.outcome.figures.length > 0 && <Figures lang={lang} figures={p.outcome.figures} />}
-        {p.outcome.metrics.length > 0 && <Protected lang={lang} metrics={p.outcome.metrics} />}
-      </div>
-    </div>
-  </section>
 
   <NextCase lang={lang} current="landingPages" />
 </article>
@@ -78,6 +74,27 @@ const p = c.pages.landingPages;
   }
   .num {
     color: var(--signal);
+  }
+  .result {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: var(--space-7);
+    min-height: 16rem;
+    padding: var(--space-5);
+    border-radius: var(--radius-2);
+  }
+  .result-value {
+    font-size: clamp(5rem, 2rem + 15vw, 15rem);
+    line-height: 0.85;
+    letter-spacing: -0.05em;
+  }
+  .result-label {
+    max-width: 30ch;
+    padding-top: var(--space-3);
+    border-top: var(--line) solid var(--hairline);
+    font-size: var(--text-body);
   }
   .frames {
     display: grid;
@@ -114,34 +131,17 @@ const p = c.pages.landingPages;
   .frame :global(figcaption) {
     display: none;
   }
-  .outcome {
-    padding-block: var(--space-section);
-  }
-  .outcome-grid {
-    row-gap: var(--space-6);
-  }
-  .outcome-results {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-6);
-  }
-  .outcome-text {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-5);
-  }
   @media (min-width: 62rem) {
     .item-text {
       grid-column: 1 / span 4;
     }
+    .result {
+      grid-column: 6 / -1;
+      min-height: 26rem;
+      padding: var(--space-6);
+    }
     .frames {
       grid-column: 6 / -1;
     }
-    .outcome-text {
-      grid-column: 1 / span 5;
-    }
-    .outcome-results {
-      grid-column: 7 / -1;
-    }
-  }
+      }
 </style>

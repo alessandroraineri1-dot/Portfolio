@@ -14,7 +14,7 @@ const portrait = c.pages.about.portrait;
 const initials = `${c.identity.firstName[0]}${c.identity.lastName[0]}`;
 ---
 
-<div class:list={['portrait', { compact }]} data-placeholder={site.portrait.placeholder ? '' : undefined}>
+<div class:list={['portrait', { compact }]} data-placeholder={site.showDrafts && site.portrait.placeholder ? '' : undefined}>
   {
     site.portrait.file && !site.portrait.placeholder ? (
       <img src={site.portrait.file} alt={portrait.alt} loading="lazy" decoding="async" />
@@ -34,7 +34,7 @@ const initials = `${c.identity.firstName[0]}${c.identity.lastName[0]}`;
       </svg>
     )
   }
-  {site.portrait.placeholder && !compact && <span class="placeholder-mark">{c.a11y.placeholder}</span>}
+  {site.showDrafts && site.portrait.placeholder && !compact && <span class="placeholder-mark">{c.a11y.placeholder}</span>}
 </div>
 
 <style>

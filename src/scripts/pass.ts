@@ -18,8 +18,9 @@
  * slight overshoot, tilt on hover up to 12deg (spring 240/24, mass 0.6),
  * cursor-following glare at 0.22 opacity, hover scale 1.03, press scale
  * 0.985, soft shadow that narrows and lightens edge-on, pointer slop
- * 4px fine / 8px touch, touch-action pan-y, Enter/Space flip, arrow
- * keys push and turn, aria-pressed carries the face. Back-face links
+ * 4px fine / 8px touch, touch-action pan-y. A real button carries the
+ * flip for keyboard and screen readers (aria-pressed); arrow keys push
+ * and turn. Back-face links
  * stay clickable while the badge rests on the back; a click anywhere
  * else flips.
  *
@@ -80,6 +81,7 @@ export function initPass(): void {
 
   const status = document.querySelector<HTMLElement>('[data-pass-status]');
   const wrap = pass.parentElement;
+  const flipButton = wrap?.querySelector<HTMLButtonElement>('[data-pass-flip]');
   const cord = wrap?.querySelector<SVGSVGElement>('[data-pass-cord]');
   const cordPaths = cord
     ? {
@@ -92,12 +94,17 @@ export function initPass(): void {
       }
     : null;
   /* Cached layout geometry for the cord, refreshed on resize only. */
-  let geo = { wrapW: 0, wrapH: 0, cardLeft: 0, cardTop: 0, cardW: 0, cardH: 0, limitL: 0, limitR: 0 };
+  let geo = { ceiling: 0, wrapW: 0, wrapH: 0, cardLeft: 0, cardTop: 0, cardW: 0, cardH: 0, limitL: 0, limitR: 0 };
 
   function measure(): void {
     if (!wrap) return;
     const rect = pass!.getBoundingClientRect();
+    /* The tapes hang from the top edge of the hero area on desktop, and from
+       the rail drawn under the headline on a phone, so they never cross type. */
+    const area = wrap.parentElement!.getBoundingClientRect().top;
+    const desktop = window.matchMedia('(min-width: 62rem)').matches;
     geo = {
+      ceiling: desktop ? area - wrap.getBoundingClientRect().top : 0,
       wrapW: wrap.clientWidth,
       wrapH: wrap.clientHeight,
       cardLeft: pass!.offsetLeft,
@@ -203,9 +210,7 @@ export function initPass(): void {
          a few px lower; follow it so the cord never detaches. */
       (1 - Math.cos((angle * Math.PI) / 180)) * 1.6;
     const centreX = geo.cardLeft + geo.cardW / 2;
-    /* Anchors above the hero area: the tapes run up out of the frame,
-       like a lanyard around a neck just out of shot. */
-    const anchorY = -Math.max(48, geo.cardTop * 0.5);
+    const anchorY = geo.ceiling;
     const spread = Math.min(22, geo.cardW * 0.09);
     const restDist = Math.hypot(spread, geo.cardTop - 2 - anchorY);
 
@@ -226,7 +231,7 @@ export function initPass(): void {
 
   /* ---- Face state: aria-pressed, inert, announcements ---- */
   function setShown(face: Face): void {
-    pass!.setAttribute('aria-pressed', String(face === 'back'));
+    flipButton?.setAttribute('aria-pressed', String(face === 'back'));
   }
 
   /* A face is interactive only while the badge rests on it, at home. */
@@ -520,13 +525,7 @@ export function initPass(): void {
   pass.addEventListener('pointercancel', (event) => release(event, true));
   pass.addEventListener('lostpointercapture', (event) => release(event, true));
 
-  /* Keyboard-synthesised clicks (detail 0) flip; pointer clicks already
-     flipped on pointerup, and link clicks are never ours to take. */
-  pass.addEventListener('click', (event) => {
-    if (event.detail !== 0) return;
-    if ((event.target as HTMLElement).closest('a, button')) return;
-    flip(0);
-  });
+  flipButton?.addEventListener('click', () => flip(0));
 
   pass.addEventListener('pointerenter', (event) => {
     if (event.pointerType === 'touch') return;
@@ -546,13 +545,16 @@ export function initPass(): void {
     focused = false;
   });
 
-  /* ---- Keyboard ---- */
-  pass.addEventListener('keydown', (event) => {
-    if ((event.target as HTMLElement).closest('a, button')) return;
-    if (event.key === 'Enter' || event.key === ' ') {
-      event.preventDefault();
-      if (!event.repeat) flip(0);
-    } else if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+  flipButton?.addEventListener('focus', () => {
+    focused = true;
+  });
+  flipButton?.addEventListener('blur', () => {
+    focused = false;
+  });
+
+  /* ---- Keyboard: Enter and Space are the button's own; arrows push and turn ---- */
+  flipButton?.addEventListener('keydown', (event) => {
+    if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
       event.preventDefault();
       if (event.repeat) return;
       const direction = event.key === 'ArrowRight' ? 1 : -1;

@@ -125,16 +125,8 @@
   --dur-page: 550ms; /* shared-element page transition */
   --magnetic-max: 12px; /* furthest a magnetic button leans toward the cursor */
   --magnetic-radius: 96px; /* cursor distance where the lean starts */
-  /* Theme painter (Alessandro, 21/12/2026): the streetwear character who
-     paints the screen into the new theme. One slow crossing with walking
-     steps and vertical roller strokes, both directions; the roller colour
-     follows the incoming theme (sprites in assets/painter). */
-  --dur-painter: 2400ms;
-  --dur-painter-mobile: 2150ms;
-  /* Sized down on Alessandro's feedback (21/12/2026): the first cut read
-     out of scale against the hero type. */
-  --painter-width: clamp(8.5rem, 17vw, 14rem);
-  --painter-width-mobile: min(40vw, 9.9rem);
+  --dur-cut: 950ms; /* theme switch: the section line crosses the sheet once */
+  --ease-cut: cubic-bezier(0.6, 0, 0.2, 1);
   --hero-drift: 1.5rem; /* hero title drift over the first scroll stretch */
   --hero-weight-from: 340; /* Fraunces variable weight, at rest */
   --hero-weight-to: 540; /* ...and after scrolling through the hero */

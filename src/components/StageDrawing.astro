@@ -1,0 +1,288 @@
+---
+/**
+ * Drawings for the booking app stages that have no screens: a plan, an elevation, a rule and a loop.
+ * They illustrate confirmed facts only. Labels live in the content files (pages.bookingApp.drawings);
+ * the numbers in the drawing match the numbered key beside it, so it stays readable on a phone.
+ */
+import type { Copy } from '@/content';
+interface Props {
+  kind: 'plan' | 'elevation' | 'rule' | 'loop';
+  copy: Copy['pages']['bookingApp']['drawings'][number];
+}
+const { kind, copy } = Astro.props;
+
+// Elevation: twelve buildings on one ground line. Shapes differ on purpose; sizes carry no data.
+const buildings = [
+  [30, 64, 2], [34, 96, 2], [26, 48, 1], [36, 78, 3], [28, 112, 2], [38, 58, 3],
+  [30, 88, 2], [26, 70, 1], [36, 104, 3], [30, 52, 2], [28, 92, 2], [34, 68, 2],
+].map(([w, h, cols], i) => ({ w, h, cols, x: 28 + i * 46 + (38 - w) / 2 }));
+const ground = 300;
+const desks = [0, 1, 2, 3, 4, 5].flatMap((c) => [0, 1].map((r) => ({ x: 214 + c * 52, y: 84 + r * 40 })));
+---
+
+<figure class={`drawing drawing--${kind}`} data-drawing>
+  <div class="canvas">
+    <span class="marks" aria-hidden="true"><i>+</i><i>×</i><i>×</i><i>+</i></span>
+    {
+      kind === 'plan' && (
+        <svg viewBox="0 0 600 340" role="img" aria-label={copy.alt}>
+          <path class="wall" d="M40 262V40H560V300H120M40 300V300" />
+          <path class="wall" d="M40 262V262M40 300H52" />
+          <path class="thin" d="M52 300A68 68 0 0 1 120 232V300" />
+          <path class="wall" d="M170 40V170M170 216H40M170 170V176M400 300V220M400 220H452M500 220H560" />
+          {desks.map((d) => (
+            <g>
+              <rect class="desk" x={d.x} y={d.y} width="40" height="28" rx="3" />
+              <path class="thin" d={d.y < 100 ? `M${d.x + 12} ${d.y - 7}h16` : `M${d.x + 12} ${d.y + 35}h16`} />
+            </g>
+          ))}
+          <rect class="desk is-on" x="370" y="84" width="40" height="28" rx="3" />
+          <rect class="desk" x="66" y="76" width="78" height="96" rx="8" />
+          <path class="thin" d="M84 66h16M112 66h16M84 182h16M112 182h16" />
+          <rect class="desk" x="430" y="250" width="104" height="24" rx="3" />
+          <path class="route" pathLength="1" d="M86 330V258Q86 250 94 250H344Q352 250 352 242V190Q352 182 360 182H382Q390 182 390 174V112" />
+          <path class="route" pathLength="1" d="M352 200H476V250" />
+          <g class="pin"><circle cx="86" cy="280" r="13" /><text x="86" y="285">1</text></g>
+          <g class="pin"><circle cx="390" cy="98" r="13" /><text x="390" y="103">2</text></g>
+          <g class="pin"><circle cx="105" cy="124" r="13" /><text x="105" y="129">3</text></g>
+          <g class="pin"><circle cx="482" cy="262" r="13" /><text x="482" y="267">4</text></g>
+          <path class="dim" d="M40 20H560M40 14v12M560 14v12" />
+        </svg>
+      )
+    }
+    {
+      kind === 'elevation' && (
+        <svg viewBox="0 0 600 340" role="img" aria-label={copy.alt}>
+          {buildings.map((b) => (
+            <g>
+              <path class="link" pathLength="1" d={`M300 104V128Q300 140 ${b.x + b.w / 2 < 300 ? 288 : 312} 140H${b.x + b.w / 2 + (b.x + b.w / 2 < 300 ? 10 : -10)}Q${b.x + b.w / 2} 140 ${b.x + b.w / 2} 150V${ground - b.h}`} />
+              <rect class="building" x={b.x} y={ground - b.h} width={b.w} height={b.h} />
+              {Array.from({ length: Math.floor((b.h - 18) / 14) }, (_, r) =>
+                Array.from({ length: b.cols }, (_, k) => (
+                  <rect class="window" x={b.x + (b.w / (b.cols + 1)) * (k + 1) - 2.5} y={ground - b.h + 9 + r * 14} width="5" height="6" />
+                )),
+              )}
+            </g>
+          ))}
+          <path class="wall" d={`M16 ${ground}H584`} />
+          <rect class="phone" x="274" y="14" width="52" height="92" rx="9" />
+          <path class="thin" d="M293 22h14" />
+          <rect class="fill-signal" x="282" y="80" width="36" height="12" rx="3" />
+          <path class="thin" d="M282 36h36M282 46h24M282 60h36M282 68h30" />
+          <g class="pin"><circle cx="352" cy="60" r="13" /><text x="352" y="65">1</text></g>
+          <path class="dim" d="M28 322H572M28 316v12M572 316v12" />
+          <g class="pin pin--clay"><circle cx="284" cy="322" r="13" /><text x="284" y="327">2</text></g>
+          <g class="pin pin--clay"><circle cx="316" cy="322" r="13" /><text x="316" y="327">3</text></g>
+        </svg>
+      )
+    }
+    {
+      kind === 'rule' && (
+        <svg viewBox="0 0 600 340" role="img" aria-label={copy.alt}>
+          <defs>
+            <pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+              <path class="thin" d="M0 0V7" />
+            </pattern>
+          </defs>
+          <rect class="desk is-on" x="46" y="34" width="64" height="44" rx="5" />
+          <path class="star" d="M78 43l3.9 8 8.8 1.2-6.4 6.1 1.6 8.7-7.9-4.2-7.9 4.2 1.6-8.7-6.4-6.1 8.8-1.2z" />
+          <path class="thin" d="M66 24h24" />
+          <g class="pin"><circle cx="134" cy="56" r="13" /><text x="134" y="61">1</text></g>
+          {copy.days.map((day, i) => (
+            <g>
+              <rect class={i === 2 ? 'day is-on' : 'day'} x={40 + i * 106} y="168" width="96" height="104" rx="4" />
+              {i < 2 && <rect x={40 + i * 106} y="168" width="96" height="104" rx="4" style="fill: url(#hatch)" />}
+              <text class="label" x={88 + i * 106} y="300">{day}</text>
+            </g>
+          ))}
+          <path class="route" pathLength="1" d="M78 78V122Q78 130 86 130H292Q300 130 300 138V168" />
+          <path class="thin dashed" d="M88 130V168M194 130V168" />
+          <path class="skip" d="M82 146l12 12M94 146l-12 12M188 146l12 12M200 146l-12 12" />
+          <g class="pin"><circle cx="248" cy="130" r="13" /><text x="248" y="135">2</text></g>
+          <path class="tick" d="M284 224l12 12 22-26" />
+          <g class="pin"><circle cx="348" cy="168" r="13" /><text x="348" y="173">3</text></g>
+        </svg>
+      )
+    }
+    {
+      kind === 'loop' && (
+        <svg viewBox="0 0 600 340" role="img" aria-label={copy.alt}>
+          <path class="wall" d="M40 84H560" />
+          <path class="thin" d="M40 84v0M40 72v24M560 72v24" />
+          <path class="route" pathLength="1" d="M60 84H486Q520 84 520 118V206Q520 240 486 240H244Q210 240 210 206V100" />
+          <path class="arrow" d="M202 112l8-14 8 14" />
+          <rect class="ticket" x="300" y="206" width="120" height="68" rx="5" />
+          <path class="thin" d="M344 226h60M344 240h60M344 254h38" />
+          <rect class="fill-signal" x="314" y="221" width="16" height="9" rx="2" />
+          <rect class="ghost" x="314" y="236" width="16" height="9" rx="2" />
+          <rect class="ghost" x="314" y="251" width="16" height="9" rx="2" />
+          <g class="pin"><circle cx="72" cy="84" r="16" /><text x="72" y="89">1</text></g>
+          <g class="pin"><circle cx="210" cy="84" r="16" /><text x="210" y="89">2</text></g>
+          <g class="pin"><circle cx="348" cy="84" r="16" /><text x="348" y="89">3</text></g>
+          <g class="pin"><circle cx="486" cy="84" r="16" /><text x="486" y="89">4</text></g>
+          <g class="pin"><circle cx="420" cy="206" r="16" /><text x="420" y="211">5</text></g>
+          <path class="dim" d="M210 306H520M210 300v12M520 300v12" />
+        </svg>
+      )
+    }
+  </div>
+  <figcaption>
+    <p class="caption annotation">{copy.caption}</p>
+    <ol>
+      {
+        copy.items.map((item, i) => (
+          <li>
+            <span class="caption num" aria-hidden="true">{i + 1}</span>
+            <span>{item}</span>
+          </li>
+        ))
+      }
+    </ol>
+  </figcaption>
+</figure>
+
+<style>
+  .drawing {
+    display: grid;
+    gap: var(--space-5);
+  }
+  .canvas {
+    position: relative;
+    border: var(--line) solid var(--hairline);
+    background: color-mix(in srgb, var(--paper-2) 45%, var(--paper));
+  }
+  svg {
+    width: 100%;
+    height: auto;
+    padding: var(--space-3);
+  }
+  figcaption {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    font-size: var(--text-small);
+  }
+  figcaption .annotation {
+    text-transform: none;
+    letter-spacing: 0.02em;
+    text-wrap: balance;
+  }
+  li {
+    display: grid;
+    grid-template-columns: 1.5rem 1fr;
+    align-items: baseline;
+    padding-block: var(--space-2);
+    border-top: var(--line) solid var(--hairline);
+  }
+  .num {
+    color: var(--signal);
+  }
+
+  /* Drawing language: ink for structure, clay for measures, signal for what the product does. */
+  svg :is(path, rect, circle) {
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .wall {
+    stroke: var(--ink);
+    stroke-width: 3;
+  }
+  .thin {
+    stroke: var(--ink-2);
+    stroke-width: 1.25;
+  }
+  .dashed {
+    stroke-dasharray: 3 5;
+  }
+  svg .desk,
+  svg .building,
+  svg .phone,
+  svg .day,
+  svg .ticket {
+    fill: var(--paper);
+    stroke: var(--ink);
+    stroke-width: 1.5;
+  }
+  svg .is-on {
+    fill: color-mix(in srgb, var(--signal) 18%, var(--paper));
+    stroke: var(--signal);
+    stroke-width: 2.25;
+  }
+  svg .window,
+  svg .ghost {
+    fill: color-mix(in srgb, var(--ink) 30%, transparent);
+  }
+  svg .fill-signal,
+  svg .star {
+    fill: var(--signal);
+  }
+  .route,
+  .link,
+  .tick,
+  .arrow {
+    stroke: var(--signal);
+    stroke-width: 2.5;
+  }
+  .link {
+    stroke-width: 1.25;
+  }
+  .tick {
+    stroke-width: 5;
+  }
+  .dim,
+  .skip {
+    stroke: var(--clay);
+    stroke-width: 1.5;
+  }
+  .skip {
+    stroke-width: 2.25;
+  }
+  svg .pin circle {
+    fill: var(--signal);
+    stroke: var(--paper);
+    stroke-width: 3;
+  }
+  svg .pin--clay circle {
+    fill: var(--clay-text);
+  }
+  text {
+    font-family: var(--font-mono);
+    font-size: 14px;
+    text-anchor: middle;
+  }
+  .pin text {
+    fill: var(--on-signal);
+  }
+  .label {
+    fill: var(--ink-2);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+
+  /* The signal line draws itself once, when the drawing comes into view. */
+  :global(.js-reveal) .drawing :is(.route, .link) {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    transition: stroke-dashoffset 1.6s var(--ease) 0.25s;
+  }
+  :global(.js-reveal) :global(.is-inview) .drawing :is(.route, .link) {
+    stroke-dashoffset: 0;
+  }
+
+  @media (max-width: 40rem) {
+    text {
+      font-size: 17px;
+    }
+    svg {
+      padding: var(--space-2);
+    }
+  }
+  @media (min-width: 62rem) {
+    .drawing {
+      grid-template-columns: minmax(0, 2.1fr) minmax(0, 1fr);
+      gap: var(--gutter);
+      align-items: end;
+    }
+  }
+</style>

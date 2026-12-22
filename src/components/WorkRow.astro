@@ -1,6 +1,6 @@
 ---
 /** One project as a row: cover, name, discipline tags, year and "View case". */
-import { getCopy, isPlaceholder, type Lang } from '@/content';
+import { getCopy, isPlaceholder, isShown, type Lang } from '@/content';
 import { href, pages } from '@/content/routes';
 import { screenImage, type Project } from '@/content/projects';
 import Copy from './Copy.astro';
@@ -19,14 +19,21 @@ const c = getCopy(lang);
 const p = c.pages[project.id];
 const cover = screenImage(project, project.cover);
 const screens = 'screens' in p ? (p.screens as Record<string, { alt: string }>) : {};
+// Without screens, the project's first confirmed result stands in as its cover.
+const figure = !cover ? p.outcome.figures.find((item) => !isPlaceholder(item.value)) : undefined;
 const Heading = heading;
 ---
 
 <article class="row" data-project={project.id} data-cursor="view" data-spotlight data-decrypt-hover>
-  <div class="thumb" data-surface={cover ? 'dark' : undefined} style={`view-transition-name: cover-${project.id}`}>
+  <div class="thumb" data-surface={cover ? 'dark' : figure ? 'invert' : undefined} style={`view-transition-name: cover-${project.id}`}>
     {
       cover && project.cover ? (
         <Shot image={cover} alt={screens[project.cover]?.alt ?? ''} sizes="(min-width: 62rem) 14rem, 9rem" />
+      ) : figure ? (
+        <p class="figure-cover">
+          <span class="display">{figure.value}</span>
+          <span class="caption">{figure.label}</span>
+        </p>
       ) : (
         <Slot lang={lang} ratio="5 / 7" />
       )
@@ -63,10 +70,14 @@ const Heading = heading;
         ))
       }
     </ul>
-    <p class="caption year">
-      <span class="muted">{c.common.year}</span>
-      {isPlaceholder(p.year) ? <span class="placeholder-mark">{c.a11y.placeholder}</span> : <span>{p.year}</span>}
-    </p>
+    {
+      isShown(p.year) && (
+        <p class="caption year">
+          <span class="muted">{c.common.year}</span>
+          {isPlaceholder(p.year) ? <span class="placeholder-mark">{c.a11y.placeholder}</span> : <span>{p.year}</span>}
+        </p>
+      )
+    }
     <p class="caption view" aria-hidden="true">{c.common.viewCase} <span>→</span></p>
   </div>
 </article>
@@ -142,6 +153,21 @@ const Heading = heading;
   }
   .thumb:not([data-surface]) {
     padding: 0;
+  }
+  .figure-cover {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    aspect-ratio: 5 / 7;
+    padding: var(--space-2);
+    container-type: inline-size;
+  }
+  .figure-cover .display {
+    font-size: 40cqi;
+  }
+  .figure-cover .caption {
+    font-size: max(0.6875rem, 7cqi);
+    letter-spacing: 0.02em;
   }
   .thumb :global(figcaption) {
     display: none;

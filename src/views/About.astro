@@ -1,5 +1,5 @@
 ---
-import { getCopy, type Lang } from '@/content';
+import { getCopy, isShown, type Lang } from '@/content';
 import PageHead from '@/components/PageHead.astro';
 import Copy from '@/components/Copy.astro';
 import Portrait from '@/components/Portrait.astro';
@@ -31,7 +31,7 @@ const p = c.pages.about;
   <h2 id="milestones"><SectionLabel label={p.milestones.label} as="span" /></h2>
   <ol class="milestones">
     {
-      p.milestones.items.map((item) => (
+      p.milestones.items.filter((item) => isShown(item.period)).map((item) => (
         <li>
           <Copy value={item.period} lang={lang} as="span" class="caption period" />
           <span class="display t-h3 what">{item.title}</span>

@@ -32,10 +32,10 @@ export const site = {
   },
 
   /**
-   * Shows a small "Placeholder" mark next to every piece of content that still starts with "TODO:".
-   * Turn it off only when nothing is left to replace.
+   * Unfinished content ("TODO:" strings, grey image slots) is shown, marked, only while working:
+   * always in `npm run dev`, and in a build made with PUBLIC_DRAFTS=1. Visitors never see it.
    */
-  showPlaceholderMarks: true,
+  showDrafts: import.meta.env.DEV || import.meta.env.PUBLIC_DRAFTS === '1',
 
   /** Year shown in the footer title block. */
   year: 2026,

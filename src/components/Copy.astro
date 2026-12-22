@@ -1,11 +1,10 @@
 ---
 /**
  * Renders one string from the content files.
- * A string that starts with "TODO:" is shown as a marked placeholder.
+ * A string that starts with "TODO:" is shown as a marked placeholder in drafts and left out for visitors.
  */
 import type { HTMLTag } from 'astro/types';
-import { getCopy, isPlaceholder, stripPlaceholder, rich, type Lang } from '@/content';
-import { site } from '@/content/site';
+import { getCopy, isPlaceholder, isShown, stripPlaceholder, rich, type Lang } from '@/content';
 
 interface Props {
   value: string;
@@ -20,9 +19,9 @@ const c = getCopy(lang);
 ---
 
 {
-  placeholder ? (
+  !isShown(value) ? null : placeholder ? (
     <Tag class:list={[className, 'placeholder-text']} style={style} data-placeholder>
-      {site.showPlaceholderMarks && <span class="placeholder-mark">{c.a11y.placeholder}</span>}{' '}
+      <span class="placeholder-mark">{c.a11y.placeholder}</span>{' '}
       {stripPlaceholder(value)}
     </Tag>
   ) : (

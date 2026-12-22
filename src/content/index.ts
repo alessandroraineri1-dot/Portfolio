@@ -1,5 +1,6 @@
 import en from './en.json';
 import it from './it.json';
+import { site } from './site';
 
 /** English is the source language: its shape is the type every language must match. */
 export type Copy = typeof en;
@@ -22,6 +23,11 @@ export const PLACEHOLDER_MARK = 'TODO:';
 
 export function isPlaceholder(value: string): boolean {
   return value.trimStart().startsWith(PLACEHOLDER_MARK);
+}
+
+/** Unfinished content appears only in drafts (see showDrafts in site.ts). */
+export function isShown(value: string): boolean {
+  return site.showDrafts || !isPlaceholder(value);
 }
 
 export function stripPlaceholder(value: string): string {

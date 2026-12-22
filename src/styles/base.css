@@ -434,7 +434,7 @@ button {
  * view-transition-name and expand into the case page head; everything else
  * crossfades. Browsers without support simply navigate (the fallback).
  * The theme toggle reuses the same API in-document (html.theme-vt), so its
- * circular reveal replaces the navigation fade below. */
+ * section line replaces the navigation fade below. */
 @view-transition {
   navigation: auto;
 }
@@ -471,31 +471,20 @@ html.theme-vt::view-transition-old(root) {
 html.theme-vt::view-transition-new(root) {
   z-index: 2;
 }
-/* Theme painter: figure and wet edge are captured as their own
-   view-transition groups so they ride above the clipped new root.
-   site.ts animates the groups with composite:'add', adding the walk
-   distance on top of the UA transform that positions each group at
-   its captured rect (replacing it would lose that offset). */
-html.painter-vt .painter-figure {
-  view-transition-name: painter;
+/* Covers and names have transition names for page changes. During the theme
+   switch they belong to the sheet, so the line cuts through them too. */
+html.theme-vt [style*='view-transition-name'] {
+  view-transition-name: none !important;
 }
-html.painter-vt .painter-edge {
-  view-transition-name: painter-edge;
-}
-html.painter-vt::view-transition-group(painter-edge) {
+/* The section line rides above the clipped new theme (scripts/theme.ts). */
+html.theme-vt::view-transition-group(section-cut) {
   z-index: 3;
-}
-html.painter-vt::view-transition-group(painter) {
-  z-index: 4;
-  transform-origin: 50% 100%; /* walking lean pivots at the feet */
-}
-html.painter-vt::view-transition-old(painter),
-html.painter-vt::view-transition-old(painter-edge) {
   animation: none;
-  opacity: 0;
 }
-html.painter-vt::view-transition-new(painter),
-html.painter-vt::view-transition-new(painter-edge) {
+html.theme-vt::view-transition-old(section-cut) {
+  display: none;
+}
+html.theme-vt::view-transition-new(section-cut) {
   animation: none;
   opacity: 1;
 }
@@ -536,12 +525,11 @@ html.lang-entering body {
  * by interactions.ts when motion is allowed), so no-JS and reduced-motion
  * readers always get sharp text. */
 .js-reveal [data-reveal] {
+  /* Blur and a small rise only: dimming the text would fail AA contrast. */
   filter: blur(var(--reveal-blur));
-  opacity: 0.35;
   transform: translateY(0.75rem);
   transition:
     filter var(--dur-reveal) var(--ease),
-    opacity var(--dur-reveal) var(--ease),
     transform var(--dur-reveal) var(--ease);
 }
 .js-reveal [data-reveal].is-inview {

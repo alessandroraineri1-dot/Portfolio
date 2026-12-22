@@ -1,6 +1,7 @@
 ---
-/** A grey image slot for a visual that has not been supplied yet, drawn like a wireframe box. */
+/** Drafts only. A grey image slot for a visual that has not been supplied yet, drawn like a wireframe box. */
 import { getCopy, stripPlaceholder, type Lang } from '@/content';
+import { site } from '@/content/site';
 interface Props {
   lang: Lang;
   /** Prompt from the content files telling Alessandro what to add. */
@@ -13,6 +14,7 @@ const c = getCopy(lang);
 const text = prompt ? stripPlaceholder(prompt) : c.common.visualSlot;
 ---
 
+{site.showDrafts && (
 <figure class:list={['slot', className]} data-placeholder>
   <div class="box" style={`aspect-ratio: ${ratio}`} role="img" aria-label={`${c.a11y.placeholder}: ${c.common.visualSlot}`}>
     <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
@@ -22,6 +24,7 @@ const text = prompt ? stripPlaceholder(prompt) : c.common.visualSlot;
   </div>
   <figcaption class="caption muted">{text}</figcaption>
 </figure>
+)}
 
 <style>
   .slot {

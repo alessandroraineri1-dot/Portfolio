@@ -25,6 +25,10 @@ export type Project = {
   cover: string | null;
   /** Screens shown in each of the five stages, by key. An empty list shows a grey slot. */
   stageVisuals: string[][];
+  /** Two screens standing behind the cover at the top of the case (desktop) */
+  coverWings: string[];
+  /** Drawing for a stage without screens: its kind, and its entry in pages.<id>.drawings */
+  stageDrawings: ({ kind: 'plan' | 'elevation' | 'rule' | 'loop'; copy: number } | null)[];
   /** Screen shown next to the outcome */
   outcomeVisual: string | null;
 };
@@ -47,8 +51,16 @@ export const projects: Project[] = [
       posterBooking: 'poster-everyday-booking.png',
     },
     cover: 'posterInterface',
-    // Stages 1 to 3 have no visuals yet: they show a grey slot with a prompt from the content files.
+    coverWings: ['seats', 'recap'],
     stageVisuals: [[], [], [], ['seats', 'recap', 'favorites'], []],
+    // Stages without screens are drawn (StageDrawing.astro). Add a screen above and it replaces the drawing.
+    stageDrawings: [
+      { kind: 'plan', copy: 0 },
+      { kind: 'elevation', copy: 1 },
+      { kind: 'rule', copy: 2 },
+      null,
+      { kind: 'loop', copy: 3 },
+    ],
     outcomeVisual: 'posterBooking',
   },
   {
@@ -60,7 +72,9 @@ export const projects: Project[] = [
     assets: null,
     screens: {},
     cover: null,
+    coverWings: [],
     stageVisuals: [],
+    stageDrawings: [],
     outcomeVisual: null,
   },
   {
@@ -72,7 +86,9 @@ export const projects: Project[] = [
     assets: null,
     screens: {},
     cover: null,
+    coverWings: [],
     stageVisuals: [[], [], [], [], []],
+    stageDrawings: [],
     outcomeVisual: null,
   },
 ];

@@ -4,7 +4,7 @@ Bilingual portfolio site (English at `/`, Italian at `/it/`), built as a static 
 
 **Picking up the work? Read [`endoff.md`](endoff.md) first.**
 
-**Status: stage 3 in progress (3A done, awaiting review).** All pages are built with real and placeholder content. The spinning pass and the motion foundations are in; page transitions, cursor and the remaining interactions follow in the rest of stage 3.
+**Status: all three stages built.** What is still missing is content from Alessandro, listed in section 8 of `endoff.md`.
 
 ## Run it
 
@@ -29,7 +29,7 @@ Rules:
 - Change a sentence in both files. `npm run build` fails if a key exists in only one of them.
 - Wrap a word in asterisks to set it in the italic serif: `"Let's *talk*."`
 - Confirmed results go in `pages.<project>.outcome.figures` and show as numbers. Anything not confirmed goes in `outcome.metrics` and shows as protected (redaction bars, no values).
-- A string that starts with `TODO:` is a placeholder. The site shows it with a dashed "Placeholder" mark. Replace the whole string, including `TODO:`, with the real text.
+- A string that starts with `TODO:` is a placeholder. It shows with a dashed "Placeholder" mark in `npm run dev` and is left out of the published site. Replace the whole string, including `TODO:`, with the real text.
 - `npm run placeholders` lists every placeholder that is left.
 
 Facts that are the same in both languages (email, LinkedIn, CV files, flags) live in `src/content/site.ts`:
@@ -40,7 +40,7 @@ Facts that are the same in both languages (email, LinkedIn, CV files, flags) liv
 | `phone.enabled` | Shows the phone number in the contact block. Off by default. |
 | `availability.enabled` | Shows the availability badge. Off by default. The line is `footer.availability` in the content files. |
 | `portrait` | The portrait slot. Placeholder until a photo is supplied. |
-| `showPlaceholderMarks` | Shows or hides the "Placeholder" marks. |
+| `showDrafts` | Unfinished content shows in `npm run dev`, or in a build made with `PUBLIC_DRAFTS=1`. Visitors never see it. |
 
 Pages, their URLs and their sheet numbers (A-01, A-02...) are listed in `src/content/routes.ts`.
 

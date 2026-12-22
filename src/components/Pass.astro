@@ -43,16 +43,17 @@ const f = c.footer;
     <path class="cord-ticks" data-cord-ticks-left d="M 42 0 Q 46 6 50 12"></path>
     <path class="cord-ticks" data-cord-ticks-right d="M 58 0 Q 54 6 50 12"></path>
   </svg>
+  <!-- The real control: flips the pass by keyboard, tap or screen reader. -->
+  <button type="button" class="pass-caption caption" data-pass-flip aria-pressed="false" aria-label={hero.passFlip}>
+    <span aria-hidden="true">{hero.turnItOver}</span>
+  </button>
   <div
     class="pass"
     data-pass
     data-cursor="flip"
     data-decrypt-hover
-    tabindex="0"
-    role="button"
-    aria-pressed="false"
+    role="group"
     aria-label={hero.passLabel}
-    aria-describedby="pass-caption"
   >
     <div class="pass-shadow" data-pass-shadow aria-hidden="true"></div>
     <div class="pass-card" data-pass-card>
@@ -148,7 +149,6 @@ const f = c.footer;
     </div>
   </div>
 
-  <p class="pass-caption caption" id="pass-caption">{hero.turnItOver}</p>
   <span class="vh" role="status" aria-live="polite" data-pass-status
     data-front={hero.passFront} data-back={hero.passBack}></span>
 </div>
@@ -184,7 +184,7 @@ const f = c.footer;
   }
   .pass-cord path {
     fill: none;
-    stroke-linecap: round;
+    stroke-linecap: butt;
   }
   .cord-edge {
     stroke: color-mix(in srgb, var(--ink) 45%, transparent);
@@ -233,7 +233,7 @@ const f = c.footer;
   .pass[data-dragging] {
     cursor: grabbing;
   }
-  .pass:focus-visible {
+  .pass-wrap:has(.pass-caption:focus-visible) .pass {
     outline: 2px solid var(--signal);
     outline-offset: 4px;
     border-radius: var(--pass-radius);
@@ -525,9 +525,10 @@ const f = c.footer;
      It stays in the accessibility tree as the pass description either way. */
   .pass-caption {
     position: absolute;
-    top: calc(100% + var(--space-3));
+    z-index: 3;
+    top: 100%;
     left: 0; right: 0;
-    padding-top: 0;
+    min-height: var(--target);
     text-align: center;
     color: var(--ink-2);
   }
@@ -545,6 +546,16 @@ const f = c.footer;
   }
 
   @media (max-width: 61.99rem) {
+    /* On a phone the pass hangs from a drawn rail under the headline. */
+    .pass-strap::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 50%;
+      width: calc(100vw - var(--margin) * 2);
+      border-top: 2px solid var(--ink);
+      transform: translateX(-50%);
+    }
     .pass-wrap { margin-bottom: var(--space-6); } /* room for the touch caption */
     .pass { aspect-ratio: 4 / 7.9; }
     .pass-face {
