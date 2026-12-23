@@ -64,8 +64,7 @@
       "sheet": "Sheet",
       "scale": "Scale",
       "scaleValue": "1:1",
-      "date": "Date",
-      "discipline": "Discipline"
+      "date": "Date"
     },
     "backToTop": "Back to top"
   },
@@ -100,13 +99,12 @@
         "intro": "I'm Alessandro Raineri, a UX and Digital Experience Designer in Milan. I design digital products with a strategic angle, and I came to them from interior design.",
         "turnItOver": "( Turn it over )",
         "passLabel": "Alessandro Raineri pass. Click, drag horizontally, or press Enter to turn it over.",
-        "passFront": "Front of the pass: name, role and title block.",
-        "passBack": "Back of the pass: email, CV downloads and LinkedIn.",
-        "passTicket": "Digital ticket",
-        "passContact": "Contact details",
+        "passFront": "Front of the pass: name, photo, Milan coordinates and a line on design.",
+        "passBack": "Back of the pass: email and LinkedIn.",
         "passCoordsLabel": "Milan coordinates",
         "passCoords": "45.4642° N / 9.1900° E",
-        "passFlip": "Turn the pass over"
+        "passFlip": "Turn the pass over",
+        "passQuote": "Design is how people find their way."
       },
       "facts": [
         {

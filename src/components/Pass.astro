@@ -7,16 +7,14 @@
  * React Bits Lanyard behaviour, ported the same way: drag and throw the
  * badge, the cord follows the clip, click flips), with no frame or
  * display case and no auto-rotation.
- * Front: architectural title block. Back: digital ticket with email copy,
- * CV downloads and LinkedIn. The same contact details also exist as plain
+ * Front (Alessandro, 23/12/2026): name, photo, Milan coordinates, a small
+ * barcode and a line on design. Back: only email (copy) and LinkedIn. The same contact details also exist as plain
  * text in the footer, so nothing is reachable only through the card.
  * Physics and input live in src/scripts/pass.ts; without scripts the front
  * face simply rests in place.
  */
 import { getCopy, type Lang } from '@/content';
-import { pages } from '@/content/routes';
 import { site } from '@/content/site';
-import CvLink from './CvLink.astro';
 import DecryptedText from './DecryptedText.astro';
 import Portrait from './Portrait.astro';
 
@@ -26,8 +24,12 @@ interface Props {
 const { lang } = Astro.props;
 const c = getCopy(lang);
 const hero = c.pages.home.hero;
-const block = c.footer.titleBlock;
 const f = c.footer;
+const [mailUser, mailHost] = site.email.split('@');
+
+// A real Code 128 barcode that reads "RAINERI" (112 modules wide).
+const barcode =
+  'M0 0h2v30h-2zM3 0h1v30h-1zM6 0h1v30h-1zM11 0h2v30h-2zM16 0h1v30h-1zM18 0h3v30h-3zM22 0h1v30h-1zM24 0h1v30h-1zM28 0h2v30h-2zM33 0h2v30h-2zM38 0h1v30h-1zM42 0h1v30h-1zM44 0h1v30h-1zM46 0h3v30h-3zM52 0h2v30h-2zM55 0h1v30h-1zM59 0h2v30h-2zM62 0h1v30h-1zM66 0h2v30h-2zM71 0h1v30h-1zM73 0h3v30h-3zM77 0h2v30h-2zM82 0h1v30h-1zM86 0h1v30h-1zM88 0h1v30h-1zM90 0h1v30h-1zM93 0h2v30h-2zM99 0h2v30h-2zM104 0h3v30h-3zM108 0h1v30h-1zM110 0h2v30h-2z';
 ---
 
 <div class="pass-wrap">
@@ -58,94 +60,71 @@ const f = c.footer;
     <div class="pass-shadow" data-pass-shadow aria-hidden="true"></div>
     <div class="pass-card" data-pass-card>
       <div class="pass-face pass-front" data-pass-front>
-        <div class="pass-row caption">
-          <span class="muted">{block.sheet}</span>
-          <span class="annotation"><DecryptedText text={pages.home.sheet} /></span>
-        </div>
-        <div class="pass-id">
-          <Portrait lang={lang} compact />
-          <div class="pass-marks" aria-hidden="true">
-            <svg class="pass-cross" viewBox="0 0 40 40" focusable="false">
-              <circle cx="20" cy="20" r="11" />
-              <path d="M20 2v12M20 26v12M2 20h12M26 20h12" />
-              <circle class="pass-cross-dot" cx="20" cy="20" r="1.8" />
-            </svg>
-            <svg class="pass-globe" viewBox="0 0 56 36" focusable="false">
-              <ellipse cx="28" cy="18" rx="26" ry="16" />
-              <ellipse cx="28" cy="18" rx="12" ry="16" />
-              <path d="M2 18h52M28 2v32" />
-            </svg>
-            <div class="pass-bars"><span></span><span></span><span></span></div>
-          </div>
-        </div>
-        <p class="pass-name display">{c.identity.name}</p>
-        <p class="pass-role">{c.identity.role}</p>
+        <p class="pass-name display">{c.identity.firstName}<br /><em>{c.identity.lastName}</em></p>
+        <Portrait lang={lang} compact />
         <div class="pass-coords">
           <span class="caption muted">{hero.passCoordsLabel}</span>
           <p class="pass-coords-value"><DecryptedText text={hero.passCoords} /></p>
         </div>
-        <dl class="pass-block caption">
-          <div><dt class="muted">{block.discipline}</dt><dd>{c.identity.discipline}</dd></div>
-          <div><dt class="muted">{block.scale}</dt><dd>{block.scaleValue}</dd></div>
-        </dl>
+        <div class="pass-foot">
+          <svg class="pass-barcode" viewBox="0 0 112 30" preserveAspectRatio="none" aria-hidden="true" shape-rendering="crispEdges">
+            <path d={barcode} />
+          </svg>
+          <p class="pass-quote">{hero.passQuote}</p>
+        </div>
       </div>
 
       <div class="pass-face pass-back" data-pass-back aria-hidden="true" inert>
-        <div class="pass-row caption">
-          <span class="muted">{hero.passTicket}</span>
-          <span class="annotation"><DecryptedText text={pages.home.sheet} /></span>
+        <div class="pass-contact">
+          <button
+            type="button"
+            class="pass-email-button"
+            data-copy={site.email}
+            data-cursor="copy"
+            data-copied={f.emailCopied}
+            data-failed={f.emailCopyFailed}
+            aria-label={f.emailCopyLong}
+          >
+            <span class="caption pass-contact-label">
+              <span class="muted">{f.emailLabel}</span>
+              <span data-copy-label>{f.emailCopy}</span>
+            </span>
+            <span class="pass-contact-value">{mailUser}<wbr />@{mailHost}</span>
+          </button>
+          <span class="vh" role="status" aria-live="polite" data-copy-status></span>
         </div>
-        <p class="pass-name display">{c.identity.name}</p>
-        <p class="pass-role">{hero.passContact}</p>
-
-        <div class="pass-actions">
-          <div class="pass-email">
-            <span class="caption muted">{f.emailLabel}</span>
-            <button
-              type="button"
-              class="pass-email-button"
-              data-copy={site.email}
-              data-cursor="copy"
-              data-copied={f.emailCopied}
-              data-failed={f.emailCopyFailed}
-              aria-label={f.emailCopyLong}
-            >
-              <span class="pass-email-value">{site.email}</span>
-              <span class="caption pass-copy-label" data-copy-label>{f.emailCopy}</span>
-            </button>
-            <span class="vh" role="status" aria-live="polite" data-copy-status></span>
-          </div>
-
-          <div class="pass-cv">
-            <span class="caption muted">{f.cvLabel}</span>
-            <div class="pass-cv-row">
-              <CvLink lang={lang} file="en" label={f.cvEn} longLabel={`${f.cvLabel}: ${f.cvEn}`} />
-              <CvLink lang={lang} file="it" label={f.cvIt} longLabel={`${f.cvLabel}: ${f.cvIt}`} />
-            </div>
-          </div>
-
-          <div class="pass-linkedin">
-            <span class="caption muted">{f.linkedinLabel}</span>
-            <a class="pass-link" href={site.linkedin.url} rel="noopener me" target="_blank">
-              {f.linkedinText}
-              <span aria-hidden="true">↗</span>
-              <span class="vh">({c.a11y.newTab})</span>
-            </a>
-          </div>
-        </div>
-
-        <p class="pass-coords-back caption"><DecryptedText text={hero.passCoords} /></p>
-        <dl class="pass-block caption">
-          <div><dt class="muted">{block.location}</dt><dd>{c.identity.location}</dd></div>
-          <div><dt class="muted">{block.scale}</dt><dd>{block.scaleValue}</dd></div>
-        </dl>
+        <a class="pass-contact pass-link" href={site.linkedin.url} rel="noopener me" target="_blank">
+          <span class="caption pass-contact-label">
+            <span class="muted">{f.linkedinLabel}</span>
+            <span aria-hidden="true">↗</span>
+          </span>
+          <span class="pass-contact-value">{f.linkedinText}</span>
+          <span class="vh">({c.a11y.newTab})</span>
+        </a>
       </div>
 
       <!-- Thin visible edge between the two faces. -->
       <div class="pass-edge" aria-hidden="true"></div>
       <!-- Clip rides on the card itself, so it stays attached to the top
            edge through drag, sway, tilt and flip; the cord ends here. -->
-      <div class="pass-clip" data-pass-clip aria-hidden="true"></div>
+      <svg class="pass-clip" data-pass-clip viewBox="0 0 44 92" aria-hidden="true" focusable="false">
+        <defs>
+          <linearGradient id="pass-metal" x1="0" x2="1">
+            <stop offset="0" stop-color="#5c6063" /><stop offset="0.22" stop-color="#f6f6f4" />
+            <stop offset="0.45" stop-color="#a3a7aa" /><stop offset="0.7" stop-color="#e6e7e6" />
+            <stop offset="1" stop-color="#54585b" />
+          </linearGradient>
+        </defs>
+        <path class="ring-under" d="M11 11H33Q39 11 36.500 17L31 27Q29.500 30 26 30H18Q14.500 30 13 27L7.500 17Q5 11 11 11Z" />
+        <path class="ring" d="M11 11H33Q39 11 36.500 17L31 27Q29.500 30 26 30H18Q14.500 30 13 27L7.500 17Q5 11 11 11Z" />
+        <path class="hook-under" d="M22 40C31 45 34 55 34 67C34 80 29 87 22 87S10 80 10 67C10 55 13 45 22 40Z" />
+        <path class="hook" d="M22 40C31 45 34 55 34 67C34 80 29 87 22 87S10 80 10 67C10 55 13 45 22 40Z" />
+        <path class="gate" d="M10.600 58V74" />
+        <rect class="swivel" x="14" y="28" width="16" height="6" rx="1.500" />
+        <path class="swivel" d="M17 34H27L29 44H15Z" />
+        <rect class="crimp" x="9" y="0" width="26" height="14" rx="2" />
+        <circle class="swivel" cx="22" cy="7" r="2.200" />
+      </svg>
     </div>
   </div>
 
@@ -155,6 +134,10 @@ const f = c.footer;
 
 <style>
   .pass-wrap {
+    --pass-slot-top: 0.7rem;
+    --pass-slot-height: 0.7rem;
+    --pass-slot-width: 2.9rem;
+    --pass-clip-height: 4.6rem;
     position: relative;
     z-index: 2; /* cord and carried badge ride over the Dot Grid */
     /* Badge footprint plus the lanyard drop above it: no frame,
@@ -203,17 +186,52 @@ const f = c.footer;
     stroke-linecap: butt;
     opacity: 0.55;
   }
+  /* Snap hook: hangs from the tapes and passes through the slot. It sits just
+     in front of the front face, so from the back it runs behind the card. */
   .pass-clip {
     position: absolute;
     left: 50%;
-    top: -0.35rem;
-    width: 1.6rem;
-    height: 0.7rem;
-    transform: translateX(-50%) translateZ(4px);
-    background: var(--pass-face);
-    border: 2px solid var(--pass-ink);
-    border-radius: var(--radius-1);
+    top: calc(var(--pass-slot-top) + var(--pass-slot-height) - 1px - var(--pass-clip-height) * 0.96);
+    width: calc(var(--pass-clip-height) * 44 / 92);
+    height: var(--pass-clip-height);
+    max-width: none;
+    transform: translateX(-50%) translateZ(3px);
+    overflow: visible;
     pointer-events: none;
+  }
+  .pass-clip path,
+  .pass-clip rect,
+  .pass-clip circle {
+    fill: none;
+  }
+  .pass-clip :is(.ring-under, .hook-under) {
+    stroke: #26282a;
+    stroke-width: 5;
+  }
+  .pass-clip .hook-under {
+    stroke-width: 7;
+  }
+  .pass-clip .ring {
+    stroke: url(#pass-metal);
+    stroke-width: 3.2;
+  }
+  .pass-clip .hook {
+    stroke: url(#pass-metal);
+    stroke-width: 5;
+  }
+  .pass-clip .gate {
+    stroke: #3a3d40;
+    stroke-width: 1;
+  }
+  .pass-clip .swivel {
+    fill: url(#pass-metal);
+    stroke: #26282a;
+    stroke-width: 1;
+  }
+  .pass-clip .crimp {
+    fill: color-mix(in srgb, var(--ink) 58%, var(--paper));
+    stroke: color-mix(in srgb, var(--ink) 75%, var(--paper));
+    stroke-width: 1;
   }
 
   /* ---- Card ---- */
@@ -264,8 +282,14 @@ const f = c.footer;
     display: flex;
     flex-direction: column;
     gap: var(--space-3);
-    padding: var(--space-3);
+    padding: calc(var(--pass-slot-top) + var(--pass-slot-height) + 0.9rem) var(--space-4) var(--space-4);
     overflow: hidden;
+    /* The slot is a real hole: the page shows through it. */
+    mask:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 58 14' preserveAspectRatio='none'%3E%3Crect width='58' height='14' rx='7'/%3E%3C/svg%3E")
+        center var(--pass-slot-top) / var(--pass-slot-width) var(--pass-slot-height) no-repeat,
+      linear-gradient(#000 0 0);
+    mask-composite: exclude;
     /* An object inverted against the theme: black badge in light,
        cream badge in dark (tokens --pass-face / --pass-ink). */
     background: var(--pass-face);
@@ -317,207 +341,115 @@ const f = c.footer;
   .pass-face :global(.muted) {
     color: color-mix(in srgb, var(--pass-ink) 68%, var(--pass-face));
   }
-  .pass-face :global(.annotation) {
-    color: color-mix(in srgb, var(--pass-ink) 78%, var(--pass-face));
-  }
-  .pass-face :global(.portrait) :global(.ring) {
-    stroke: color-mix(in srgb, var(--pass-ink) 65%, var(--pass-face));
-    fill: none;
-  }
-  .pass-face :global(.portrait) :global(.mono) {
-    fill: color-mix(in srgb, var(--pass-ink) 65%, var(--pass-face));
-  }
-  .pass-face :global(.portrait) :global(.cross),
-  .pass-face :global(.portrait) :global(.dim) {
-    stroke: color-mix(in srgb, var(--pass-ink) 55%, var(--pass-face));
-  }
-  .pass-face :global(.portrait) :global(.dot) {
-    fill: var(--pass-ink);
-  }
-  .pass-face :global(.portrait) {
-    background: color-mix(in srgb, var(--pass-ink) 8%, var(--pass-face));
-    border: var(--line) solid color-mix(in srgb, var(--pass-ink) 35%, transparent);
-  }
-  .pass-row {
-    display: flex;
-    justify-content: space-between;
-    gap: var(--space-2);
-  }
-  .pass-id {
-    display: flex;
-    align-items: flex-start;
-    gap: var(--space-3);
-  }
   .pass-front :global(.portrait) {
-    width: 42%;
-    flex: none;
-  }
-  .pass-marks {
     flex: 1;
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: var(--space-2);
-    padding-top: var(--space-1);
+    min-height: 0;
+    aspect-ratio: auto;
+    background: color-mix(in srgb, var(--pass-ink) 9%, var(--pass-face));
+    border-radius: var(--radius-3);
   }
-  .pass-cross {
-    width: 2.1rem;
-    height: 2.1rem;
-    fill: none;
-    stroke: color-mix(in srgb, var(--pass-ink) 70%, transparent);
-    stroke-width: 1.2;
+  .pass-front :global(.portrait img),
+  .pass-front :global(.portrait svg) {
+    position: absolute;
+    inset: 0;
   }
-  .pass-cross .pass-cross-dot {
-    fill: var(--clay);
-    stroke: none;
+  .pass-front :global(.portrait .grid-line) {
+    stroke: color-mix(in srgb, var(--pass-ink) 16%, transparent);
   }
-  .pass-globe {
-    width: 4.6rem;
-    fill: none;
-    stroke: color-mix(in srgb, var(--pass-ink) 55%, transparent);
-    stroke-width: 1;
+  .pass-front :global(.portrait .figure) {
+    fill: color-mix(in srgb, var(--pass-ink) 26%, var(--pass-face));
   }
-  .pass-bars {
-    display: flex;
-    align-items: flex-end;
-    gap: 3px;
+  .pass-front :global(.portrait .cross) {
+    stroke: color-mix(in srgb, var(--pass-ink) 60%, transparent);
   }
-  .pass-bars span {
-    display: block;
-    width: 0.55rem;
-    background: var(--pass-ink);
+  .pass-name {
+    font-size: 2.35rem;
+    line-height: 0.92;
   }
-  .pass-bars span:nth-child(1) { height: 0.5rem; opacity: 0.45; }
-  .pass-bars span:nth-child(2) { height: 0.95rem; opacity: 0.7; }
-  .pass-bars span:nth-child(3) { height: 1.4rem; }
   .pass-coords {
     display: flex;
     flex-direction: column;
     gap: 2px;
-    padding-top: var(--space-2);
-    border-top: var(--line) dashed color-mix(in srgb, var(--pass-ink) 35%, transparent);
+  }
+  .pass-coords .caption {
+    font-size: 0.6875rem;
   }
   .pass-coords-value {
     font-family: var(--font-mono);
-    font-size: clamp(0.8rem, 4.2vw, 1.02rem);
-    letter-spacing: 0.01em;
+    font-size: 0.95rem;
+    letter-spacing: -0.01em;
     line-height: 1.25;
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
   }
-  .pass-coords-back {
-    margin-top: auto;
-    font-size: 0.625rem;
-    color: color-mix(in srgb, var(--pass-ink) 68%, var(--pass-face));
-  }
-  .pass-back .pass-block {
-    margin-top: 0;
-  }
-  .pass-back { gap: var(--space-2); }
-  .pass-back .pass-name {
-    font-size: 1.25rem;
-  }
-  .pass-name {
-    font-size: clamp(1.15rem, 6vw, 1.65rem);
-    line-height: 1;
-    padding-top: var(--space-1);
-  }
-  .pass-role {
-    font-size: var(--text-small);
-    line-height: 1.3;
-  }
-  .pass-block {
+  .pass-foot {
     display: grid;
-    grid-template-columns: 1fr auto;
-    margin-top: auto;
-    border-top: var(--line) solid var(--pass-ink);
-    font-size: 0.625rem;
+    grid-template-columns: 1.1fr 1fr;
+    align-items: center;
+    gap: var(--space-3);
+    padding-top: var(--space-3);
+    border-top: var(--line) solid color-mix(in srgb, var(--pass-ink) 35%, transparent);
   }
-  .pass-block > div {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-    padding-top: var(--space-2);
-    min-width: 0;
+  /* Always dark bars on a light label, on either badge colour. */
+  .pass-barcode {
+    width: 100%;
+    height: 1.9rem;
+    padding: 3px 5px;
+    background: var(--l-paper);
+    border-radius: 1px;
   }
-  .pass-block > div + div {
-    padding-left: var(--space-3);
-    border-left: var(--line) solid color-mix(in srgb, var(--pass-ink) 25%, transparent);
+  .pass-barcode path {
+    fill: var(--l-ink);
+  }
+  .pass-quote {
+    font-size: 0.6875rem;
+    line-height: 1.25;
+    text-wrap: balance;
   }
 
-  /* ---- Back face actions ---- */
-  .pass-actions {
+  /* ---- Back face: two contacts, nothing else ---- */
+  .pass-back {
+    justify-content: flex-end;
+    gap: 0;
+  }
+  .pass-email-button,
+  .pass-link {
     display: flex;
     flex-direction: column;
     gap: var(--space-2);
-    padding-top: var(--space-1);
-  }
-  .pass-email,
-  .pass-cv,
-  .pass-linkedin {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-1);
-  }
-  .pass-email-button {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--space-2);
+    width: 100%;
     min-height: var(--target);
-    padding: 0 var(--space-3);
-    border: var(--line) solid var(--pass-ink);
-    border-radius: var(--radius-1);
+    padding-block: var(--space-4);
+    border-top: var(--line) solid color-mix(in srgb, var(--pass-ink) 45%, transparent);
     text-align: left;
-    transition:
-      background-color var(--dur-micro) var(--ease),
-      color var(--dur-micro) var(--ease),
-      border-color var(--dur-micro) var(--ease);
-  }
-  .pass-email-value {
-    font-size: 0.62rem;
-    overflow-wrap: anywhere;
-  }
-  .pass-copy-label {
-    font-size: 0.625rem;
-    color: color-mix(in srgb, var(--pass-ink) 78%, var(--pass-face));
-    flex-shrink: 0;
-  }
-  .pass-email-button:hover,
-  .pass-email-button[data-done] {
-    background: var(--signal);
-    border-color: var(--signal);
-    color: var(--on-signal);
-  }
-  .pass-email-button:hover .pass-copy-label,
-  .pass-email-button[data-done] .pass-copy-label {
-    color: var(--on-signal);
-  }
-  .pass-cv-row {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-2);
-  }
-  .pass-cv-row :global(.button) {
-    border-color: var(--pass-ink);
-    flex: 1;
-    padding: 0 var(--space-2);
-    font-size: 0.58rem;
-    letter-spacing: 0.02em;
+    text-decoration: none;
   }
   .pass-link {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.35em;
-    min-height: var(--target);
-    font-size: 0.95rem;
-    text-decoration: underline;
-    text-decoration-color: color-mix(in srgb, var(--pass-ink) 40%, transparent);
-    text-underline-offset: 0.3em;
-    transition: color var(--dur-micro) var(--ease);
+    padding-bottom: 0;
   }
-  .pass-link:hover {
-    color: color-mix(in srgb, var(--pass-ink) 72%, var(--pass-face));
+  .pass-contact-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.6875rem;
+  }
+  .pass-contact-value {
+    font-size: 1.15rem;
+    line-height: 1.25;
+    letter-spacing: -0.01em;
+    overflow-wrap: anywhere;
+    text-decoration: underline transparent;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.25em;
+    transition: text-decoration-color var(--dur-micro) var(--ease);
+  }
+  .pass-email-button:hover .pass-contact-value,
+  .pass-email-button:focus-visible .pass-contact-value,
+  .pass-link:hover .pass-contact-value,
+  .pass-link:focus-visible .pass-contact-value {
+    text-decoration-color: currentColor;
+  }
+  .pass-face :is(button, a):focus-visible {
+    outline-color: var(--pass-ink);
   }
 
   /* The static invite only exists where there is no hover to replace it:
@@ -557,46 +489,27 @@ const f = c.footer;
       transform: translateX(-50%);
     }
     .pass-wrap { margin-bottom: var(--space-6); } /* room for the touch caption */
-    .pass { aspect-ratio: 4 / 7.9; }
+    .pass-wrap {
+      --pass-slot-top: 0.55rem;
+      --pass-slot-height: 0.55rem;
+      --pass-slot-width: 2.3rem;
+      --pass-clip-height: 3.4rem;
+    }
+    .pass { aspect-ratio: 4 / 7.2; }
     .pass-face {
-      gap: var(--space-1);
-      padding: var(--space-3);
+      gap: var(--space-2);
+      padding: calc(var(--pass-slot-top) + var(--pass-slot-height) + 0.6rem) var(--space-3) var(--space-3);
     }
-    .pass-face .caption { font-size: 0.55rem; }
-    .pass-front :global(.portrait) {
-      width: 31%;
-    }
-    .pass-name {
-      font-size: 1.05rem;
-    }
-    .pass-coords {
-      padding-top: var(--space-1);
-    }
-    .pass-cross {
-      width: 1.5rem;
-      height: 1.5rem;
-    }
-    .pass-globe {
-      width: 2.6rem;
-    }
-    .pass-marks {
-      gap: var(--space-1);
-    }
-    .pass-coords-value {
-      font-size: 0.62rem;
-    }
-    .pass-block {
-      font-size: 0.55rem;
-      letter-spacing: 0.04em;
-    }
-    .pass-role {
-      font-size: 0.8rem;
-    }
+    .pass-name { font-size: 1.65rem; }
+    .pass-coords .caption,
+    .pass-contact-label { font-size: 0.5625rem; }
+    .pass-coords-value { font-size: 0.66rem; }
+    .pass-foot { gap: var(--space-2); padding-top: var(--space-2); }
+    .pass-barcode { height: 1.6rem; padding: 2px 3px; }
+    .pass-quote { font-size: 0.5625rem; }
+    .pass-contact-value { font-size: 0.92rem; }
   }
   @media (min-width: 62rem) {
-    .pass-front :global(.portrait) {
-      width: 46%;
-    }
     .pass-wrap {
       width: 82%;
       max-width: calc(var(--pass-width-desktop) * 0.82);

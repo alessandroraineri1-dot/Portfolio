@@ -18,6 +18,16 @@ const initials = `${c.identity.firstName[0]}${c.identity.lastName[0]}`;
   {
     site.portrait.file && !site.portrait.placeholder ? (
       <img src={site.portrait.file} alt={portrait.alt} loading="lazy" decoding="async" />
+    ) : compact ? (
+      <svg viewBox="0 0 80 70" role="img" aria-label={portrait.alt} preserveAspectRatio="xMidYMax slice">
+        <defs>
+          <pattern id="pass-grid" width="8" height="8" patternUnits="userSpaceOnUse">
+            <path d="M8 0H0v8" fill="none" class="grid-line" />
+          </pattern>
+        </defs>
+        <rect y="-30" width="80" height="100" fill="url(#pass-grid)" />
+        <path class="figure" d="M40 14c8 0 12.500 6 12.500 13.500S47.500 43 40 43s-12.500-8-12.500-15.500S32 14 40 14ZM13 71c0-15 11-23 27-23s27 8 27 23Z" />
+      </svg>
     ) : (
       <svg viewBox="0 0 80 100" role="img" aria-label={portrait.alt} preserveAspectRatio="xMidYMid slice">
         <defs>

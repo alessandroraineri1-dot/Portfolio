@@ -64,8 +64,7 @@
       "sheet": "Tavola",
       "scale": "Scala",
       "scaleValue": "1:1",
-      "date": "Data",
-      "discipline": "Disciplina"
+      "date": "Data"
     },
     "backToTop": "Torna su"
   },
@@ -100,13 +99,12 @@
         "intro": "Sono Alessandro Raineri, UX e Digital Experience Designer a Milano. Progetto prodotti digitali con un taglio strategico, e ci sono arrivato dall'interior design.",
         "turnItOver": "( Giralo )",
         "passLabel": "Pass di Alessandro Raineri. Clicca, trascina in orizzontale o premi Invio per girarlo.",
-        "passFront": "Fronte del pass: nome, ruolo e cartiglio.",
-        "passBack": "Retro del pass: email, download del CV e LinkedIn.",
-        "passTicket": "Biglietto digitale",
-        "passContact": "Recapiti",
+        "passFront": "Fronte del pass: nome, foto, coordinate di Milano e una frase sul design.",
+        "passBack": "Retro del pass: email e LinkedIn.",
         "passCoordsLabel": "Coordinate di Milano",
         "passCoords": "45.4642° N / 9.1900° E",
-        "passFlip": "Gira il pass"
+        "passFlip": "Gira il pass",
+        "passQuote": "Il design aiuta a trovare la strada."
       },
       "facts": [
         {

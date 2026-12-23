@@ -79,6 +79,7 @@ export function initPass(): void {
   const back = pass?.querySelector<HTMLElement>('[data-pass-back]');
   if (!pass || !card || !front || !back) return;
 
+  const clip = pass.querySelector<SVGSVGElement>('[data-pass-clip]');
   const status = document.querySelector<HTMLElement>('[data-pass-status]');
   const wrap = pass.parentElement;
   const flipButton = wrap?.querySelector<HTMLButtonElement>('[data-pass-flip]');
@@ -94,16 +95,18 @@ export function initPass(): void {
       }
     : null;
   /* Cached layout geometry for the cord, refreshed on resize only. */
-  let geo = { ceiling: 0, wrapW: 0, wrapH: 0, cardLeft: 0, cardTop: 0, cardW: 0, cardH: 0, limitL: 0, limitR: 0 };
+  let geo = { clipRise: 0, ceiling: 0, wrapW: 0, wrapH: 0, cardLeft: 0, cardTop: 0, cardW: 0, cardH: 0, limitL: 0, limitR: 0 };
 
   function measure(): void {
-    if (!wrap) return;
+    if (!wrap || !clip) return;
     const rect = pass!.getBoundingClientRect();
     /* The tapes hang from the top edge of the hero area on desktop, and from
        the rail drawn under the headline on a phone, so they never cross type. */
     const area = wrap.parentElement!.getBoundingClientRect().top;
     const desktop = window.matchMedia('(min-width: 62rem)').matches;
     geo = {
+      /* The tapes end on the crimp of the snap hook, this far above the card. */
+      clipRise: -(Number.parseFloat(getComputedStyle(clip!).top) || 0) - 4,
       ceiling: desktop ? area - wrap.getBoundingClientRect().top : 0,
       wrapW: wrap.clientWidth,
       wrapH: wrap.clientHeight,
@@ -194,7 +197,7 @@ export function initPass(): void {
     if (!cordPaths || !geo.cardW) return;
     const swayRad = (totalSway() * Math.PI) / 180;
     const tiltRad = (tiltX.value * Math.PI) / 180;
-    const halfH = (geo.cardH / 2) * lift.value;
+    const halfH = (geo.cardH / 2 + geo.clipRise) * lift.value;
     /* Clip centre in wrap coordinates: card centre + carry offset + the
        top-edge point rotated by sway (rotateZ) and tilt (rotateX).
        Flip (rotateY) leaves the centred clip in place. */
@@ -204,15 +207,11 @@ export function initPass(): void {
       geo.cardTop +
       geo.cardH / 2 +
       offsetY -
-      halfH * Math.cos(tiltRad) * Math.cos(swayRad) -
-      2 +
-      /* The clip's translateZ flips away on the back face, projecting it
-         a few px lower; follow it so the cord never detaches. */
-      (1 - Math.cos((angle * Math.PI) / 180)) * 1.6;
+      halfH * Math.cos(tiltRad) * Math.cos(swayRad);
     const centreX = geo.cardLeft + geo.cardW / 2;
     const anchorY = geo.ceiling;
     const spread = Math.min(22, geo.cardW * 0.09);
-    const restDist = Math.hypot(spread, geo.cardTop - 2 - anchorY);
+    const restDist = Math.hypot(spread, geo.cardTop - geo.clipRise - anchorY);
 
     for (const side of [-1, 1] as const) {
       const ax = centreX + side * spread;
