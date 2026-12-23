@@ -1,6 +1,6 @@
 ---
 import { getCopy, type Lang } from '@/content';
-import { href, pages } from '@/content/routes';
+import { href, pages, type PageId } from '@/content/routes';
 import { publishedProjects } from '@/content/projects';
 import Copy from '@/components/Copy.astro';
 import SectionLabel from '@/components/SectionLabel.astro';
@@ -16,6 +16,11 @@ interface Props {
 const { lang } = Astro.props;
 const c = getCopy(lang);
 const home = c.pages.home;
+
+const sourceName = (page: PageId) => {
+  const source = c.pages[page];
+  return 'name' in source ? source.name : source.title;
+};
 
 // The home page indexes its sections with editorial numbers.
 const index = [
@@ -43,16 +48,20 @@ const stages = c.pages.bookingApp.stages.map((stage) => stage.name);
     <Copy value={home.hero.intro} lang={lang} as="p" class="lead intro" />
   </div>
 
-  <dl class="facts">
+  <!-- Results, not biography: each figure opens the project behind it. -->
+  <ul class="facts" aria-label={home.factsLabel}>
     {
       home.facts.map((fact) => (
-        <div>
-          <dt class="caption muted">{fact.label}</dt>
-          <dd>{fact.value}</dd>
-        </div>
+        <li>
+          <a href={href(lang, fact.page as PageId)}>
+            <span class="display fact-value">{fact.value}</span>
+            <span class="fact-label">{fact.label}</span>
+            <span class="caption fact-source">{sourceName(fact.page as PageId)} <i aria-hidden="true">→</i></span>
+          </a>
+        </li>
       ))
     }
-  </dl>
+  </ul>
 
   <nav class="index" aria-label={c.common.index} data-index>
     <ol>
@@ -148,12 +157,48 @@ const stages = c.pages.bookingApp.stages.map((stage) => stage.name);
     grid-template-columns: repeat(2, minmax(0, 1fr));
     column-gap: var(--gutter);
   }
-  .facts > div {
+  .facts a {
     display: flex;
     flex-direction: column;
-    gap: var(--space-1);
-    padding-block: var(--space-3);
-    border-top: var(--line) solid var(--hairline);
+    height: 100%;
+    padding-block: var(--space-5);
+    text-decoration: none;
+  }
+  .fact-value {
+    font-size: clamp(2.25rem, 1.5rem + 2.6vw, 4rem);
+    line-height: 1;
+    white-space: nowrap;
+    transition: color var(--dur-micro) var(--ease);
+  }
+  .fact-label {
+    margin-top: var(--space-2);
+  }
+  .fact-source {
+    margin-top: var(--space-1);
+    color: var(--ink-2);
+    text-transform: none;
+    letter-spacing: 0.02em;
+  }
+  @media (max-width: 47.99rem) {
+    .fact-source {
+      font-size: 0.6875rem;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+    }
+  }
+  .fact-source i {
+    display: inline-block;
+    font-style: normal;
+    color: var(--signal);
+    transition: transform var(--dur-micro) var(--ease);
+  }
+  @media (hover: hover) {
+    .facts a:hover .fact-value {
+      color: var(--signal);
+    }
+    .facts a:hover .fact-source i {
+      transform: translateX(4px);
+    }
   }
 
   .index {

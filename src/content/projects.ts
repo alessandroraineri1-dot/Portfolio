@@ -8,11 +8,11 @@ import { hiddenPages, type PageId } from './routes';
  * To swap an image, replace the file in src/assets/<folder> and keep its name,
  * or add a new file and point `file` at it.
  */
-export type ProjectId = Extract<PageId, 'bookingApp' | 'landingPages' | 'personalProject'>;
+export type ProjectId = Extract<PageId, 'bookingApp' | 'landingPages' | 'costaDelMar' | 'personalProject'>;
 
 export type Project = {
   id: ProjectId;
-  template: 'case' | 'gallery';
+  template: 'case' | 'gallery' | 'brief';
   /** true when the whole project is placeholder content */
   placeholder: boolean;
   /** false hides the project everywhere (lists, next case, route) until it is real */
@@ -78,11 +78,26 @@ export const projects: Project[] = [
     outcomeVisual: null,
   },
   {
+    // Third project for now (Alessandro, 23/12/2026); may be replaced by another work project.
+    id: 'costaDelMar',
+    template: 'brief',
+    placeholder: false,
+    published: true,
+    // No screens supplied yet: the cover and the page use an original drawing (CoastChart.astro).
+    assets: null,
+    screens: {},
+    cover: null,
+    coverWings: [],
+    stageVisuals: [],
+    stageDrawings: [],
+    outcomeVisual: null,
+  },
+  {
     id: 'personalProject',
     template: 'case',
     // PLACEHOLDER: the whole project is lorem ipsum and grey image slots.
     placeholder: true,
-    published: true,
+    published: false,
     assets: null,
     screens: {},
     cover: null,

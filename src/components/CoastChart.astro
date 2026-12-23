@@ -1,0 +1,130 @@
+---
+/**
+ * Costa Del Mar, drawn as a nautical chart: a route that goes out and comes back across the equator.
+ * An illustration, not a map or data. With labels it is the page's figure; without, a cropped cover.
+ */
+import type { Copy } from '@/content';
+interface Props {
+  copy?: Copy['pages']['costaDelMar']['chart'];
+}
+const { copy } = Astro.props;
+const depths = [0, 1, 2, 3, 4, 5];
+const ticks = Array.from({ length: 25 }, (_, i) => i);
+---
+
+<svg
+  class:list={['chart', { 'chart--cover': !copy }]}
+  viewBox={copy ? '0 0 900 520' : '270 30 340 476'}
+  preserveAspectRatio="xMidYMid slice"
+  role={copy ? 'img' : undefined}
+  aria-label={copy?.alt}
+  aria-hidden={copy ? undefined : 'true'}
+>
+  <g class="grid-lines">
+    {[130, 260, 390].map((y) => y !== 260 && <path d={`M0 ${y}H900`} />)}
+    {[90, 270, 450, 630, 810].map((x) => <path d={`M${x} 0V520`} />)}
+  </g>
+  <!-- Depth contours around the two ports -->
+  <g class="depth">
+    {depths.map((d) => <path style={`opacity: ${0.9 - d * 0.13}`} d={`M${330 - d * 20} ${128 + d * 4}C${326 - d * 18} ${72 - d * 15} ${392 + d * 4} ${50 - d * 18} ${446 + d * 14} ${70 - d * 14}S${520 + d * 26} ${142 + d * 6} ${466 + d * 20} ${172 + d * 14}S${338 - d * 20} ${190 + d * 14} ${330 - d * 20} ${128 + d * 4}Z`} />)}
+    {depths.map((d) => <path style={`opacity: ${0.9 - d * 0.13}`} d={`M${440 - d * 22} ${392 - d * 6}C${446 - d * 20} ${346 - d * 14} ${506 + d * 6} ${340 - d * 14} ${548 + d * 16} ${358 - d * 10}S${590 + d * 22} ${432 + d * 10} ${534 + d * 14} ${456 + d * 14}S${430 - d * 22} ${446 + d * 12} ${440 - d * 22} ${392 - d * 6}Z`} />)}
+  </g>
+  <path class="equator" d="M0 260H900" />
+  <!-- Compass rose -->
+  <g class="rose" transform="translate(690 140)">
+    <circle r="54" /><circle r="38" />
+    {ticks.slice(0, 24).map((i) => <path d={`M0 -54V${i % 6 ? -48 : -42}`} transform={`rotate(${i * 15})`} />)}
+    <path class="needle" d="M0 -34L7 0H-7Z" /><path d="M0 34L7 0H-7Z" />
+  </g>
+  <!-- Out and back -->
+  <path class="route" pathLength="1" d="M404 118C250 190 260 330 512 402" />
+  <path class="route back" d="M512 402C660 330 600 180 404 118" />
+  <g class="port"><circle cx="404" cy="118" r="10" /><circle class="core" cx="404" cy="118" r="4" /></g>
+  <g class="port"><circle cx="512" cy="402" r="10" /><circle class="core" cx="512" cy="402" r="4" /></g>
+  {
+    copy && (
+      <g>
+        <text x="404" y="92">{copy.north}</text>
+        <text x="512" y="436">{copy.south}</text>
+        <text class="note" x="140" y="250">{copy.equator} 0°</text>
+        <text class="mid" x="690" y="78">N</text>
+      </g>
+    )
+  }
+</svg>
+
+<style>
+  .chart {
+    display: block;
+    width: 100%;
+    height: 100%;
+    background: color-mix(in srgb, var(--signal) 7%, var(--paper));
+  }
+  .chart :is(path, circle) {
+    fill: none;
+    vector-effect: non-scaling-stroke;
+  }
+  .grid-lines path {
+    stroke: var(--hairline);
+  }
+  .depth path {
+    stroke: color-mix(in srgb, var(--signal) 55%, var(--paper));
+    stroke-width: 1;
+  }
+  .equator {
+    stroke: var(--clay);
+    stroke-width: 1.25;
+    stroke-dasharray: 10 5;
+  }
+  .rose :is(circle, path) {
+    stroke: var(--ink-2);
+  }
+  .chart .needle {
+    fill: var(--clay);
+    stroke: var(--clay);
+  }
+  .route {
+    stroke: var(--signal);
+    stroke-width: 2.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .back {
+    stroke-dasharray: 2 8;
+  }
+  .chart .port circle {
+    fill: var(--paper);
+    stroke: var(--signal);
+    stroke-width: 2.5;
+  }
+  .chart .port .core {
+    fill: var(--signal);
+  }
+  text {
+    font: 500 17px var(--font-mono);
+    letter-spacing: 0.04em;
+    text-anchor: middle;
+    fill: var(--ink);
+    paint-order: stroke;
+    stroke: var(--paper);
+    stroke-width: 5px;
+    stroke-linejoin: round;
+  }
+  .note {
+    text-anchor: start;
+    font-size: 14px;
+    fill: var(--clay-text);
+  }
+  .mid {
+    font-size: 14px;
+  }
+  @media (max-width: 40rem) {
+    text {
+      font-size: 26px;
+    }
+    .note,
+    .mid {
+      font-size: 21px;
+    }
+  }
+</style>

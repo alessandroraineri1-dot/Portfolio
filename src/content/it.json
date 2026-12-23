@@ -110,20 +110,24 @@
       },
       "facts": [
         {
-          "label": "Base",
-          "value": "Milano, Italia"
+          "value": "50.000+",
+          "label": "Utenti al giorno",
+          "page": "bookingApp"
         },
         {
-          "label": "Esperienza",
-          "value": "5+ anni"
+          "value": "12",
+          "label": "Paesi, una sola app",
+          "page": "bookingApp"
         },
         {
-          "label": "Oggi",
-          "value": "EssilorLuxottica"
+          "value": "+100%",
+          "label": "Vendite wearable",
+          "page": "landingPages"
         },
         {
-          "label": "Lingue",
-          "value": "EN / IT / ES"
+          "value": "20+",
+          "label": "A/B test l'anno",
+          "page": "experiments"
         }
       ],
       "method": {
@@ -160,7 +164,8 @@
       },
       "contact": {
         "label": "Contatti"
-      }
+      },
+      "factsLabel": "Risultati in evidenza"
     },
     "work": {
       "title": "Progetti",
@@ -378,6 +383,53 @@
           {
             "value": "+100%",
             "label": "Vendite wearable"
+          }
+        ]
+      }
+    },
+    "costaDelMar": {
+      "title": "Programma loyalty Costa Del Mar",
+      "label": "Case study",
+      "name": "Costa Del Mar",
+      "summary": "L'esperienza digitale del programma loyalty di Costa Del Mar, attivo in Nord America e Sud America.",
+      "tags": [
+        "Programma loyalty",
+        "Experience design"
+      ],
+      "year": "TODO: Anno del progetto.",
+      "chart": {
+        "alt": "Una carta nautica. Una rotta parte da un porto a nord, attraversa l'equatore fino a un porto a sud e torna indietro.",
+        "north": "Nord America",
+        "south": "Sud America",
+        "equator": "Equatore",
+        "caption": "Un programma loyalty, disegnato come una rotta: funziona quando le persone tornano."
+      },
+      "sections": [
+        {
+          "name": "Il compito",
+          "body": "Un programma loyalty ha due lati: cosa ci guadagna il cliente e cosa serve al business. Il compito era tradurli in un'unica esperienza digitale coerente."
+        },
+        {
+          "name": "La mia parte",
+          "body": "Ho progettato l'esperienza del programma, per un brand con le sue linee guida e due mercati da servire."
+        },
+        {
+          "name": "Oggi",
+          "body": "Il programma è online da più di 18 mesi in Nord America e Sud America, ed è tuttora attivo."
+        }
+      ],
+      "outcome": {
+        "label": "Risultato",
+        "body": "Online in due mercati e tuttora attivo.",
+        "metrics": [],
+        "figures": [
+          {
+            "value": "18+",
+            "label": "Mesi online"
+          },
+          {
+            "value": "2",
+            "label": "Mercati"
           }
         ]
       }

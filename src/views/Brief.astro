@@ -1,0 +1,113 @@
+---
+/**
+ * Short case: for work where only a few facts are confirmed. A drawing, three short
+ * paragraphs and the confirmed figures. It never pads the story with assumptions.
+ */
+import { getCopy, type Lang } from '@/content';
+import PageHead from '@/components/PageHead.astro';
+import Copy from '@/components/Copy.astro';
+import CoastChart from '@/components/CoastChart.astro';
+import Figures from '@/components/Figures.astro';
+import NextCase from '@/components/NextCase.astro';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const p = getCopy(lang).pages.costaDelMar;
+---
+
+<article>
+  <PageHead lang={lang} page="costaDelMar" label={p.label} heading={p.name} intro={p.summary} vtName="name-costaDelMar" />
+
+  <figure class="sheet figure">
+    <div class="frame" style="view-transition-name: cover-costaDelMar">
+      <CoastChart copy={p.chart} />
+    </div>
+    <figcaption class="caption annotation">{p.chart.caption}</figcaption>
+  </figure>
+
+  <div class="sheet sections">
+    {
+      p.sections.map((section, i) => (
+        <section aria-label={section.name}>
+          <p class="caption num">( {String(i + 1).padStart(2, '0')} )</p>
+          <h2 class="display t-h3">{section.name}</h2>
+          <Copy value={section.body} lang={lang} as="p" class="prose" />
+        </section>
+      ))
+    }
+  </div>
+
+  <section class="outcome" data-surface="invert" aria-labelledby="outcome-title">
+    <div class="sheet grid outcome-grid">
+      <div class="outcome-text">
+        <h2 class="section-label caption" id="outcome-title"><span>( {p.outcome.label} )</span></h2>
+        <Copy value={p.outcome.body} lang={lang} as="p" class="lead" />
+      </div>
+      <div class="outcome-results">
+        <Figures lang={lang} figures={p.outcome.figures} />
+      </div>
+    </div>
+  </section>
+
+  <NextCase lang={lang} current="costaDelMar" />
+</article>
+
+<style>
+  .figure {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+  }
+  .figure .annotation {
+    text-transform: none;
+    letter-spacing: 0.02em;
+  }
+  .frame {
+    aspect-ratio: 5 / 4;
+    border: var(--line) solid var(--ink);
+    border-radius: var(--radius-3);
+    overflow: clip;
+  }
+  .sections {
+    display: grid;
+    gap: var(--space-6) var(--gutter);
+    padding-block: var(--space-8) var(--space-section);
+  }
+  .sections section {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    padding-top: var(--space-4);
+    border-top: var(--line) solid var(--ink);
+  }
+  .num {
+    color: var(--signal);
+  }
+  .outcome {
+    padding-block: var(--space-section);
+  }
+  .outcome-grid {
+    row-gap: var(--space-6);
+  }
+  .outcome-text {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-5);
+  }
+  @media (min-width: 62rem) {
+    .frame {
+      aspect-ratio: 900 / 460;
+    }
+    .sections {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .outcome-text {
+      grid-column: 1 / span 5;
+    }
+    .outcome-results {
+      grid-column: 7 / -1;
+    }
+  }
+</style>

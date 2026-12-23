@@ -5,6 +5,7 @@ import { href, pages } from '@/content/routes';
 import { hasPage, screenImage, type Project } from '@/content/projects';
 import Copy from './Copy.astro';
 import DecryptedText from './DecryptedText.astro';
+import CoastChart from './CoastChart.astro';
 import Shot from './Shot.astro';
 import Slot from './Slot.astro';
 
@@ -32,10 +33,12 @@ const Heading = heading;
   data-spotlight={pending ? undefined : ''}
   data-decrypt-hover={pending ? undefined : ''}
 >
-  <div class="thumb" data-surface={cover ? 'dark' : figure ? 'invert' : undefined} style={`view-transition-name: cover-${project.id}`}>
+  <div class="thumb" data-surface={cover ? 'dark' : project.id === 'costaDelMar' ? undefined : figure ? 'invert' : undefined} style={`view-transition-name: cover-${project.id}`}>
     {
       cover && project.cover ? (
         <Shot image={cover} alt={screens[project.cover]?.alt ?? ''} sizes="(min-width: 62rem) 14rem, 9rem" />
+      ) : project.id === 'costaDelMar' ? (
+        <div class="chart-cover"><CoastChart /></div>
       ) : figure ? (
         <p class="figure-cover">
           <span class="display">{figure.value}</span>
@@ -185,6 +188,12 @@ const Heading = heading;
     background:
       linear-gradient(var(--hairline) 1px, transparent 1px) 0 0 / 100% 1.25rem,
       linear-gradient(90deg, var(--hairline) 1px, transparent 1px) 0 0 / 1.25rem 100%;
+  }
+  .chart-cover {
+    aspect-ratio: 5 / 7;
+    border: var(--line) solid var(--ink);
+    border-radius: var(--radius-2);
+    overflow: clip;
   }
   .figure-cover {
     display: flex;

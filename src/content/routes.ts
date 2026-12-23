@@ -10,18 +10,19 @@ export const pages = {
   work: { path: 'work', sheet: 'A-02' },
   bookingApp: { path: 'work/booking-app', sheet: 'A-03' },
   landingPages: { path: 'work/landing-pages', sheet: 'A-04' },
-  personalProject: { path: 'work/personal-project', sheet: 'A-05' },
+  costaDelMar: { path: 'work/costa-del-mar', sheet: 'A-05' },
   experiments: { path: 'experiments', sheet: 'A-06' },
   about: { path: 'about', sheet: 'A-07' },
+  personalProject: { path: 'work/personal-project', sheet: 'A-08' },
 } as const;
 
 export type PageId = keyof typeof pages;
 export const pageIds = Object.keys(pages) as PageId[];
 
 /**
- * Pages whose content is still placeholder. Visitors see the project in the list, marked
- * "In preparation" and without a link; the page itself builds only in drafts (showDrafts in
- * site.ts). When the real content exists, empty this list and set placeholder: false in projects.ts.
+ * Pages whose content is still placeholder: they build only in drafts (showDrafts in site.ts).
+ * If such a project is also published: true in projects.ts, visitors see it in the list marked
+ * "In preparation" and without a link.
  */
 export const hiddenPages: PageId[] = site.showDrafts ? [] : ['personalProject'];
 
@@ -44,6 +45,6 @@ export function href(lang: Lang, page: PageId): string {
 
 /** Which header link is "current" on a given page. Case pages count as Work. */
 export function section(page: PageId): string {
-  if (page === 'bookingApp' || page === 'landingPages' || page === 'personalProject') return 'work';
+  if (page === 'bookingApp' || page === 'landingPages' || page === 'costaDelMar' || page === 'personalProject') return 'work';
   return page;
 }

@@ -11,6 +11,7 @@ import Home from '@/views/Home.astro';
 import Work from '@/views/Work.astro';
 import CaseStudy from '@/views/CaseStudy.astro';
 import Gallery from '@/views/Gallery.astro';
+import Brief from '@/views/Brief.astro';
 import Experiments from '@/views/Experiments.astro';
 import About from '@/views/About.astro';
 
@@ -37,6 +38,7 @@ const title = c.pages[page].title;
   {page === 'work' && <Work lang={lang} />}
   {(page === 'bookingApp' || page === 'personalProject') && <CaseStudy lang={lang} page={page} />}
   {page === 'landingPages' && <Gallery lang={lang} />}
+  {page === 'costaDelMar' && <Brief lang={lang} />}
   {page === 'experiments' && <Experiments lang={lang} />}
   {page === 'about' && <About lang={lang} />}
 </Base>

@@ -110,20 +110,24 @@
       },
       "facts": [
         {
-          "label": "Based in",
-          "value": "Milan, Italy"
+          "value": "50,000+",
+          "label": "Daily users",
+          "page": "bookingApp"
         },
         {
-          "label": "Experience",
-          "value": "5+ years"
+          "value": "12",
+          "label": "Countries, one app",
+          "page": "bookingApp"
         },
         {
-          "label": "Currently",
-          "value": "EssilorLuxottica"
+          "value": "+100%",
+          "label": "Wearables sales",
+          "page": "landingPages"
         },
         {
-          "label": "Languages",
-          "value": "EN / IT / ES"
+          "value": "20+",
+          "label": "A/B tests a year",
+          "page": "experiments"
         }
       ],
       "method": {
@@ -160,7 +164,8 @@
       },
       "contact": {
         "label": "Contact"
-      }
+      },
+      "factsLabel": "Selected results"
     },
     "work": {
       "title": "Work",
@@ -378,6 +383,53 @@
           {
             "value": "+100%",
             "label": "Wearable sales"
+          }
+        ]
+      }
+    },
+    "costaDelMar": {
+      "title": "Costa Del Mar loyalty program",
+      "label": "Case study",
+      "name": "Costa Del Mar",
+      "summary": "The digital experience of the Costa Del Mar loyalty program, live in North America and South America.",
+      "tags": [
+        "Loyalty program",
+        "Experience design"
+      ],
+      "year": "TODO: Year of the project.",
+      "chart": {
+        "alt": "A nautical chart. A route leaves a northern port, crosses the equator to a southern port and comes back.",
+        "north": "North America",
+        "south": "South America",
+        "equator": "Equator",
+        "caption": "A loyalty program, drawn as a route: it works when people come back."
+      },
+      "sections": [
+        {
+          "name": "The task",
+          "body": "A loyalty program has two sides: what customers get out of it and what the business needs from it. The task was to translate both into one coherent digital experience."
+        },
+        {
+          "name": "My part",
+          "body": "I designed the experience of the program, for a brand with its own guidelines and two markets to serve."
+        },
+        {
+          "name": "Today",
+          "body": "The program has been live for more than 18 months in North America and South America, and it is still running."
+        }
+      ],
+      "outcome": {
+        "label": "Outcome",
+        "body": "Live in two markets and still running.",
+        "metrics": [],
+        "figures": [
+          {
+            "value": "18+",
+            "label": "Months live"
+          },
+          {
+            "value": "2",
+            "label": "Markets"
           }
         ]
       }
