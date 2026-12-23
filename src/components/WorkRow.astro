@@ -2,7 +2,7 @@
 /** One project as a row: cover, name, discipline tags, year and "View case". */
 import { getCopy, isPlaceholder, isShown, type Lang } from '@/content';
 import { href, pages } from '@/content/routes';
-import { screenImage, type Project } from '@/content/projects';
+import { hasPage, screenImage, type Project } from '@/content/projects';
 import Copy from './Copy.astro';
 import DecryptedText from './DecryptedText.astro';
 import Shot from './Shot.astro';
@@ -21,10 +21,17 @@ const cover = screenImage(project, project.cover);
 const screens = 'screens' in p ? (p.screens as Record<string, { alt: string }>) : {};
 // Without screens, the project's first confirmed result stands in as its cover.
 const figure = !cover ? p.outcome.figures.find((item) => !isPlaceholder(item.value)) : undefined;
+const pending = !hasPage(project);
 const Heading = heading;
 ---
 
-<article class="row" data-project={project.id} data-cursor="view" data-spotlight data-decrypt-hover>
+<article
+  class:list={['row', { 'row--pending': pending }]}
+  data-project={project.id}
+  data-cursor={pending ? undefined : 'view'}
+  data-spotlight={pending ? undefined : ''}
+  data-decrypt-hover={pending ? undefined : ''}
+>
   <div class="thumb" data-surface={cover ? 'dark' : figure ? 'invert' : undefined} style={`view-transition-name: cover-${project.id}`}>
     {
       cover && project.cover ? (
@@ -34,6 +41,8 @@ const Heading = heading;
           <span class="display">{figure.value}</span>
           <span class="caption">{figure.label}</span>
         </p>
+      ) : pending ? (
+        <span class="sheet-cover caption" aria-hidden="true">{pages[project.id].sheet}</span>
       ) : (
         <Slot lang={lang} ratio="5 / 7" />
       )
@@ -54,10 +63,10 @@ const Heading = heading;
     <p class="caption muted">
       <span class="num"><DecryptedText text={number} /></span>
       <span class="annotation"><DecryptedText text={pages[project.id].sheet} /></span>
-      {project.placeholder && <span class="placeholder-mark">{c.common.placeholderProject}</span>}
+      {project.placeholder && !pending && <span class="placeholder-mark">{c.common.placeholderProject}</span>}
     </p>
     <Heading class="display t-h2 name" style={`view-transition-name: name-${project.id}`}>
-      <a href={href(lang, project.id)} data-cursor="view">{p.name}</a>
+      {pending ? p.name : <a href={href(lang, project.id)} data-cursor="view">{p.name}</a>}
     </Heading>
     <Copy value={p.summary} lang={lang} as="p" class="summary" />
   </div>
@@ -65,7 +74,7 @@ const Heading = heading;
   <div class="side">
     <ul class="tags caption">
       {
-        p.tags.map((tag) => (
+        p.tags.filter(isShown).map((tag) => (
           <li class:list={{ 'is-placeholder': isPlaceholder(tag) }}>{tag.replace(/^TODO:\s*/, '')}</li>
         ))
       }
@@ -78,7 +87,13 @@ const Heading = heading;
         </p>
       )
     }
-    <p class="caption view" aria-hidden="true">{c.common.viewCase} <span>→</span></p>
+    {
+      pending ? (
+        <p class="caption annotation">{c.common.inPreparation}</p>
+      ) : (
+        <p class="caption view" aria-hidden="true">{c.common.viewCase} <span>→</span></p>
+      )
+    }
   </div>
 </article>
 
@@ -153,6 +168,23 @@ const Heading = heading;
   }
   .thumb:not([data-surface]) {
     padding: 0;
+  }
+  /* In preparation: an empty drawing sheet, and a row that does not react. */
+  .row--pending {
+    pointer-events: none;
+  }
+  .sheet-cover {
+    display: flex;
+    align-items: flex-end;
+    justify-content: flex-end;
+    aspect-ratio: 5 / 7;
+    padding: var(--space-2);
+    border: var(--line) solid var(--hairline);
+    border-radius: var(--radius-2);
+    color: var(--clay-text);
+    background:
+      linear-gradient(var(--hairline) 1px, transparent 1px) 0 0 / 100% 1.25rem,
+      linear-gradient(90deg, var(--hairline) 1px, transparent 1px) 0 0 / 1.25rem 100%;
   }
   .figure-cover {
     display: flex;

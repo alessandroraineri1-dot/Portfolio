@@ -1,5 +1,5 @@
 import type { ImageMetadata } from 'astro';
-import type { PageId } from './routes';
+import { hiddenPages, type PageId } from './routes';
 
 /**
  * Project data that is the same in every language: order, template and images.
@@ -82,7 +82,7 @@ export const projects: Project[] = [
     template: 'case',
     // PLACEHOLDER: the whole project is lorem ipsum and grey image slots.
     placeholder: true,
-    published: false,
+    published: true,
     assets: null,
     screens: {},
     cover: null,
@@ -100,9 +100,15 @@ export function getProject(id: ProjectId): Project {
 /** Projects shown on the site; hidden ones stay in content until they are real. */
 export const publishedProjects = projects.filter((project) => project.published);
 
+/** false while a project is listed as "In preparation" and has no page to open. */
+export function hasPage(project: Project): boolean {
+  return !hiddenPages.includes(project.id);
+}
+
 export function nextProject(id: ProjectId): Project {
-  const index = publishedProjects.findIndex((project) => project.id === id);
-  return publishedProjects[(index + 1) % publishedProjects.length];
+  const open = publishedProjects.filter(hasPage);
+  const index = open.findIndex((project) => project.id === id);
+  return open[(index + 1) % open.length];
 }
 
 const files = import.meta.glob<{ default: ImageMetadata }>('/src/assets/**/*.{png,jpg,jpeg,webp,avif}', { eager: true });

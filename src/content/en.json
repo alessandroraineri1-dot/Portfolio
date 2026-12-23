@@ -88,7 +88,8 @@
     "protectedShort": "Protected",
     "contact": "Get in touch",
     "placeholderProject": "Placeholder project",
-    "figures": "Results"
+    "figures": "Results",
+    "inPreparation": "In preparation"
   },
   "pages": {
     "home": {
@@ -149,7 +150,7 @@
       },
       "work": {
         "label": "Work",
-        "heading": "Two *selected* projects"
+        "heading": "Three *selected* projects"
       },
       "experiments": {
         "label": "Experiments",
@@ -165,7 +166,7 @@
       "title": "Work",
       "label": "Work",
       "heading": "Work",
-      "intro": "Two projects, explained lightly. The deeper version happens in conversation."
+      "intro": "Three projects, explained lightly. The deeper version happens in conversation."
     },
     "bookingApp": {
       "title": "Booking app",
@@ -385,7 +386,7 @@
       "title": "Personal project",
       "label": "Case study",
       "name": "Personal project",
-      "summary": "TODO: Lorem ipsum dolor sit amet, consectetur adipiscing elit.",
+      "summary": "A personal project. The case study is in preparation.",
       "tags": [
         "TODO: Lorem",
         "TODO: Ipsum"
